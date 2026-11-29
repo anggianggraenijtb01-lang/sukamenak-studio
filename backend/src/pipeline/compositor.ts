@@ -1,4 +1,5 @@
 import sharp, { type OverlayOptions, type Sharp } from 'sharp';
+import { env } from '../config/env.js';
 import { faceForWeight } from './fonts.js';
 
 export interface ZoneSpec {
@@ -37,6 +38,9 @@ export interface CompositeResult {
   /** Slot keys whose text was actually pasted. */
   placed: string[];
 }
+
+// libvips thread pool is process-global, set once here: every sharp call in this process shares it.
+if (env.SHARP_CONCURRENCY > 0) sharp.concurrency(env.SHARP_CONCURRENCY);
 
 const MAX_PIXELS = 50_000_000;
 const LINE_HEIGHT = 1.22;
@@ -250,8 +254,9 @@ async function layoutZone(
 async function normaliseBase(base: Buffer, aspectRatio?: string): Promise<{ buffer: Buffer; width: number; height: number }> {
   let pipeline = sharp(base, { limitInputPixels: MAX_PIXELS }).rotate().flatten({ background: '#ffffff' });
   const meta = await sharp(base, { limitInputPixels: MAX_PIXELS }).metadata();
-  let width = meta.width ?? 0;
-  let height = meta.height ?? 0;
+  // Dimensions as they will come out after `rotate()`: an EXIF-rotated phone photo is already turned.
+  let width = meta.autoOrient?.width ?? meta.width ?? 0;
+  let height = meta.autoOrient?.height ?? meta.height ?? 0;
   const m = aspectRatio ? /^(\d{1,2}):(\d{1,2})$/.exec(aspectRatio) : null;
   if (m && width > 0 && height > 0) {
     const target = Number(m[1]) / Number(m[2]);
@@ -259,7 +264,9 @@ async function normaliseBase(base: Buffer, aspectRatio?: string): Promise<{ buff
     if (Math.abs(actual / target - 1) > 0.01) {
       const cropW = actual > target ? Math.round(height * target) : width;
       const cropH = actual > target ? height : Math.round(width / target);
-      pipeline = sharp(await pipeline.png().toBuffer()).extract({
+      // Crop inside the same pipeline: the old code encoded the whole image to PNG and decoded it again just
+      // to crop it, which cost an extra full-size buffer per generation for no visual difference.
+      pipeline = pipeline.extract({
         left: Math.floor((width - cropW) / 2),
         top: Math.floor((height - cropH) / 2),
         width: cropW,
