@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import path from 'node:path';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
@@ -66,6 +67,29 @@ export function createApp(): Express {
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api/v1', createApiRouter());
+
+  /**
+   * Single-host deploys (a panel that proxies every path to this process) serve the built SPA from here.
+   * When a reverse proxy in front serves the static files instead, SERVE_SPA_DIR is unset and this is skipped.
+   */
+  if (env.SERVE_SPA_DIR) {
+    const root = path.resolve(env.SERVE_SPA_DIR);
+    app.use(
+      express.static(root, {
+        index: false,
+        // Hashed Vite assets never change under the same name; everything else keeps an hour.
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      }),
+    );
+    // Client-side routes (/login, /creator/...) all resolve to index.html; /api is never rewritten.
+    app.get(/^\/(?!api\/).*/, (_req, res) => {
+      res.sendFile(path.join(root, 'index.html'));
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);

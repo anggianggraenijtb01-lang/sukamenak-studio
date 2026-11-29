@@ -98,6 +98,11 @@ const schema = z
     REFERENCE_UPLOAD_RATE_LIMIT_PER_MINUTE: intFromString(20, 1),
 
     CORS_ORIGIN: z.string().default('http://localhost:5173'),
+    /**
+     * Directory holding the built SPA. Set only when the same process also serves the static files
+     * (a panel that proxies every path here); leave unset when Nginx/Caddy serves them.
+     */
+    SERVE_SPA_DIR: optionalString,
     RATE_LIMIT_PER_MINUTE: intFromString(60, 1),
     AUTH_RATE_LIMIT_PER_MINUTE: intFromString(20, 1),
     IMPROVE_RATE_LIMIT_PER_MINUTE: intFromString(10, 1),
