@@ -47,13 +47,38 @@ export function normalizeForMatch(value: string): string {
     .trim();
 }
 
-/** Blocked terms found in `texts` (whole-word match on normalised text). Returns the matched terms. */
+/** Leet substitutions used by the aggressive matcher. */
+const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's', '!': 'i' };
+
+/**
+ * The whole string with every separator removed and leet digits folded, so `r-e-n-t-e-n-i-r`, `r3ntenir`
+ * and `rentenirnya` all collapse onto the blocked term. Used only for matching: nothing is stripped from
+ * user text with this form.
+ */
+function compactForMatch(value: string): string {
+  return normalizeForMatch(value)
+    .replace(/ /g, '')
+    .replace(/[013457@$!]/g, (char) => LEET[char] ?? char);
+}
+
+/** Shortest blocked term that is also matched inside a longer word; shorter ones stay whole-word only. */
+const EMBEDDED_MIN_LENGTH = 4;
+
+/**
+ * Blocked terms found in `texts`. A term matches as a whole word on normalised text, or (when it is long
+ * enough not to swallow unrelated words) anywhere inside the compacted text, which defeats separators,
+ * leet spelling and Indonesian affixes.
+ */
 export function findBlockedTerms(texts: readonly string[], blockedTerms: readonly string[]): string[] {
   const haystack = ` ${texts.map(normalizeForMatch).join(' ')} `;
+  const compact = texts.map(compactForMatch).join(' ');
   const hits: string[] = [];
   for (const term of blockedTerms) {
     const needle = normalizeForMatch(term);
-    if (needle && haystack.includes(` ${needle} `) && !hits.includes(term)) hits.push(term);
+    const squashed = compactForMatch(term);
+    const wholeWord = needle !== '' && haystack.includes(` ${needle} `);
+    const embedded = squashed.length >= EMBEDDED_MIN_LENGTH && compact.includes(squashed);
+    if ((wholeWord || embedded) && !hits.includes(term)) hits.push(term);
   }
   return hits;
 }

@@ -16,11 +16,21 @@ describe('content policy', () => {
     expect(normalizeForMatch('  Café--NUDE!! ')).toBe('cafe nude');
   });
 
-  it('finds blocked terms as whole words only', () => {
+  it('finds blocked terms as whole words or inside a word', () => {
     expect(findBlockedTerms(['promo JUDI  online besar'], BLOCKED)).toEqual(['judi online']);
     expect(findBlockedTerms(['anti-narkoba campaign'], BLOCKED)).toEqual(['Narkoba']);
-    expect(findBlockedTerms(['a nudeness study'], BLOCKED)).toEqual([]);
+    expect(findBlockedTerms(['a nudeness study'], BLOCKED)).toEqual(['nude']);
     expect(findBlockedTerms(['keripik tempe'], BLOCKED)).toEqual([]);
+  });
+
+  it('sees through separators, leet spelling and Indonesian affixes', () => {
+    const terms = ['rentenir', 'judi online'];
+    for (const text of ['rentenirnya', 'r-e-n-t-e-n-i-r', 'ren tenir', 'r3ntenir', 'RENTENIR']) {
+      expect(findBlockedTerms([text], terms), text).toEqual(['rentenir']);
+    }
+    expect(findBlockedTerms(['promo judionline'], terms)).toEqual(['judi online']);
+    // Short terms stay whole-word only, so unrelated words are not swallowed.
+    expect(findBlockedTerms(['anti nudity'], ['nude'])).toEqual([]);
   });
 
   it('throws CONTENT_POLICY_VIOLATION naming fields but never echoing the term', () => {
