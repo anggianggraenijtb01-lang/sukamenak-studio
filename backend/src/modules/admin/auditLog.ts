@@ -10,6 +10,21 @@ const SECRET_KEY = /pass(word)?|hash|token|secret|cipher|auth_?tag|^iv$|(^|_)bod
 const MAX_STRING = 200;
 const MAX_DEPTH = 4;
 
+/**
+ * Fields whose VALUE is personal data. The audit log keeps the fact that they changed and drops the value,
+ * because an audit row outlives the account it describes and must not survive a right-to-erasure request
+ * with the old address in it.
+ */
+const PII_FIELD = /^(email|name)$/i;
+
+/** `budi@desa.id` -> `b***@desa.id`; `Budi` -> `B***`. Non-strings pass through untouched. */
+export function maskPii(value: unknown): unknown {
+  if (typeof value !== 'string' || value === '') return value;
+  const at = value.indexOf('@');
+  if (at > 0) return `${value[0]}***@${value.slice(at + 1)}`;
+  return `${value[0]}***`;
+}
+
 export type AuditDiff = Record<string, unknown>;
 
 function normalise(value: unknown, depth = 0): unknown {
@@ -49,9 +64,12 @@ export function buildDiff(
 ): AuditDiff {
   const changed: Record<string, { from: unknown; to: unknown }> = {};
   for (const field of allow) {
-    const from = normalise(before?.[field]);
-    const to = normalise(after?.[field]);
-    if (JSON.stringify(from) !== JSON.stringify(to)) changed[field] = { from, to };
+    const rawFrom = before?.[field];
+    const rawTo = after?.[field];
+    // Compare the raw values first, so two different addresses are still a change even when both mask alike.
+    if (JSON.stringify(normalise(rawFrom)) === JSON.stringify(normalise(rawTo))) continue;
+    const mask = PII_FIELD.test(field);
+    changed[field] = { from: normalise(mask ? maskPii(rawFrom) : rawFrom), to: normalise(mask ? maskPii(rawTo) : rawTo) };
   }
   return scrubDiff({ ...context, changed });
 }

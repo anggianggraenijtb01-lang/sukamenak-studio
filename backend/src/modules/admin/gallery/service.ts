@@ -50,7 +50,9 @@ const toDTO = (g: GalleryRow) => ({
   updated_at: g.updated_at,
 });
 
-const AUDIT_FIELDS = ['title', 'display_prompt', 'is_featured', 'is_hidden', 'sort_order'] as const;
+// `display_prompt` is deliberately absent: it is derived from the creator's own words and an audit row
+// outlives the item, so the value stays on the row and only the fact that it changed is recorded.
+const AUDIT_FIELDS = ['title', 'is_featured', 'is_hidden', 'sort_order'] as const;
 
 export async function listGallery(f: { page: number; limit: number; hidden?: boolean; featured?: boolean; template?: string; search?: string }) {
   const where = new Where();

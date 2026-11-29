@@ -3,13 +3,27 @@ import { buildDiff, scrubDiff } from '../../src/modules/admin/auditLog.js';
 
 describe('buildDiff', () => {
   it('lists only allowlisted fields whose value changed', () => {
-    const diff = buildDiff(['name', 'role', 'is_active'], { name: 'A', role: 'creator', is_active: true, password_hash: 'x' }, { name: 'B', role: 'creator', is_active: false, password_hash: 'y' });
-    expect(diff).toEqual({ changed: { name: { from: 'A', to: 'B' }, is_active: { from: true, to: false } } });
+    const diff = buildDiff(['role', 'is_active'], { role: 'creator', is_active: true, password_hash: 'x' }, { role: 'admin', is_active: false, password_hash: 'y' });
+    expect(diff).toEqual({ changed: { role: { from: 'creator', to: 'admin' }, is_active: { from: true, to: false } } });
+  });
+
+  it('records that an email and a name changed without storing the values', () => {
+    const diff = buildDiff(['email', 'name'], { email: 'budi@desa.id', name: 'Budi' }, { email: 'sari@desa.id', name: 'Sari' });
+    expect(diff).toEqual({ changed: { email: { from: 'b***@desa.id', to: 's***@desa.id' }, name: { from: 'B***', to: 'S***' } } });
+    expect(JSON.stringify(diff)).not.toContain('budi@desa.id');
+    expect(JSON.stringify(diff)).not.toContain('"Budi"');
+  });
+
+  it('still reports a change when two addresses mask to the same string', () => {
+    const diff = buildDiff(['email'], { email: 'budi@desa.id' }, { email: 'bambang@desa.id' }) as {
+      changed: Record<string, unknown>;
+    };
+    expect(diff.changed.email).toBeDefined();
   });
 
   it('never reads fields outside the allowlist, even when they hold secrets', () => {
-    const diff = buildDiff(['name'], null, { name: 'New', password_hash: '$2b$12$abc', body_ciphertext: Buffer.from('aa'), api_key: 'sk-1' });
-    expect(JSON.stringify(diff)).toBe('{"changed":{"name":{"from":null,"to":"New"}}}');
+    const diff = buildDiff(['role'], null, { role: 'creator', password_hash: '$2b$12$abc', body_ciphertext: Buffer.from('aa'), api_key: 'sk-1' });
+    expect(JSON.stringify(diff)).toBe('{"changed":{"role":{"from":null,"to":"creator"}}}');
   });
 
   it('records creation as from: null and keeps non-secret context', () => {

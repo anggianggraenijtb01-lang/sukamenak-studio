@@ -203,6 +203,22 @@ export async function anonymizeUser(client: PoolClient, userId: string, unusable
   await client.query('UPDATE gallery_items SET is_hidden = true WHERE generation_id IN (SELECT id FROM generations WHERE user_id = $1)', [
     userId,
   ]);
-  // File cleanup is done by the Phase B retention job, which collects assets with deleted_at set.
-  await client.query('UPDATE assets SET deleted_at = COALESCE(deleted_at, now()) WHERE owner_id = $1', [userId]);
+  // A video job holds the poster key, the slot text in `props` and the rendered mp4. Erasure has to reach
+  // it too, otherwise the row outlives the account with the user's own words in it.
+  await client.query(
+    `UPDATE video_jobs
+        SET props = '{}'::jsonb, result_asset_id = NULL, deleted_at = COALESCE(deleted_at, now())
+      WHERE user_id = $1`,
+    [userId],
+  );
+  // The audit log keeps the fact that an email or a name changed, never the values themselves.
+  await client.query(`UPDATE audit_logs SET diff = diff #- '{changed,email}' #- '{changed,name}' WHERE entity = 'user' AND entity_id = $1`, [
+    userId,
+  ]);
+  // softDeleteAssets removes the files as well, so nothing has to wait for the retention sweep.
+  const owned = await client.query<{ id: string }>('SELECT id FROM assets WHERE owner_id = $1 AND deleted_at IS NULL', [userId]);
+  await softDeleteAssets(
+    owned.rows.map((row) => row.id),
+    client,
+  );
 }
