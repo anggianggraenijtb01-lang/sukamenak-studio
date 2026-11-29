@@ -4,3 +4,6 @@ node_modules/.remotion
 # Local render output.
 out
 *.mp4
+
+# Remotion server bundle cache (npm run render builds it on first use)
+.remotion-bundle/

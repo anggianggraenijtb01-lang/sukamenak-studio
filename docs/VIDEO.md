@@ -59,6 +59,19 @@ Semua di `backend/.env.example` (bagian Video): `VIDEO_ENABLED`, `VIDEO_QUEUE_NA
 `VIDEO_JOB_TIMEOUT_MS` sengaja terpisah dari `JOB_TIMEOUT_MS` (120 detik): satu render 15 detik
 memakan 40–60 detik di 2 vCPU.
 
+### Cache bundle Remotion
+
+`render.mjs` memanggil `bundle()` sekali lalu memakai ulang hasilnya: bundle disimpan di
+`.remotion-bundle/` di dalam `video/` (atau `REMOTION_BUNDLE_DIR`), dengan `bundle.hash` berisi SHA-256
+dari seluruh `video/src` + `package-lock.json`. Setiap render menulis satu baris log:
+
+```
+bundle bundleReused=true ms=26
+```
+
+Terukur di laptop ini: render pertama `bundleReused=false ms=10114`, render kedua `bundleReused=true ms=26`,
+dan kedua mp4 identik (`md5` sama). Cache 43 MB; hapus direktori itu kalau mencurigai bundle basi.
+
 ## Arsip
 
 Retention harian menghapus `video_jobs` dan file mp4-nya setelah `VIDEO_RETENTION_DAYS`, lebih pendek
