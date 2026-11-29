@@ -20,7 +20,16 @@ export interface GenerateOutcome {
 export async function runGenerate(ctx: PipelineContext, prompt: string, references: LoadedReference[]): Promise<GenerateOutcome> {
   const mode = ctx.gen.mode;
   const { width, height } = aspectSize(ctx.template.aspect_ratio, 1024);
-  const emptyZones = ctx.template.zones.map((z) => ({ x: Number(z.x), y: Number(z.y), w: Number(z.w), h: Number(z.h) }));
+  // Only reserve a flat field for a zone the creator actually filled. Every zone used to be painted, so an
+  // empty slot ("Ajakan bertindak" left blank) still left a dark empty box on the poster.
+  const filled = new Set(
+    Object.entries(ctx.gen.slot_values)
+      .filter(([, value]) => typeof value === 'string' && value.trim() !== '')
+      .map(([key]) => key),
+  );
+  const emptyZones = ctx.template.zones
+    .filter((zone) => filled.has(zone.slot_key))
+    .map((z) => ({ x: Number(z.x), y: Number(z.y), w: Number(z.w), h: Number(z.h) }));
 
   const { value, config } = await callWithFallback(mode, ctx.signal, async (adapter, cfg) => {
     const result = await (adapter.generateImage as NonNullable<typeof adapter.generateImage>)(

@@ -219,9 +219,19 @@ export const AdminDashboard: React.FC = () => {
               </div>
               <div className="mt-1.5 flex items-baseline justify-between gap-2">
                 <span className="text-xs sm:text-sm font-semibold text-slate-300">Total Biaya:</span>
-                <span className="text-xl sm:text-2xl font-black text-amber-400 tracking-tight">{formatUsd(data.totals.total_cost_usd, 2)}</span>
+                {/* Every seeded model ships cost_per_call_usd = 0, so $0.00 read as "free" instead of "unpriced". */}
+                <span
+                  className="text-xl sm:text-2xl font-black text-amber-400 tracking-tight"
+                  title={data.totals.total_cost_usd === 0 ? 'Tarif per model belum diisi di panel Model' : undefined}
+                >
+                  {data.totals.total_cost_usd === 0 ? 'Belum diisi' : formatUsd(data.totals.total_cost_usd, 2)}
+                </span>
               </div>
-              <div className="text-[11px] text-slate-400 mt-1">Rata-rata {formatUsd(data.totals.avg_cost_usd, 4)} per generasi</div>
+              <div className="text-[11px] text-slate-400 mt-1">
+                {data.totals.total_cost_usd === 0
+                  ? 'Isi tarif per panggilan pada model agar biaya terhitung'
+                  : `Rata-rata ${formatUsd(data.totals.avg_cost_usd, 4)} per generasi`}
+              </div>
               <div className="w-full h-2 rounded-full bg-slate-800 mt-3 overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-amber-500 to-yellow-400 rounded-full"

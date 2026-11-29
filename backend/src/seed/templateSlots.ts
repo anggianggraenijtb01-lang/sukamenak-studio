@@ -37,5 +37,9 @@ export function resolveSlots(template: SeedTemplate, core: SeedCorePrompt): Reso
       overlay: o,
     }),
   );
-  return [...blankSlots, ...overlays];
+  // A slot that fills itself from `default_value` cannot also be mandatory: the form would demand a value
+  // the server then ignores. One rule here instead of editing every template.
+  return [...blankSlots, ...overlays].map((slot) =>
+    slot.default_value !== undefined && slot.default_value !== null && slot.default_value !== '' ? { ...slot, required: false } : slot,
+  );
 }
