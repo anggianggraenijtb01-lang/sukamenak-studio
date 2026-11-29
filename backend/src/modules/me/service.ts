@@ -6,6 +6,7 @@ import { AppError, forbidden, notFound } from '../../lib/errors.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { invalidateUserCache } from '../../middleware/auth.js';
 import { createAsset, softDeleteAssets } from '../../storage/assets.js';
+import { assetUrl } from '../../storage/urls.js';
 import { processUploadedImage } from '../../storage/image.js';
 import type { SessionDTO } from '../auth/dto.js';
 import { revokeAllSessions, startSession } from '../auth/service.js';
@@ -123,7 +124,7 @@ export async function updateMe(
 /** Everything we hold about the user (UU PDP data portability). Contains no final prompts or secrets. */
 export async function exportMyData(userId: string): Promise<Record<string, unknown>> {
   const user = await loadUser(userId);
-  const [generations, savedPrompts, improvements, usage] = await Promise.all([
+  const [generations, savedPrompts, improvements, usage, references, videos] = await Promise.all([
     query(
       `SELECT id, template_id, mode, subject, publication, status, slot_values, remarks,
               used_reference_image, reference_count_used, composited_text, degraded, error_code,
@@ -140,6 +141,30 @@ export async function exportMyData(userId: string): Promise<Record<string, unkno
       [userId],
     ),
     query('SELECT date, success_count FROM usage_counters WHERE user_id = $1 ORDER BY date', [userId]),
+    // Uploaded reference photos were missing from the export, even though they are the most personal
+    // content the app holds. The URL is signed and short-lived, exactly like the one the app shows.
+    query<{ id: string; role: string; label: string | null; created_at: Date; storage_key: string; mime: string; bytes: number }>(
+      `SELECT r.id, r.role, r.label, r.created_at, a.storage_key, a.mime, a.bytes
+         FROM reference_assets r JOIN assets a ON a.id = r.asset_id
+        WHERE r.owner_id = $1 AND r.deleted_at IS NULL ORDER BY r.created_at`,
+      [userId],
+    ),
+    query<{
+      id: string;
+      generation_id: string;
+      status: string;
+      duration_seconds: number;
+      width: number;
+      height: number;
+      created_at: Date;
+      finished_at: Date | null;
+      storage_key: string | null;
+    }>(
+      `SELECT v.id, v.generation_id, v.status, v.duration_seconds, v.width, v.height, v.created_at, v.finished_at, a.storage_key
+         FROM video_jobs v LEFT JOIN assets a ON a.id = v.result_asset_id
+        WHERE v.user_id = $1 AND v.deleted_at IS NULL ORDER BY v.created_at`,
+      [userId],
+    ),
   ]);
   return {
     exported_at: new Date().toISOString(),
@@ -148,6 +173,8 @@ export async function exportMyData(userId: string): Promise<Record<string, unkno
     saved_prompts: savedPrompts,
     prompt_improvements: improvements,
     daily_usage: usage,
+    references: references.map(({ storage_key, ...rest }) => ({ ...rest, url: assetUrl(storage_key) })),
+    videos: videos.map(({ storage_key, ...rest }) => ({ ...rest, url: assetUrl(storage_key) })),
   };
 }
 
