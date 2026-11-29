@@ -325,3 +325,55 @@ jobs:
             }
             console.log('still ok', b.length, 'bytes');
           "
+
+  # The unit suite and the Playwright suite both run with QUEUE_DRIVER=inline, so no other job ever starts the
+  # BullMQ entrypoints that production runs. This job boots both against a real Redis.
+  workers:
+    name: workers (bullmq smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sukamenak
+          POSTGRES_PASSWORD: sukamenak
+          POSTGRES_DB: sukamenak
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sukamenak"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      QUEUE_DRIVER: bullmq
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Boot dist/worker.js and dist/videoWorker.js
+        run: node scripts/smokeWorkers.mjs
