@@ -140,6 +140,9 @@ export const StudioGenerator: React.FC = () => {
   const analysis = usePromptAnalysis(remarks);
   // Image modes the template allows (for the "only supports" hint); the dropdown also always offers video.
   const imageModes = template ? allowedModes(template) : [];
+  // The deep link asked for an image mode this template does not offer: the studio falls back, and the
+  // form says so instead of silently switching behind the user's back.
+  const modeDowngraded = Boolean(template && requestedImageMode && !imageModes.includes(requestedImageMode));
   const options = modeOptions(template);
   const selectedOption = studioModeOption(mode);
   const ModeIcon = MODE_ICONS[mode];
@@ -304,6 +307,16 @@ export const StudioGenerator: React.FC = () => {
                 <> Template ini hanya mendukung metode {imageModes[0] === 'i2i' ? 'Foto ke Gambar' : 'Teks ke Gambar'} untuk gambar.</>
               )}
             </p>
+            {/* A deep link can ask for a mode this template does not offer. Say so instead of switching silently. */}
+            {modeDowngraded && requestedImageMode && (
+              <p
+                role="status"
+                className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2 leading-relaxed"
+              >
+                Tautan meminta metode {requestedImageMode === 't2i' ? 'Teks ke Gambar' : 'Foto ke Gambar'}, tetapi template ini hanya mendukung{' '}
+                {imageModes.map((m) => (m === 'i2i' ? 'Foto ke Gambar' : 'Teks ke Gambar')).join(' / ')}.
+              </p>
+            )}
           </div>
 
           {isVideo ? (
