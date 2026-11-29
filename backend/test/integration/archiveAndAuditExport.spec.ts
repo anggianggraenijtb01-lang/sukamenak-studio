@@ -46,9 +46,14 @@ describe('GET /admin/audit/export.csv', () => {
     expect(res.headers['content-type']).toContain('text/csv');
     expect(res.headers['content-disposition']).toContain('attachment; filename="audit-');
     const csv = res.text;
-    const [header] = csv.split('\r\n');
+    // Excel needs the BOM to read UTF-8; the header line therefore starts with it.
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    const [header] = csv.replace(/^\uFEFF/, '').split('\r\n');
     expect(header).toBe('created_at,actor_email,action,entity,entity_id,ip,diff');
     expect(csv).toContain('user.create');
+    // WIB, not UTC: the first data row starts with a local timestamp.
+    const [, firstRow] = csv.replace(/^\uFEFF/, '').split('\r\n');
+    expect(firstRow).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},/);
   });
 
   it('is admin-only', async () => {

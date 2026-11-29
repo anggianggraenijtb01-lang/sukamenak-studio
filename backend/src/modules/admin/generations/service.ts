@@ -2,7 +2,7 @@ import type { Response } from 'express';
 import { env } from '../../../config/env.js';
 import { pool, query, queryOne } from '../../../db/pool.js';
 import { withTx } from '../../../db/tx.js';
-import { csvRow } from '../../../lib/csv.js';
+import { CSV_BOM, csvDateInZone, csvRow } from '../../../lib/csv.js';
 import { notFound } from '../../../lib/errors.js';
 import { assetUrl } from '../../../storage/urls.js';
 import { recordAudit } from '../auditLog.js';
@@ -275,13 +275,16 @@ export async function streamGenerationsCsv(ctx: AdminCtx, f: GenerationFilters, 
     res.setHeader('Content-Disposition', `attachment; filename="generations-${stamp}.csv"`);
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.write(csvRow(CSV_COLUMNS));
+    res.write(CSV_BOM + csvRow(CSV_COLUMNS));
 
     while (batch.length > 0 && rows < EXPORT_MAX_ROWS && !res.destroyed) {
       let chunk = '';
       for (const g of batch) {
         if (rows >= EXPORT_MAX_ROWS) break;
-        chunk += csvRow(toCsvCells(g));
+        // The log screen shows WIB; an export in UTC disagreed with the table it came from.
+        const cells = toCsvCells(g);
+        cells[1] = csvDateInZone(g.created_at, env.APP_TIMEZONE);
+        chunk += csvRow(cells);
         rows += 1;
       }
       if (!res.write(chunk)) await new Promise<void>((resolve) => { res.once('drain', resolve); res.once('close', resolve); });

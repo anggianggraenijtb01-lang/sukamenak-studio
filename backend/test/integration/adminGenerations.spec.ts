@@ -23,16 +23,17 @@ async function make(user: Session, slug = 'poster-kegiatan-organisasi', extra: R
   return res.body.data.id as string;
 }
 
-/** Parses simple CSV (quoted fields, doubled quotes) into rows. */
+/** Parses simple CSV (quoted fields, doubled quotes) into rows. A UTF-8 BOM is dropped, not parsed as text. */
 function parseCsv(text: string): string[][] {
+  const source = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
   let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i] as string;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i] as string;
     if (quoted) {
-      if (c === '"' && text[i + 1] === '"') {
+      if (c === '"' && source[i + 1] === '"') {
         field += '"';
         i++;
       } else if (c === '"') quoted = false;

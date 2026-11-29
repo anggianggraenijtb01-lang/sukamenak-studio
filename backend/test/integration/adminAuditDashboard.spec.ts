@@ -22,7 +22,10 @@ describe('admin audit log', () => {
     expect(all.body.data.map((a: { action: string }) => a.action)).toEqual(['user.update', 'user.create']); // newest first
     expect(all.body.data[0]).toMatchObject({ actor: { id: admin.id, email: 'admin@sukamenak.studio' }, entity: 'user', entity_id: other.id });
     expect(all.body.data[0].ip).toBeTruthy();
-    expect(all.body.data[0].diff.changed.name).toEqual({ from: 'Audit Target', to: 'Audit Renamed' });
+    expect(all.body.data[0].diff.changed.name).toEqual({ from: 'A***', to: 'A***' });
+    // The values themselves must not be recoverable from the log.
+    expect(all.text).not.toContain('Audit Target');
+    expect(all.text).not.toContain('Audit Renamed');
     expect(all.text).not.toMatch(/password_hash|\$2[aby]\$/);
 
     expect((await as(admin).get(`/audit?action=user.create&actor=${admin.id}&limit=100`)).body.data.every((a: { action: string }) => a.action === 'user.create')).toBe(true);

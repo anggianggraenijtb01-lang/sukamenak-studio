@@ -319,7 +319,7 @@ export const AdminLogs: React.FC = () => {
         actions={
           <button type="button" onClick={() => void handleExportCsv()} disabled={exporting || rangeInvalid} className={btnPrimary}>
             {exporting ? <Spinner /> : <Download className="w-4 h-4" aria-hidden="true" />}
-            <span>Ekspor CSV Audit</span>
+            <span>Ekspor Log Generasi</span>
           </button>
         }
       />

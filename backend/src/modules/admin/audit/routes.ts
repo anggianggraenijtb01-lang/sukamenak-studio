@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { env } from '../../../config/env.js';
 import { query, queryOne } from '../../../db/pool.js';
 import { ok, pageMeta } from '../../../lib/response.js';
-import { csvRow } from '../../../lib/csv.js';
+import { CSV_BOM, csvDateInZone, csvRow } from '../../../lib/csv.js';
 import { getValid, validate } from '../../../middleware/validate.js';
 import { scrubDiff } from '../auditLog.js';
 import { dateOnly, offsetOf, pageFields, Where } from '../common.js';
@@ -123,9 +123,11 @@ auditRouter.get('/export.csv', validate(listSchemas), async (req, res) => {
   res.setHeader('Content-Disposition', `attachment; filename="audit-${stamp}.csv"`);
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.write(csvRow(['created_at', 'actor_email', 'action', 'entity', 'entity_id', 'ip', 'diff']));
+  res.write(CSV_BOM + csvRow(['created_at', 'actor_email', 'action', 'entity', 'entity_id', 'ip', 'diff']));
   for (const r of rows) {
-    res.write(csvRow([r.created_at, r.actor_email, r.action, r.entity, r.entity_id, r.ip, JSON.stringify(scrubDiff(r.diff))]));
+    res.write(
+      csvRow([csvDateInZone(r.created_at, env.APP_TIMEZONE), r.actor_email, r.action, r.entity, r.entity_id, r.ip, JSON.stringify(scrubDiff(r.diff))]),
+    );
   }
   res.end();
 });
