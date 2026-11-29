@@ -126,7 +126,7 @@ export async function createGeneration(userId: string, input: CreateGenerationIn
   });
 
   try {
-    await getQueue().enqueue(generationId);
+    await (await getQueue()).enqueue(generationId);
   } catch (err) {
     logger.error({ generation_id: generationId, err_name: (err as Error)?.name }, 'could not enqueue generation');
     await failGeneration(generationId, 'INTERNAL_ERROR').catch(() => undefined);

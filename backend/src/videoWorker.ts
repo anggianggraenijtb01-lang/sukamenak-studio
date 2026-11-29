@@ -21,7 +21,7 @@ if (!env.VIDEO_ENABLED) {
 
 // Fail fast on a broken storage configuration instead of on the first job.
 getStorage();
-const worker = createVideoWorker({ concurrency: env.VIDEO_WORKER_CONCURRENCY });
+const worker = await createVideoWorker({ concurrency: env.VIDEO_WORKER_CONCURRENCY });
 logger.info({ queue: env.VIDEO_QUEUE_NAME, concurrency: env.VIDEO_WORKER_CONCURRENCY, storage: env.STORAGE_DRIVER }, 'video worker started');
 
 let shuttingDown = false;

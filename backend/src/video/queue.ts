@@ -1,11 +1,31 @@
-import { Queue, Worker, type Job } from 'bullmq';
-import { Redis } from 'ioredis';
 import { env } from '../config/env.js';
 import { withTimeout } from '../lib/async.js';
 import { logger } from '../lib/logger.js';
 import { runVideoJob } from './runVideoJob.js';
 
 const ENQUEUE_TIMEOUT_MS = 5000;
+
+/**
+ * bullmq and ioredis are only needed by the bullmq driver and the render worker. The API in inline mode
+ * (dev laptops, tests) would otherwise pay their ~23 MB and ~380 ms at boot, so they are imported on
+ * first use.
+ */
+type Bull = {
+  Queue: typeof import('bullmq').Queue;
+  Worker: typeof import('bullmq').Worker;
+  Redis: typeof import('ioredis').Redis;
+};
+
+let bull: Promise<Bull> | undefined;
+
+async function loadBull(): Promise<Bull> {
+  bull ??= Promise.all([import('bullmq'), import('ioredis')]).then(([b, i]) => ({
+    Queue: b.Queue,
+    Worker: b.Worker,
+    Redis: i.Redis,
+  }));
+  return bull;
+}
 
 export interface VideoJob {
   videoJobId: string;
@@ -48,7 +68,8 @@ function createInlineVideoQueue(): VideoQueue {
   };
 }
 
-function createBullmqVideoQueue(): VideoQueue {
+async function createBullmqVideoQueue(): Promise<VideoQueue> {
+  const { Queue, Redis } = await loadBull();
   const connection = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
   connection.on('error', () => undefined);
   const queue = new Queue<VideoJob>(env.VIDEO_QUEUE_NAME, {
@@ -77,10 +98,18 @@ function createBullmqVideoQueue(): VideoQueue {
 }
 
 let queue: VideoQueue | undefined;
+let opening: Promise<VideoQueue> | undefined;
 
-export function getVideoQueue(): VideoQueue {
-  queue ??= env.QUEUE_DRIVER === 'bullmq' ? createBullmqVideoQueue() : createInlineVideoQueue();
-  return queue;
+export async function getVideoQueue(): Promise<VideoQueue> {
+  if (queue) return queue;
+  opening ??= (async () => {
+    const created = env.QUEUE_DRIVER === 'bullmq' ? await createBullmqVideoQueue() : createInlineVideoQueue();
+    queue ??= created;
+    return queue;
+  })().finally(() => {
+    opening = undefined;
+  });
+  return opening;
 }
 
 export async function awaitVideoQueueIdle(): Promise<void> {
@@ -99,12 +128,13 @@ export interface VideoWorkerOptions {
 }
 
 /** One render at a time by default: Chrome plus FFmpeg saturate the CPU of a small VPS. */
-export function createVideoWorker(opts: VideoWorkerOptions = {}): Worker<VideoJob> {
+export async function createVideoWorker(opts: VideoWorkerOptions = {}): Promise<import('bullmq').Worker<VideoJob>> {
+  const { Worker, Redis } = await loadBull();
   const connection = new Redis(opts.redisUrl ?? env.REDIS_URL, { maxRetriesPerRequest: null });
   connection.on('error', () => undefined);
   const worker = new Worker<VideoJob>(
     opts.queueName ?? env.VIDEO_QUEUE_NAME,
-    async (job: Job<VideoJob>) => {
+    async (job: import('bullmq').Job<VideoJob>) => {
       await runVideoJob(job.data.videoJobId);
     },
     { connection, concurrency: opts.concurrency ?? env.VIDEO_WORKER_CONCURRENCY },

@@ -172,7 +172,7 @@ export async function createVideoJob(
     return (inserted.rows[0] as { id: string }).id;
   });
 
-  await getVideoQueue().enqueue(id);
+  await (await getVideoQueue()).enqueue(id);
   return { id, status: 'queued' };
 }
 
@@ -227,7 +227,7 @@ export async function updateMyVideoJob(
   // The row no longer points at the old file, so free it now instead of leaving an orphan on disk.
   if (row.result_asset_id) await softDeleteAssets([row.result_asset_id]).catch(() => undefined);
 
-  await getVideoQueue().enqueue(id);
+  await (await getVideoQueue()).enqueue(id);
   return { id, status: 'queued', duration_seconds: duration };
 }
 
