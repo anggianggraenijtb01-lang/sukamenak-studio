@@ -56,11 +56,27 @@ test('a new creator registers, generates a poster and downloads it', async ({ pa
 
   await expect(page).toHaveURL(/\/creator\//, { timeout: 30_000 });
 
+  // Seed images must actually be servable. They were not: the storage folder was emptied after the seed
+  // had copied the images into it, so every `/files/seed/...` answered 404 and no spec noticed. One
+  // request for a real template preview keeps that hole closed.
+  const templatesResponse = await page.request.get('/api/v1/templates');
+  expect(templatesResponse.ok()).toBeTruthy();
+  const { data: templates } = (await templatesResponse.json()) as { data: { preview_url: string | null }[] };
+  const previewUrl = templates.map((t) => t.preview_url).find((url): url is string => Boolean(url));
+  expect(previewUrl).toBeTruthy();
+  const previewResponse = await page.request.get(previewUrl as string);
+  expect(previewResponse.status()).toBe(200);
+  expect((await previewResponse.body()).byteLength).toBeGreaterThan(0);
+
   await page.goto(`/creator/studio?template=${TEMPLATE}&mode=t2i`);
   await expect(page.locator('[data-field^="slot_values."]').first()).toBeVisible({ timeout: 30_000 });
   // The deep link has to win over the template default (i2i); without that the form demands a photo and
   // the submit never happens. Covered by a unit test too, checked here end to end.
-  await expect(page.getByRole('radio', { name: /Teks ke Gambar/ })).toHaveAttribute('aria-checked', 'true');
+  // The studio renders the mode as a <select id="studio-mode">; this spec used to look for a radio group
+  // that no longer exists, which kept the whole job red without anyone noticing.
+  const modeSelect = page.locator('#studio-mode');
+  await expect(modeSelect).toHaveValue('t2i');
+  await expect(modeSelect.locator('option[value="t2i"]')).toHaveText('Teks ke Gambar');
   await fillTemplateSlots(page);
   await page.locator('#studio-remarks').fill('Pengumuman layanan posyandu, suasana cerah, warna biru muda.');
 

@@ -1,11 +1,13 @@
-import { mkdirSync, rmSync } from 'node:fs';
-import { E2E_STORAGE_DIR } from './env';
-
 /**
- * Empties the folder the run stores posters in. The database is NOT rebuilt here: Playwright starts the
- * `webServer` entries before this runs, so `playwright.config.ts` rebuilds it in the API's start command.
+ * Nothing to set up here on purpose.
+ *
+ * This hook used to empty the end-to-end storage folder. Playwright starts `webServer` BEFORE globalSetup,
+ * and that command runs `e2e:db` (drop, migrate, seed). The seed copies the preview and gallery images into
+ * the storage folder, so emptying it here deleted them right after the copy: every `/files/seed/...` answered
+ * 404 for the whole run while the flows still passed.
+ *
+ * The cleanup now happens inside `backend/src/tools/e2eDb.ts`, before the seed runs.
  */
 export default function globalSetup(): void {
-  rmSync(E2E_STORAGE_DIR, { recursive: true, force: true });
-  mkdirSync(E2E_STORAGE_DIR, { recursive: true });
+  // intentionally empty
 }

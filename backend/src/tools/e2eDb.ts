@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { env } from '../config/env.js';
@@ -68,6 +69,16 @@ export async function prepareE2eDatabase(url: string): Promise<{ name: string }>
   }
 
   await migrate('up', { databaseUrl: target.toString(), quiet: true });
+
+  // The seed copies the preview/gallery images into the storage folder, so that folder has to be emptied
+  // BEFORE runSeed. Playwright's globalSetup used to do it, but globalSetup runs AFTER the webServer
+  // command that seeds — every seed asset then 404'd for the whole run, and no spec noticed.
+  const storageDir = path.resolve(env.STORAGE_LOCAL_DIR);
+  if (!storageDir.includes('sukamenak-studio-e2e')) {
+    throw new Error(`Refusing to empty "${storageDir}": only an end-to-end storage folder may be cleared`);
+  }
+  await rm(storageDir, { recursive: true, force: true });
+  await mkdir(storageDir, { recursive: true });
 
   // runSeed writes through the shared pool, which reads DATABASE_URL at import time, so this process
   // must already be pointed at the end-to-end database.
