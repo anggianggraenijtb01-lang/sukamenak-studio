@@ -54,7 +54,7 @@ Renderer perlu sekali: `cd video && npm ci && npx remotion browser ensure`.
 
 Semua di `backend/.env.example` (bagian Video): `VIDEO_ENABLED`, `VIDEO_QUEUE_NAME`,
 `VIDEO_WORKER_CONCURRENCY`, `VIDEO_JOB_TIMEOUT_MS` (300000), `VIDEO_DAILY_LIMIT` (3),
-`VIDEO_MAX_DURATION_SECONDS` (15), `VIDEO_RETENTION_DAYS` (30), `VIDEO_RENDER_COMMAND`.
+`VIDEO_MAX_DURATION_SECONDS` (15), `VIDEO_FPS` (30), `VIDEO_RETENTION_DAYS` (30), `VIDEO_RENDER_COMMAND`.
 
 `VIDEO_JOB_TIMEOUT_MS` sengaja terpisah dari `JOB_TIMEOUT_MS` (120 detik): satu render 15 detik
 memakan 40–60 detik di 2 vCPU.
