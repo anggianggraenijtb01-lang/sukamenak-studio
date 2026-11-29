@@ -12,6 +12,13 @@ import { createApiRouter } from './modules/index.js';
 import { initProviders } from './providers/index.js';
 import './types/express.js';
 
+/**
+ * Paths that must never spend a caller's rate-limit budget: signed file URLs (one page can load a dozen
+ * images and each has a fresh token, so they cannot be cached), the health probe used by Docker and
+ * monitoring, and version metadata.
+ */
+const UNMETERED_PATH = /^\/api\/v1\/(health|meta|files)(\/|$)/;
+
 export function createApp(): Express {
   initProviders();
 
@@ -54,7 +61,7 @@ export function createApp(): Express {
       maxAge: 600,
     }),
   );
-  app.use(createRateLimiter({ limit: env.RATE_LIMIT_PER_MINUTE }));
+  app.use(createRateLimiter({ limit: env.RATE_LIMIT_PER_MINUTE, skip: (req) => UNMETERED_PATH.test(req.path ?? '') }));
   app.use(cookieParser());
   app.use(express.json({ limit: '100kb' }));
 

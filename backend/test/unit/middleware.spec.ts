@@ -149,4 +149,16 @@ describe('rate limiter', () => {
     expect(limited.status).toBe(429);
     expect(limited.body).toMatchObject({ status: 'error', error_code: 'RATE_LIMIT_EXCEEDED' });
   });
+
+  it('does not spend the budget on paths the caller cannot avoid', async () => {
+    const app = makeApp((a) => {
+      // Same shape app.ts uses: assets, the health probe and version metadata are unmetered.
+      a.use(createRateLimiter({ limit: 1, windowMs: 60_000, skip: (req) => (req.path ?? '').startsWith('/files/') }));
+      a.get('/files/x', (_req, res) => ok(res, 1));
+      a.get('/y', (_req, res) => ok(res, 1));
+    });
+    for (let i = 0; i < 3; i += 1) expect((await request(app).get('/files/x')).status).toBe(200);
+    expect((await request(app).get('/y')).status).toBe(200);
+    expect((await request(app).get('/y')).status).toBe(429);
+  });
 });
