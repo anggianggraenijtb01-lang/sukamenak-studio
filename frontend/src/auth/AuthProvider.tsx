@@ -89,9 +89,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (!isCancelled() && !booted.current) becomeAnonymous();
           return;
         }
-        const me = await getMe();
+        // Through the query cache, not a bare getMe(): React Query keeps one in-flight request per key, so
+        // StrictMode's double effect (and any remount) asks the server once. A bare call asked twice.
+        const me = await queryClient.fetchQuery<MeResponse>({
+          queryKey: queryKeys.me,
+          queryFn: ({ signal }) => getMe(signal),
+          staleTime: 30_000,
+        });
         if (isCancelled() || booted.current) return; // a login finished first: it wins
-        queryClient.setQueryData<MeResponse>(queryKeys.me, me);
         setUser(me.user);
         booted.current = true;
         setStatus('authenticated');
