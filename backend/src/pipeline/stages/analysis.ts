@@ -97,6 +97,12 @@ function markDegraded(outcome: AnalysisOutcome, code: string): void {
 export async function runAnalysis(ctx: PipelineContext, references: LoadedReference[]): Promise<AnalysisOutcome> {
   const outcome: AnalysisOutcome = { analysis: {}, costUsd: 0, modelConfigId: null, degraded: false, failureCode: null };
   if (references.length === 0) return outcome;
+  // Skipping analysis is only a degradation when the template actually reads it. A template with no
+  // `vision_role` slot discards the answer anyway, so flagging it made every I2I generation look degraded.
+  const listensToVision = references.some((ref) =>
+    ctx.template.slots.some((slot) => slot.vision_role === ref.role && slot.blank_index !== null),
+  );
+  if (!listensToVision) return outcome;
   // The mock vision adapter invents colour words from the image. Harmless while the mock renderer draws the
   // picture too, but it would be injected into a real model's prompt as fact, so analysis is skipped then.
   if (await mockVisionWouldMislead(ctx.gen.mode)) {
