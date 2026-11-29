@@ -8,6 +8,19 @@ const DEV_API_TARGET = process.env.VITE_DEV_API_TARGET ?? 'http://localhost:3000
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // Vendor code changes far less often than app code: splitting it keeps the hash stable across
+    // deploys, so a returning visitor re-downloads only the app chunk.
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          data: ['@tanstack/react-query'],
+          icons: ['lucide-react'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     open: false,

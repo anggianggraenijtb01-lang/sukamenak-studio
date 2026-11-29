@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './api/queryClient';
@@ -13,32 +13,49 @@ import { Register } from './pages/public/Register';
 import { ResetPassword } from './pages/public/ResetPassword';
 import { PrivacyPolicy } from './pages/public/PrivacyPolicy';
 import { TermsOfService } from './pages/public/TermsOfService';
-import { Dashboard as CreatorDashboard } from './pages/creator/Dashboard';
-import { StudioGenerator } from './pages/creator/StudioGenerator';
-import { Gallery } from './pages/creator/Gallery';
-import { HistoryPage } from './pages/creator/HistoryPage';
-import { ProfilePage } from './pages/creator/ProfilePage';
-import { Advisor } from './pages/creator/Advisor';
-import { Tutorials } from './pages/creator/Tutorials';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { AdminUsers } from './pages/admin/AdminUsers';
-import { ModelManager } from './pages/admin/ModelManager';
-import { CorePromptManager } from './pages/admin/CorePromptManager';
-import { AdminTemplates } from './pages/admin/AdminTemplates';
-import { AdminReferences } from './pages/admin/AdminReferences';
-import { AdminCuration } from './pages/admin/AdminCuration';
-import { AdminLogs } from './pages/admin/AdminLogs';
-import { AdminAudit } from './pages/admin/AdminAudit';
-import { AdminPolicy } from './pages/admin/AdminPolicy';
-import { AdminSettings } from './pages/admin/AdminSettings';
-import { AdminProfile } from './pages/admin/AdminProfile';
+
+/**
+ * Every signed-in page is loaded on demand: the landing page carried the creator studio, the prompt
+ * advisor and all twelve admin screens in one bundle, which a first-time visitor never opens.
+ * The public entry points stay eager — they are what the first paint needs.
+ */
+const named = <T extends Record<string, unknown>, K extends keyof T>(loader: () => Promise<T>, key: K) =>
+  lazy(() => loader().then((module) => ({ default: module[key] as React.ComponentType })));
+
+const CreatorDashboard = named(() => import('./pages/creator/Dashboard'), 'Dashboard');
+const StudioGenerator = named(() => import('./pages/creator/StudioGenerator'), 'StudioGenerator');
+const Gallery = named(() => import('./pages/creator/Gallery'), 'Gallery');
+const HistoryPage = named(() => import('./pages/creator/HistoryPage'), 'HistoryPage');
+const ProfilePage = named(() => import('./pages/creator/ProfilePage'), 'ProfilePage');
+const Advisor = named(() => import('./pages/creator/Advisor'), 'Advisor');
+const Tutorials = named(() => import('./pages/creator/Tutorials'), 'Tutorials');
+const AdminDashboard = named(() => import('./pages/admin/AdminDashboard'), 'AdminDashboard');
+const AdminUsers = named(() => import('./pages/admin/AdminUsers'), 'AdminUsers');
+const ModelManager = named(() => import('./pages/admin/ModelManager'), 'ModelManager');
+const CorePromptManager = named(() => import('./pages/admin/CorePromptManager'), 'CorePromptManager');
+const AdminTemplates = named(() => import('./pages/admin/AdminTemplates'), 'AdminTemplates');
+const AdminReferences = named(() => import('./pages/admin/AdminReferences'), 'AdminReferences');
+const AdminCuration = named(() => import('./pages/admin/AdminCuration'), 'AdminCuration');
+const AdminLogs = named(() => import('./pages/admin/AdminLogs'), 'AdminLogs');
+const AdminAudit = named(() => import('./pages/admin/AdminAudit'), 'AdminAudit');
+const AdminPolicy = named(() => import('./pages/admin/AdminPolicy'), 'AdminPolicy');
+const AdminSettings = named(() => import('./pages/admin/AdminSettings'), 'AdminSettings');
+const AdminProfile = named(() => import('./pages/admin/AdminProfile'), 'AdminProfile');
+
+/** One line of text, no spinner: a chunk that arrives in 50 ms should not flash a loading state. */
+const PageFallback: React.FC = () => (
+  <div role="status" className="min-h-[50vh] flex items-center justify-center text-xs font-semibold text-slate-500">
+    Memuat halaman...
+  </div>
+);
 
 export const App: React.FC = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <Routes>
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
             {/* 1. LAYOUT 1 - PINTU MASUK PUBLIK & AUTENTIKASI (#F8FAFC) */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<LandingPage />} />
@@ -86,7 +103,8 @@ export const App: React.FC = () => {
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>
