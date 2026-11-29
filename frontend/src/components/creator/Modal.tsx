@@ -27,8 +27,27 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, busy = f
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     cardRef.current?.focus();
+    const FOCUSABLE =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !busyRef.current) closeRef.current();
+      if (e.key === 'Escape' && !busyRef.current) {
+        closeRef.current();
+        return;
+      }
+      // Keep Tab inside the dialog: without this, tabbing walked out onto the page behind the modal.
+      if (e.key !== 'Tab' || !cardRef.current) return;
+      const focusable = [...cardRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      const active = document.activeElement;
+      if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (active === first || active === cardRef.current)) {
+        e.preventDefault();
+        last.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => {

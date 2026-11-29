@@ -31,9 +31,24 @@ input::-ms-clear {
     pointer-events: none !important;
   }
 
-  *:focus, *:focus-visible, *:active {
-    outline: none !important;
-    box-shadow: none !important;
+  /*
+   * Keyboard focus must stay visible (WCAG 2.4.7). The old rule removed the outline from every element,
+   * including :focus-visible, so tabbing through the sidebar, "Unduh", or any card link showed nothing.
+   * Mouse clicks keep the clean look: only :focus-visible draws a ring.
+   */
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-royal-blue) !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Dark surfaces (admin shell, poster cards) need a light ring to be visible at all. */
+  .on-dark *:focus-visible,
+  .on-dark:focus-visible {
+    outline-color: #93C5FD !important;
   }
 
   img, svg {
