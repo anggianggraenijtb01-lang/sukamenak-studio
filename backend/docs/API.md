@@ -157,7 +157,7 @@ tester without a mail account reads the link.
 |---|---|---|
 | `GET /me` | | `data: { user, usage: { date, daily_limit, used_today, in_flight, remaining_today } }`. |
 | `PATCH /me` | `{ name? , current_password?, new_password? }` (at least `name` or `new_password`; `new_password` needs `current_password`) | `data: { user }`. When the password changed: also `session` (a fresh session; all other sessions are revoked) and a new cookie. |
-| `GET /me/export` | | Downloadable JSON of everything stored about the user (UU PDP). |
+| `GET /me/export` | | Downloadable JSON of everything stored about the user (UU PDP): profile, generations, saved prompts, prompt improvements, daily usage, `references[]` and `videos[]` (each with a signed URL). |
 | `DELETE /me` | `{ password }` | Anonymises the account. Admins get `FORBIDDEN` (use the admin API). |
 
 ### 2.4 Catalog (public)
@@ -223,6 +223,7 @@ There is no prompt, analysis, cost or model field.
 | `GET /generations?page=&limit=(<=50)&status=&archived=true\|false\|all` | Own generations, paginated. |
 | `GET /generations/:id` | Owner only (404 otherwise). |
 | `POST /generations/:id/archive` | Archives. |
+| `POST /generations/:id/unarchive` | Takes it back out of the archive. |
 | `DELETE /generations/:id` | Soft delete; removes the files and hides gallery entries made from it. |
 
 ### 2.4 Video (poster to 9:16 reel)
@@ -431,6 +432,13 @@ capability without a usable model).
 `GET /audit?page=&limit(<=100)&actor=<uuid>&action=&entity=&entity_id=&from=&to=` returns, newest first:
 `{ id, actor: { id, name, email } | null, action, entity, entity_id, diff, ip, created_at }`. There is no endpoint that
 writes or deletes audit rows. Every admin mutation writes one in the same transaction as the change.
+
+`GET /audit/export.csv` takes the same filters and streams `text/csv; charset=utf-8` (attachment, UTF-8 BOM,
+`created_at` in the app time zone, capped at 5 000 rows). Columns: `created_at, actor_email, action, entity,
+entity_id, ip, diff`. Cells starting with `= + - @ TAB CR` are prefixed with `'` (formula injection guard).
+
+`email` and `name` are stored masked (`b***@desa.id`, `B***`): the log records that they changed, never the value,
+and an erasure request removes the history for that account.
 
 `diff` holds changed field names with `{ from, to }` values for an allowlist of fields per entity, plus a few non-secret
 facts (for example `{ key, version, blank_count }` for core prompts). It **never** contains password hashes, temporary

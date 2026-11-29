@@ -117,7 +117,7 @@ describe('admin users', () => {
 
     const audit = await auditFor(target.id, 'user.update');
     expect(audit.length).toBe(3);
-    expect(audit[0]?.diff).toMatchObject({ changed: { name: { from: 'Test User', to: 'Renamed User' }, daily_limit_override: { from: null, to: 3 } } });
+    expect(audit[0]?.diff).toMatchObject({ changed: { name: { from: 'T***', to: 'R***' }, daily_limit_override: { from: null, to: 3 } } });
     expectNoSecretsInAudit(audit);
   });
 

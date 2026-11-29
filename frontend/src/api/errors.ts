@@ -7,7 +7,8 @@
  *   checks that every entry has a message and, when the backend docs are present, that every code in the
  *   docs is listed here.
  * - User-facing text always comes from `ERROR_MESSAGES` (fixed Indonesian copy). Raw server text is never
- *   shown, and nothing from a 5xx response ever reaches the screen.
+ *   shown, and nothing from a 5xx response ever reaches the screen. The single exception is a
+ *   `VALIDATION_ERROR` without field errors, where the server's sentence is the only useful explanation.
  */
 
 /** Codes the server documents. */
@@ -161,8 +162,18 @@ export class ApiError extends Error {
   readonly serverMessage?: string;
 
   constructor(init: ApiErrorInit) {
-    // `message` is the safe, user-facing Indonesian text.
-    super(messageForCode(init.code, init.status));
+    // `message` is the safe, user-facing Indonesian text. The one exception is a VALIDATION_ERROR with no
+    // field errors: the server's own sentence is the only thing that explains cases like "Variabel API key
+    // model ini belum diatur di server", and a generic "periksa isian" hides the cause.
+    const specificValidation =
+      init.code === 'VALIDATION_ERROR' &&
+      (init.errors ?? []).length === 0 &&
+      // Only prose, never a stray token: a one-word code or an internal marker falls back to the generic copy.
+      (init.serverMessage ?? '').trim().length >= 15 &&
+      (init.serverMessage ?? '').trim().split(/\s+/).length >= 3
+        ? (init.serverMessage as string).trim()
+        : null;
+    super(specificValidation ?? messageForCode(init.code, init.status));
     this.name = 'ApiError';
     this.status = init.status;
     this.code = init.code;

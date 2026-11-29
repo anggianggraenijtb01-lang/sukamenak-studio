@@ -249,6 +249,7 @@ describe('prompt-leak: every GET endpoint (public, creator, admin)', () => {
       '/admin/generations/:id': { urls: [ids.gen, ids.gen2, ids.crashed].map((id) => `/admin/generations/${id}`), auth: adminAuth },
       '/admin/gallery': { urls: ['/admin/gallery?limit=100'], auth: adminAuth },
       '/admin/audit': { urls: ['/admin/audit?limit=100', '/admin/audit?action=core_prompt.create', '/admin/audit?entity=core_prompt&limit=100'], auth: adminAuth },
+      '/admin/audit/export.csv': { urls: ['/admin/audit/export.csv', '/admin/audit/export.csv?action=user.create'], auth: adminAuth },
       '/admin/dashboard': { urls: ['/admin/dashboard', '/admin/dashboard?days=90'], auth: adminAuth },
     };
     // Served as binary files, scanned separately below.

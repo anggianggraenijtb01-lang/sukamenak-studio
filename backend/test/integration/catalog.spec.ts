@@ -65,7 +65,8 @@ describe('GET /templates/:slug', () => {
       'product', 'color', 'background', 'lighting', 'style', 'composition', 'remarks', 'title', 'subtitle', 'cta',
     ]);
     const product = t.slots[0];
-    expect(product).toMatchObject({ key: 'product', required: true, target: 'image', reference_role: 'product' });
+    // `product` carries a default_value in the seed, so it is filled for the creator and is not marked required.
+    expect(product).toMatchObject({ key: 'product', required: false, target: 'image', reference_role: 'product' });
     expect(t.slots.find((s: { key: string }) => s.key === 'title')).toMatchObject({ target: 'overlay', required: true });
     expect(t.slots.find((s: { key: string }) => s.key === 'lighting').options.length).toBeGreaterThan(2);
 
