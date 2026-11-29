@@ -4,7 +4,7 @@
  */
 import type { ModelProvider } from '../../api/types';
 
-export const KNOWN_PROVIDER_KEY_ENVS = ['DEEPSEEK_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'FAL_KEY', 'ARK_API_KEY'] as const;
+export const KNOWN_PROVIDER_KEY_ENVS = ['DEEPSEEK_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'FAL_KEY', 'ARK_API_KEY', 'CF_API_TOKEN'] as const;
 export const PROVIDER_KEY_PREFIX = 'PROVIDER_KEY_';
 
 export const API_KEY_ENV_HELP = `Isi NAMA variabel lingkungan di server (bukan nilai API key): salah satu dari ${KNOWN_PROVIDER_KEY_ENVS.join(
