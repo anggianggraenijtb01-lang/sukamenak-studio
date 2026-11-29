@@ -14,10 +14,18 @@ const PAGE_SIZE = 6;
 export const PROMPT_TITLE_MAX = 120;
 export const PROMPT_BODY_MAX = 4000;
 
-/** A short default title from the first words of a prompt. */
+/** A short default title from the first words of a prompt, cut between words, never mid-word. */
 export function defaultPromptTitle(text: string): string {
-  const words = text.trim().replace(/\s+/g, ' ').split(' ').slice(0, 6).join(' ');
-  return (words.length > 60 ? `${words.slice(0, 57)}...` : words) || 'Prompt saya';
+  const words = text.trim().replace(/\s+/g, ' ').split(' ');
+  let title = '';
+  for (const word of words.slice(0, 6)) {
+    const next = title === '' ? word : `${title} ${word}`;
+    if (next.length > 60) break;
+    title = next;
+  }
+  // A single very long first word still has to fit the column.
+  if (title === '' && words[0]) title = words[0].slice(0, 57);
+  return title.replace(/[,;:.\-–—]+$/, '') || 'Prompt saya';
 }
 
 // ---- save / edit dialog ----------------------------------------------------------------------------------
