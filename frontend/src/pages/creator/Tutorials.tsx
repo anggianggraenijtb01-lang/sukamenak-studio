@@ -108,13 +108,14 @@ export const Tutorials: React.FC = () => {
 const TutorialListView: React.FC = () => {
   const [tab, setTab] = useState<Tab>('tutorial');
   const [level, setLevel] = useState<'all' | TutorialLevel>('all');
-
   const list = useQuery({
     queryKey: queryKeys.tutorials.list(),
     queryFn: ({ signal }) => listTutorials(undefined, signal),
     staleTime: 10 * 60_000,
   });
   const tutorials = (list.data ?? []).filter((t) => level === 'all' || t.level === level);
+  // Only offer a level that actually has content: the "Mahir" chip opened an empty screen.
+  const availableLevels = LEVELS.filter((l) => l === 'all' || (list.data ?? []).some((t) => t.level === l));
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16">
@@ -147,7 +148,7 @@ const TutorialListView: React.FC = () => {
               Tutorial <span className="text-[#2563EB]">Langkah demi Langkah</span>
             </h2>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter tingkat">
-              {LEVELS.map((l) => (
+              {availableLevels.map((l) => (
                 <button
                   key={l}
                   type="button"

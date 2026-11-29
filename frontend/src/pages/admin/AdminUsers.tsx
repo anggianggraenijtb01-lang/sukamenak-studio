@@ -385,6 +385,10 @@ export const AdminUsers: React.FC = () => {
                             <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                             Edit
                           </button>
+                          {/* Reset, deactivate and delete are refused by the API for your own account, so they are
+                              not offered here at all. */}
+                          {!isSelf && (
+                            <>
                           <button type="button" onClick={() => setDialog({ type: 'reset', user: u })} className={btnOutline} aria-label={`Reset kata sandi ${u.name}`}>
                             <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                             Reset Sandi
@@ -421,6 +425,8 @@ export const AdminUsers: React.FC = () => {
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             Hapus
                           </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>

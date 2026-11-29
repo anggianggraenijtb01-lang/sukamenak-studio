@@ -148,6 +148,8 @@ export function pickRedirect(from: unknown, role: Role): string {
 export const Login: React.FC = () => {
   const { user, status, login, sessionNotice, clearSessionNotice } = useAuth();
   const location = useLocation();
+  // A page can hand the login screen one sentence (for example "akun Anda telah dihapus").
+  const locationNotice = (location.state as { notice?: unknown } | null)?.notice;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -255,6 +257,11 @@ export const Login: React.FC = () => {
             <p className="text-xs sm:text-sm text-[#64748B] mt-1 leading-relaxed font-normal">
               Masukkan email dan kata sandi Anda.
             </p>
+            {typeof locationNotice === 'string' && locationNotice !== '' && (
+              <div role="status" className="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">
+                {locationNotice}
+              </div>
+            )}
           </div>
 
           {/* Form Utama */}

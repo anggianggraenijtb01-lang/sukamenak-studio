@@ -2,8 +2,13 @@ import React from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { Mail, Instagram } from 'lucide-react';
 import { LogoIcon } from '../components/common/Logo';
+import { homePathForRole, useAuth } from '../auth/AuthProvider';
 
 export const PublicLayout: React.FC = () => {
+  // Signed-in visitors kept seeing "Masuk" on the landing page, which is wrong and confusing.
+  const { user, status } = useAuth();
+  const signedIn = status === 'authenticated' && user !== null;
+
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (window.location.pathname === '/') {
       e.preventDefault();
@@ -69,13 +74,13 @@ export const PublicLayout: React.FC = () => {
             </a>
           </nav>
 
-          {/* Di ujung kanan: Tombol Masuk (#2563EB) */}
+          {/* Di ujung kanan: tombol masuk, atau jalan pintas ke area sesuai peran bila sudah masuk. */}
           <div className="flex items-center gap-3">
             <Link
-              to="/login"
+              to={signedIn && user ? homePathForRole(user.role) : '/login'}
               className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] shadow-sm transition-all"
             >
-              Masuk
+              {signedIn && user ? (user.role === 'admin' ? 'Panel Admin' : 'Buka Studio') : 'Masuk'}
             </Link>
           </div>
         </div>

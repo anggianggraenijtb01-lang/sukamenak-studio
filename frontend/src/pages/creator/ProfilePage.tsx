@@ -206,7 +206,7 @@ export const ProfilePage: React.FC = () => {
     try {
       await deleteMe(deletePw);
       await logout();
-      navigate('/', { replace: true });
+      navigate('/login', { replace: true, state: { notice: 'Akun Anda telah dihapus dan datanya dianonimkan.' } });
     } catch (err) {
       setDeleteError(isApiError(err) && err.code === 'INVALID_CREDENTIALS' ? 'Kata sandi salah.' : getErrorMessage(err));
       setDeleteBusy(false);

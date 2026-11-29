@@ -113,7 +113,15 @@ const FAQS = [
 
 export const LandingPage: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<string | null>('f1');
+  // A plain `alert()` for "copied" is a browser modal: it blocks the page, cannot be styled and is the only
+  // place in the app that does it. The confirmation is inline, announced, and gone after a moment.
+  const [copied, setCopied] = useState<string | null>(null);
   const cardScrollRef = React.useRef<HTMLDivElement>(null);
+
+  const announceCopied = (text: string) => {
+    setCopied(text);
+    window.setTimeout(() => setCopied((current) => (current === text ? null : current)), 2200);
+  };
 
   const scrollCards = (direction: 'left' | 'right') => {
     if (cardScrollRef.current) {
@@ -564,8 +572,8 @@ export const LandingPage: React.FC = () => {
                         type="button"
                         onClick={() => {
                           if (navigator.clipboard) {
-                            navigator.clipboard.writeText(tpl.desc);
-                            alert(`Prompt "${tpl.title}" berhasil disalin!`);
+                            void navigator.clipboard.writeText(tpl.desc);
+                            announceCopied(`Prompt "${tpl.title}" berhasil disalin!`);
                           }
                         }}
                         className="inline-flex items-center gap-1.5 text-[#1E40AF] hover:text-[#1E3A8A] transition-colors font-bold cursor-pointer"
@@ -579,8 +587,8 @@ export const LandingPage: React.FC = () => {
                         type="button"
                         onClick={() => {
                           if (navigator.clipboard) {
-                            navigator.clipboard.writeText(window.location.origin + '/creator/studio');
-                            alert('Tautan berhasil disalin!');
+                            void navigator.clipboard.writeText(window.location.origin + '/creator/studio');
+                            announceCopied('Tautan berhasil disalin!');
                           }
                         }}
                         className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#1E40AF] transition-colors cursor-pointer"
@@ -712,6 +720,16 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {copied && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-bold shadow-xl border border-white/10"
+        >
+          {copied}
+        </div>
+      )}
 
     </div>
   );

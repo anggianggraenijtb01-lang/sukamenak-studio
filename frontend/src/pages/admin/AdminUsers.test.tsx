@@ -69,20 +69,29 @@ describe('AdminUsers', () => {
     expect(document.body.innerHTML).not.toContain(TEMP);
   });
 
-  it('maps CANNOT_MODIFY_SELF to a clear message when deleting yourself', async () => {
-    stubApi({ ...baseRoutes(), 'DELETE /admin/users/me': () => fail(409, 'CANNOT_MODIFY_SELF') });
+  it('does not offer reset, deactivate or delete on your own row', async () => {
+    // The API refuses these for your own account, so the page stopped rendering the buttons at all.
+    stubApi(baseRoutes());
     renderWithProviders(<AdminUsers />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Hapus Admin Utama' }));
-    const dialog = await screen.findByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Hapus Pengguna' }));
-    const alert = await within(dialog).findByRole('alert');
-    expect(alert.textContent).toBe('Anda tidak dapat menghapus akun Anda sendiri.');
+    await screen.findByRole('button', { name: 'Hapus Budi Santoso' });
+    expect(screen.queryByRole('button', { name: 'Hapus Admin Utama' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Nonaktifkan Admin Utama' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reset kata sandi Admin Utama' })).toBeNull();
   });
 
   it('maps LAST_ADMIN when deactivating the last active admin', async () => {
-    stubApi({ ...baseRoutes(), 'PATCH /admin/users/me': () => fail(409, 'LAST_ADMIN') });
+    const otherAdmin = u({ id: 'u3', email: 'lain@x.id', name: 'Admin Lain', role: 'admin' });
+    stubApi({
+      'GET /admin/users': () =>
+        ok([u({ id: 'me', email: 'admin@x.id', name: 'Admin Utama', role: 'admin' }), otherAdmin], {
+          ...pageMeta(2),
+          active_admins: 1,
+          warnings: [],
+        }),
+      'PATCH /admin/users/u3': () => fail(409, 'LAST_ADMIN'),
+    });
     renderWithProviders(<AdminUsers />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Nonaktifkan Admin Utama' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Nonaktifkan Admin Lain' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Nonaktifkan' }));
     const alert = await within(dialog).findByRole('alert');
