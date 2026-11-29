@@ -22,8 +22,11 @@ export async function listModels(f: { page: number; limit: number; capability?: 
   const limitP = where.next();
   const offsetP = `$${where.params.length + 2}`;
   const rows = await query<ModelRow>(
+    // Deliberately NOT ordered by is_default/is_active: activating or defaulting a model used to move its card
+    // to another position under the cursor, so the list appeared to shuffle itself after every action. The
+    // badges carry that state now; the order stays put.
     `SELECT ${MODEL_COLUMNS} FROM model_configs ${where.sql}
-      ORDER BY capability, is_default DESC, is_active DESC, priority, name LIMIT ${limitP} OFFSET ${offsetP}`,
+      ORDER BY capability, priority, name LIMIT ${limitP} OFFSET ${offsetP}`,
     [...where.params, f.limit, offsetOf(f)],
   );
   return { items: rows.map(toModelDTO), total };

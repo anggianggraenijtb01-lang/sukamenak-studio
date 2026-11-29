@@ -106,7 +106,6 @@ const TemplateEditor: React.FC<{
     staleTime: 60_000,
   });
   const coreKeys = [...new Set((corePrompts.data?.items ?? []).map((p) => p.key))];
-
   const t = detail.data;
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -151,6 +150,8 @@ const TemplateEditor: React.FC<{
   };
 
   const slotsWithBlank = t ? t.slots.filter((s) => s.blank_index != null).length : 0;
+  // Blank count of the active version of the typed key, so the editor sees the mismatch before publishing.
+  const activeBlanks = (corePrompts.data?.items ?? []).find((p) => p.key === coreKey.trim() && p.is_active)?.blank_count ?? null;
   const publishCtx = { coreKey: t?.core_prompt_key ?? coreKey, slotsWithBlank, category };
 
   const validate = (): Record<string, string> => {
@@ -358,6 +359,15 @@ const TemplateEditor: React.FC<{
                     <option key={k} value={k} />
                   ))}
                 </datalist>
+                {/* Publishing needs an active version whose blank count matches the slots; show both numbers
+                    here instead of only in a hint sentence the editor has to remember. */}
+                {coreKey.trim() !== '' && (
+                  <p className={`text-[11px] mt-1 font-semibold ${activeBlanks === null ? 'text-amber-700' : activeBlanks === slotsWithBlank ? 'text-emerald-700' : 'text-red-600'}`}>
+                    {activeBlanks === null
+                      ? 'Key ini belum punya versi aktif: template tidak bisa diterbitkan.'
+                      : `Key ini ${activeBlanks} isian · template ${slotsWithBlank} slot ber-blank${activeBlanks === slotsWithBlank ? ' (cocok)' : ' (tidak cocok)'}`}
+                  </p>
+                )}
               </Field>
               <Field label="Urutan tampil" htmlFor="tpl-sort" error={fe('sort_order')} hint="Angka kecil tampil lebih dulu.">
                 <input id="tpl-sort" inputMode="numeric" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} disabled={saving} className={inputCls} />
