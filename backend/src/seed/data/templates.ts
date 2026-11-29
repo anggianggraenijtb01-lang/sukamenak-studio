@@ -194,7 +194,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'product',
     aspect_ratio: '4:5',
     core_prompt_key: 'product.poster',
-    preview_file: 'posters/poster-keripik-proper.jpg',
+    preview_file: 'posters/poster-keripik-proper.webp',
     slots: {
       product: { label: 'Produk yang dipromosikan', default_value: 'a packaged Indonesian snack product' },
       background: { default_value: 'a warm kitchen-table setting with soft bokeh' },
@@ -207,7 +207,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
       },
       { key: 'cta', label: 'Ajakan bertindak', type: 'text', max_length: 40, zone: CTA_BOTTOM },
     ],
-    example_references: [{ role: 'product', label: 'Contoh foto produk (kemasan pouch)', file: 'kemasan_tempe_pouch.jpg' }],
+    example_references: [{ role: 'product', label: 'Contoh foto produk (kemasan pouch)', file: 'kemasan_tempe_pouch.webp' }],
   },
   {
     slug: 'poster-kegiatan-organisasi',
@@ -218,7 +218,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'product',
     aspect_ratio: '4:5',
     core_prompt_key: 'product.poster',
-    preview_file: 'posters/poster-bazar.jpg',
+    preview_file: 'posters/poster-bazar.webp',
     slots: {
       product: {
         label: 'Objek / suasana kegiatan',
@@ -247,7 +247,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'product',
     aspect_ratio: '16:9',
     core_prompt_key: 'product.psa',
-    preview_file: 'posters/poster-pengajian.jpg',
+    preview_file: 'posters/poster-pengajian.webp',
     slots: {
       product: {
         label: 'Gagasan visual utama',
@@ -283,7 +283,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'product',
     aspect_ratio: '4:5',
     core_prompt_key: 'product.social_post',
-    preview_file: 'posters/keripik-crispy.jpg',
+    preview_file: 'posters/keripik-crispy.webp',
     slots: {
       background: { default_value: 'a styled tabletop with soft natural props' },
     },
@@ -291,7 +291,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
       { key: 'title', label: 'Pesan utama', type: 'text', required: true, max_length: 60, zone: TITLE_TOP },
       { key: 'cta', label: 'Ajakan bertindak', type: 'text', max_length: 40, zone: CTA_BOTTOM },
     ],
-    example_references: [{ role: 'product', label: 'Contoh foto produk (kemasan pouch)', file: 'kemasan_tempe_pouch.jpg' }],
+    example_references: [{ role: 'product', label: 'Contoh foto produk (kemasan pouch)', file: 'kemasan_tempe_pouch.webp' }],
   },
   {
     slug: 'story-promo-9-16',
@@ -302,7 +302,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'product',
     aspect_ratio: '9:16',
     core_prompt_key: 'product.social_post',
-    preview_file: 'posters/poster-kopi.jpg',
+    preview_file: 'posters/poster-kopi.webp',
     slots: {
       color: { default_value: 'bold orange (#EA580C) and white' },
       background: { default_value: 'a smooth vivid colour gradient backdrop' },
@@ -328,7 +328,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'product',
     aspect_ratio: '1:1',
     core_prompt_key: 'product.product_shot',
-    preview_file: 'posters/real-keripik-tempe.jpg',
+    preview_file: 'posters/real-keripik-tempe.webp',
     slots: {
       background: { default_value: 'a pure seamless white studio backdrop with a soft natural contact shadow' },
       lighting: { default_value: 'bright even high-key lighting' },
@@ -337,7 +337,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
       remarks: { default_value: 'product only, no props' },
     },
     overlay_slots: [],
-    example_references: [{ role: 'product', label: 'Contoh foto produk (kemasan pouch)', file: 'kemasan_tempe_pouch.jpg' }],
+    example_references: [{ role: 'product', label: 'Contoh foto produk (kemasan pouch)', file: 'kemasan_tempe_pouch.webp' }],
   },
   {
     slug: 'foto-produk-gaya-hidup',
@@ -348,7 +348,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'product',
     aspect_ratio: '4:5',
     core_prompt_key: 'product.product_shot',
-    preview_file: 'posters/keripik-bowl.jpg',
+    preview_file: 'posters/keripik-bowl.webp',
     slots: {
       background: { default_value: 'an everyday lifestyle scene on a wooden table near a window' },
       color: { default_value: 'warm earthy tones with soft greens' },
@@ -364,7 +364,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'human_model',
     aspect_ratio: '4:5',
     core_prompt_key: 'human_model.portrait',
-    preview_file: 'avatars/avatar-ibu-sari.jpg',
+    preview_file: 'avatars/avatar-ibu-sari.webp',
     slots: {
       background: { default_value: 'a seamless light-grey studio backdrop' },
       lighting: { default_value: 'three-point studio softbox lighting' },
@@ -380,7 +380,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'human_model',
     aspect_ratio: '4:5',
     core_prompt_key: 'human_model.portrait',
-    preview_file: 'avatars/avatar-pak-hendra.jpg',
+    preview_file: 'avatars/avatar-pak-hendra.webp',
     slots: {
       background: { default_value: 'a sunlit village garden with soft greenery' },
       lighting: { default_value: 'warm golden-hour light' },
@@ -398,7 +398,7 @@ export const SEED_TEMPLATES: readonly SeedTemplate[] = [
     subject: 'product',
     aspect_ratio: '1:1',
     core_prompt_key: 'product.social_post',
-    preview_file: 'posters/poster-kue.jpg',
+    preview_file: 'posters/poster-kue.webp',
     slots: {
       product: {
         label: 'Objek dekoratif utama',

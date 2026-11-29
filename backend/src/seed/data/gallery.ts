@@ -13,7 +13,7 @@ export const SEED_GALLERY: readonly SeedGalleryItem[] = [
   {
     title: 'Keripik Tempe Renyah',
     template_slug: 'poster-promo-produk',
-    image_file: 'posters/poster-keripik-proper.jpg',
+    image_file: 'posters/poster-keripik-proper.webp',
     slot_values: {
       product: 'keripik tempe renyah dalam kemasan standing pouch',
       color: 'oranye hangat dan krem',
@@ -26,7 +26,7 @@ export const SEED_GALLERY: readonly SeedGalleryItem[] = [
   {
     title: 'Bazar UMKM RW 15',
     template_slug: 'poster-kegiatan-organisasi',
-    image_file: 'posters/poster-bazar.jpg',
+    image_file: 'posters/poster-bazar.webp',
     slot_values: {
       background: 'halaman balai warga di pagi hari',
       style: 'warm traditional Indonesian village charm',
@@ -39,7 +39,7 @@ export const SEED_GALLERY: readonly SeedGalleryItem[] = [
   {
     title: 'Kopi Desa Sukamenak',
     template_slug: 'konten-feed-produk-4-5',
-    image_file: 'posters/poster-kopi.jpg',
+    image_file: 'posters/poster-kopi.webp',
     slot_values: {
       product: 'kopi bubuk arabika dalam standing pouch',
       color: 'cokelat tua dan krem',
@@ -50,7 +50,7 @@ export const SEED_GALLERY: readonly SeedGalleryItem[] = [
   {
     title: 'Kriya Anyaman Warga',
     template_slug: 'foto-produk-gaya-hidup',
-    image_file: 'posters/poster-kriya.jpg',
+    image_file: 'posters/poster-kriya.webp',
     slot_values: {
       product: 'tas anyaman pandan buatan ibu-ibu PKK',
       background: 'meja kayu dekat jendela',
@@ -61,7 +61,7 @@ export const SEED_GALLERY: readonly SeedGalleryItem[] = [
   {
     title: 'Kue Lebaran',
     template_slug: 'ucapan-selamat-greeting',
-    image_file: 'posters/poster-kue.jpg',
+    image_file: 'posters/poster-kue.webp',
     slot_values: {
       product: 'toples kue kering dan bunga melati',
       color: 'emas lembut dan hijau tua',
@@ -73,7 +73,7 @@ export const SEED_GALLERY: readonly SeedGalleryItem[] = [
   {
     title: 'Pengajian Akbar',
     template_slug: 'poster-kegiatan-organisasi',
-    image_file: 'posters/poster-pengajian.jpg',
+    image_file: 'posters/poster-pengajian.webp',
     slot_values: {
       background: 'masjid kampung saat senja',
       lighting: 'warm golden-hour light',

@@ -18,8 +18,8 @@ const COMMUNITY_CARDS: CommunityCard[] = [
     title: 'Katalog Kue & Masakan Rumahan',
     description:
       'Membantu pelaku usaha boga, katering, serta pembuat kue rumahan di Desa Sukamenak menyusun foto menu yang tampak segar dan menggugah selera. Cukup unggah foto masakan dari kamera HP biasa, lalu sistem menata pencahayaan dan latar belakang agar siap dibagikan ke pelanggan maupun katalog usaha.',
-    image: '/desa/komunitas-pkk-kue.jpg',
-    fallbackImage: '/posters/poster-kue.jpg',
+    image: '/desa/komunitas-pkk-kue.webp',
+    fallbackImage: '/posters/poster-kue.webp',
   },
   {
     id: 'karang-taruna',
@@ -28,8 +28,8 @@ const COMMUNITY_CARDS: CommunityCard[] = [
     title: 'Poster Acara & Kreativitas Pemuda',
     description:
       'Memudahkan pemuda dan pengurus Karang Taruna membuat poster publikasi untuk turnamen olahraga, peringatan hari besar, hingga bazar desa secara instan. Setiap desain otomatis tertata dengan informasi acara yang jelas sehingga dapat langsung dibagikan ke media sosial dan grup pesan.',
-    image: '/desa/komunitas-karang-taruna.jpg',
-    fallbackImage: '/posters/poster-bazar.jpg',
+    image: '/desa/komunitas-karang-taruna.webp',
+    fallbackImage: '/posters/poster-bazar.webp',
   },
   {
     id: 'umkm-warung',
@@ -38,8 +38,8 @@ const COMMUNITY_CARDS: CommunityCard[] = [
     title: 'Selebaran Promo & Daftar Harga Jual',
     description:
       'Mengubah foto produk dagangan sehari-hari menjadi selebaran promo toko atau warung yang tertata rapi. Pelaku usaha dapat menambahkan nama produk, harga jual, hingga info diskon secara praktis untuk menarik lebih banyak pembeli tanpa perlu keahlian desain grafis.',
-    image: '/desa/komunitas-umkm-warung.jpg',
-    fallbackImage: '/posters/poster-keripik.jpg',
+    image: '/desa/komunitas-umkm-warung.webp',
+    fallbackImage: '/posters/poster-keripik.webp',
   },
 ];
 
@@ -95,10 +95,10 @@ export const DesaSukamenakSection: React.FC = () => {
             <div className="lg:col-span-5">
               <div className="relative rounded-3xl overflow-hidden border-2 border-white/20 shadow-2xl shadow-black/40 ring-1 ring-blue-400/30 aspect-[4/3] lg:aspect-[5/4] group">
                 <img
-                  src="/desa/desa-gotong-royong.jpg"
+                  src="/desa/desa-gotong-royong.webp"
                   alt="Kolaborasi Komunitas dan UMKM Desa Sukamenak, Margahayu"
                   onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = '/posters/poster-bazar.jpg';
+                    (e.currentTarget as HTMLImageElement).src = '/posters/poster-bazar.webp';
                   }}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />

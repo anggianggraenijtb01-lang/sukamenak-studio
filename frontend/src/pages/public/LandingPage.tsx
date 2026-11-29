@@ -40,7 +40,7 @@ const TEMPLATES_SHOWCASE = [
     title: 'Keripik Tempe Gurih Daun Jeruk',
     category: 'UMKM Kuliner',
     desc: 'Full-shot close-up foto produk keripik tempe renyah di atas piring kayu saji dengan taburan daun jeruk segar, pencahayaan alami studio hangat.',
-    image: '/posters/poster-keripik.jpg',
+    image: '/posters/poster-keripik.webp',
     modelBadge: 'Template Siap Pakai',
     likes: 48,
   },
@@ -49,7 +49,7 @@ const TEMPLATES_SHOWCASE = [
     title: 'Pengajian Rutin Silaturahmi Warga',
     category: 'Pengumuman Resmi',
     desc: 'Format poster pengumuman jadwal pengajian rutin bulanan warga desa dengan kaligrafi islami anggun dan layout tipografi jelas.',
-    image: '/posters/poster-pengajian.jpg',
+    image: '/posters/poster-pengajian.webp',
     modelBadge: 'Template Siap Pakai',
     likes: 35,
   },
@@ -58,7 +58,7 @@ const TEMPLATES_SHOWCASE = [
     title: 'Bazar Murah Sembako RT 03',
     category: 'Kegiatan Warga',
     desc: 'Suasana pasar rakyat bazar murah sembako dan festival aneka kuliner warga desa dengan hiasan bendera semarak.',
-    image: '/posters/poster-bazar.jpg',
+    image: '/posters/poster-bazar.webp',
     modelBadge: 'Template Siap Pakai',
     likes: 52,
   },
@@ -67,7 +67,7 @@ const TEMPLATES_SHOWCASE = [
     title: 'Kopi Robusta Pegunungan Sukamenak',
     category: 'Produk Unggulan Desa',
     desc: 'Tampilan premium secangkir kopi hitam panas mengepul dari biji robusta asli perkebunan desa dengan tekstur meja kayu rustic.',
-    image: '/posters/poster-kopi.jpg',
+    image: '/posters/poster-kopi.webp',
     modelBadge: 'Template Siap Pakai',
     likes: 61,
   },
@@ -76,7 +76,7 @@ const TEMPLATES_SHOWCASE = [
     title: 'Tas Rajut & Kriya Kreatif PKK',
     category: 'Kriya & Fashion',
     desc: 'Foto katalog produk tas rajut anyaman tangan karya kelompok kreatif ibu-ibu PKK dengan latar bersih dan detail serat kain rapi.',
-    image: '/posters/poster-kriya.jpg',
+    image: '/posters/poster-kriya.webp',
     modelBadge: 'Template Siap Pakai',
     likes: 29,
   },
@@ -343,7 +343,7 @@ export const LandingPage: React.FC = () => {
               {/* Visual Header Mockup */}
               <div className="relative rounded-2xl overflow-hidden border border-white/20 bg-white aspect-[16/10] mb-5 shadow-lg shadow-black/25 group/thumb z-10">
                 <img
-                  src="/features/feature-laptop-gallery.jpg"
+                  src="/features/feature-laptop-gallery.webp"
                   alt="Pilihan Template Siap Pakai di Layar Laptop"
                   className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500"
                 />
@@ -396,7 +396,7 @@ export const LandingPage: React.FC = () => {
               {/* Visual Header Mockup */}
               <div className="relative rounded-2xl overflow-hidden border border-white/20 bg-white aspect-[16/10] mb-5 shadow-lg shadow-black/25 group/thumb z-10">
                 <img
-                  src="/posters/poster-keripik.jpg"
+                  src="/posters/poster-keripik.webp"
                   alt="Foto Keripik Produk UMKM Profesional"
                   className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500"
                 />
@@ -449,7 +449,7 @@ export const LandingPage: React.FC = () => {
               {/* Visual Header Mockup */}
               <div className="relative rounded-2xl overflow-hidden border border-white/20 bg-white aspect-[16/10] mb-5 shadow-lg shadow-black/25 group/thumb z-10">
                 <img
-                  src="/features/feature-browser.jpg"
+                  src="/features/feature-browser.webp"
                   alt="Akses Mudah Langsung di Browser"
                   className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500"
                 />
