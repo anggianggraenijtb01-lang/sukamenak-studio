@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import { AuthProvider } from '../../auth/AuthProvider';
-import { Login } from './Login';
+import { Login, pickRedirect } from './Login';
 
 const user = { id: 'u1', email: 'siti@x.id', name: 'Siti', role: 'creator', last_login_at: null, created_at: '2026-01-01T00:00:00Z', avatar_url: null };
 const res = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -117,5 +117,25 @@ describe('Login: forgot password', () => {
     const alert = await within(dialog).findByRole('alert');
     expect(alert.textContent).toContain('Terlalu banyak permintaan');
     await waitFor(() => expect(within(dialog).queryByRole('status')).toBeNull());
+  });
+});
+
+describe('pickRedirect', () => {
+  it('honours a page from the same role area', () => {
+    expect(pickRedirect({ pathname: '/creator/studio', search: '?mode=t2i' }, 'creator')).toBe('/creator/studio?mode=t2i');
+    expect(pickRedirect({ pathname: '/admin/users' }, 'admin')).toBe('/admin/users');
+  });
+
+  it('ignores a page left behind by the previous user of the browser', () => {
+    // A creator was on /creator/history, the session ended, an admin signs in on the same tab.
+    expect(pickRedirect({ pathname: '/creator/history' }, 'admin')).toBe('/admin/dashboard');
+    expect(pickRedirect({ pathname: '/admin/models' }, 'creator')).toBe('/creator/dashboard');
+  });
+
+  it('keeps public pages and falls back for nothing useful', () => {
+    expect(pickRedirect({ pathname: '/galeri' }, 'creator')).toBe('/galeri');
+    expect(pickRedirect(undefined, 'admin')).toBe('/admin/dashboard');
+    expect(pickRedirect({ pathname: '/login' }, 'creator')).toBe('/creator/dashboard');
+    expect(pickRedirect({ pathname: 'https://evil.test' }, 'creator')).toBe('/creator/dashboard');
   });
 });

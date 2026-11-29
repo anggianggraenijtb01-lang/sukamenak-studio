@@ -122,8 +122,15 @@ const ForgotPasswordDialog: React.FC<{ initialEmail: string; onClose: () => void
   );
 };
 
-/** Where to go after signing in: the page the visitor came from, if their role may open it, else their home. */
-function pickRedirect(from: unknown, role: Role): string {
+/**
+ * Where to go after signing in: the page the visitor came from, if their role may open it, else their home.
+ *
+ * The `from` state is written by the route guards and survives on the `/login` entry for as long as the tab
+ * is open, so it can belong to a *previous* user of the same browser. It is therefore only honoured when it
+ * matches the role that just signed in: an admin never lands on a creator page and a creator never lands on
+ * an admin page.
+ */
+export function pickRedirect(from: unknown, role: Role): string {
   const path =
     typeof from === 'object' && from !== null && typeof (from as { pathname?: unknown }).pathname === 'string'
       ? ((from as { pathname: string; search?: string; hash?: string }).pathname +
@@ -131,7 +138,10 @@ function pickRedirect(from: unknown, role: Role): string {
           ((from as { hash?: string }).hash ?? ''))
       : null;
   if (!path || path === '/login' || path === '/register' || !path.startsWith('/')) return homePathForRole(role);
-  if (path.startsWith('/admin') && role !== 'admin') return homePathForRole(role);
+  const inAdminArea = path === '/admin' || path.startsWith('/admin/');
+  const inCreatorArea = path === '/creator' || path.startsWith('/creator/');
+  if (inAdminArea) return role === 'admin' ? path : homePathForRole(role);
+  if (inCreatorArea) return role === 'admin' ? homePathForRole(role) : path;
   return path;
 }
 
