@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Archive, ChevronLeft, ChevronRight, Clock, Download, Eye, Loader2, Trash2, Zap } from 'lucide-react';
-import { archiveGeneration, deleteGeneration, listGenerations } from '../../api/creator';
+import { AlertTriangle, Archive, ChevronLeft, ChevronRight, Clock, Download, Eye, Loader2, Trash2, Undo2, Zap } from 'lucide-react';
+import { archiveGeneration, deleteGeneration, listGenerations, unarchiveGeneration } from '../../api/creator';
 import { generationErrorMessage, getErrorMessage } from '../../api/errors';
 import { queryKeys } from '../../api/queryKeys';
 import type { Generation, GenerationStatus, MyGenerationsQuery } from '../../api/types';
@@ -71,6 +71,17 @@ export const HistoryPage: React.FC = () => {
     onMutate: (g) => setBusyId(g.id),
     onSuccess: () => {
       setNotice({ tone: 'ok', text: 'Desain dipindahkan ke arsip.' });
+      refresh();
+    },
+    onError: (err) => setNotice({ tone: 'error', text: getErrorMessage(err) }),
+    onSettled: () => setBusyId(null),
+  });
+
+  const unarchive = useMutation({
+    mutationFn: (g: Generation) => unarchiveGeneration(g.id),
+    onMutate: (g) => setBusyId(g.id),
+    onSuccess: () => {
+      setNotice({ tone: 'ok', text: 'Desain dikembalikan dari arsip.' });
       refresh();
     },
     onError: (err) => setNotice({ tone: 'error', text: getErrorMessage(err) }),
@@ -190,6 +201,7 @@ export const HistoryPage: React.FC = () => {
               onView={() => setViewing(item)}
               onDownload={() => void download(item)}
               onArchive={() => archive.mutate(item)}
+              onUnarchive={() => unarchive.mutate(item)}
               onDelete={() => {
                 remove.reset();
                 setDeleting(item);
@@ -256,8 +268,9 @@ const HistoryCard: React.FC<{
   onView: () => void;
   onDownload: () => void;
   onArchive: () => void;
+  onUnarchive: () => void;
   onDelete: () => void;
-}> = ({ item, busy, downloading, onView, onDownload, onArchive, onDelete }) => {
+}> = ({ item, busy, downloading, onView, onDownload, onArchive, onUnarchive, onDelete }) => {
   const title = generationTitle(item);
   const done = item.status === 'done' && !!item.result_url;
   const stale = isStaleActive(item);
@@ -339,7 +352,7 @@ const HistoryCard: React.FC<{
           className="flex-1 py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-bold whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
         >
           {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-          <span>Unduh HD</span>
+          <span>Unduh</span>
         </button>
         <button
           type="button"
@@ -361,6 +374,18 @@ const HistoryCard: React.FC<{
             className="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
           >
             {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Archive className="w-3.5 h-3.5" />}
+          </button>
+        )}
+        {item.archived && (
+          <button
+            type="button"
+            onClick={onUnarchive}
+            disabled={busy}
+            aria-label={`Kembalikan ${title} dari arsip`}
+            title="Kembalikan dari arsip"
+            className="py-2 px-2.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Undo2 className="w-3.5 h-3.5" />}
           </button>
         )}
         <button
@@ -407,7 +432,7 @@ const ViewModal: React.FC<{ item: Generation; onClose: () => void; onDownload: (
             className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer disabled:opacity-60"
           >
             {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-            <span>Unduh Gambar HD</span>
+            <span>Unduh Gambar</span>
           </button>
         )}
       </div>

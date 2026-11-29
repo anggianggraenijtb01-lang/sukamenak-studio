@@ -84,7 +84,7 @@ test('a new creator registers, generates a poster and downloads it', async ({ pa
   await expect(submit).toBeEnabled({ timeout: 30_000 });
   await submit.click();
 
-  const download = page.getByRole('button', { name: /Unduh Gambar HD/ });
+  const download = page.getByRole('button', { name: /Unduh Gambar/ });
   await expect(download).toBeEnabled({ timeout: 120_000 });
 
   const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);

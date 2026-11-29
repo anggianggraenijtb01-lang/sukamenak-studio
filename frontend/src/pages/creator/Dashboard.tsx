@@ -200,7 +200,7 @@ export const Dashboard: React.FC = () => {
                       className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-[#2563EB] transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {downloadingId === poster.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-                      <span>Unduh HD</span>
+                      <span>Unduh</span>
                     </button>
                     <Link to="/creator/history" className="inline-flex items-center gap-1 text-xs font-bold text-[#0F172A] hover:text-[#2563EB] transition-colors">
                       <Eye className="w-3.5 h-3.5 text-[#2563EB]" />

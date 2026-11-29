@@ -553,7 +553,7 @@ export const StudioGenerator: React.FC = () => {
               className="w-full py-3.5 px-6 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-500/25 active:scale-98 cursor-pointer disabled:opacity-60 disabled:pointer-events-none"
             >
               {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-              <span>{done ? `Unduh Gambar HD${dimensionsLabel(done) ? ` (${dimensionsLabel(done)})` : ''}` : 'Unduh Gambar HD'}</span>
+              <span>{done ? `Unduh Gambar${dimensionsLabel(done) ? ` (${dimensionsLabel(done)})` : ''}` : 'Unduh Gambar'}</span>
             </button>
           </div>
         </div>

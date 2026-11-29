@@ -56,6 +56,11 @@ generationsRouter.post('/:id/archive', validate(generationIdParams), async (req,
   ok(res, await service.archiveMyGeneration(req.user!.id, params.id), 'Diarsipkan');
 });
 
+generationsRouter.post('/:id/unarchive', validate(generationIdParams), async (req, res) => {
+  const { params } = getValid(req, generationIdParams);
+  ok(res, await service.unarchiveMyGeneration(req.user!.id, params.id), 'Dikeluarkan dari arsip');
+});
+
 generationsRouter.delete('/:id', validate(generationIdParams), async (req, res) => {
   const { params } = getValid(req, generationIdParams);
   await service.deleteMyGeneration(req.user!.id, params.id);

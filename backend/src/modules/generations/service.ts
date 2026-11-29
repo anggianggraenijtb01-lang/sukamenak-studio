@@ -202,3 +202,13 @@ export async function archiveMyGeneration(userId: string, id: string) {
   if (!row) throw notFound('Generasi');
   return getMyGeneration(userId, id);
 }
+
+/** The way back out of the archive; archiving used to be a one-way door. */
+export async function unarchiveMyGeneration(userId: string, id: string) {
+  const row = await queryOne<{ id: string }>(
+    'UPDATE generations SET archived_at = NULL WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL RETURNING id',
+    [id, userId],
+  );
+  if (!row) throw notFound('Generasi');
+  return getMyGeneration(userId, id);
+}

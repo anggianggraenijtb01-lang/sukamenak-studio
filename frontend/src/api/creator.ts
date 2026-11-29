@@ -182,6 +182,7 @@ export const listGenerations = (query?: MyGenerationsQuery, signal?: AbortSignal
   apiClient.getPage<Generation>('/generations', query, signal);
 
 export const archiveGeneration = (id: string) => apiClient.post<Generation>(`/generations/${id}/archive`);
+export const unarchiveGeneration = (id: string) => apiClient.post<Generation>(`/generations/${id}/unarchive`);
 
 /** Soft delete: removes the files and hides gallery entries made from it. */
 export const deleteGeneration = (id: string) => apiClient.del<DeletedResponse>(`/generations/${id}`);
