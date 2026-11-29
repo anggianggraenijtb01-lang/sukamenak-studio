@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { env } from '../../../config/env.js';
 import { query, queryOne } from '../../../db/pool.js';
 import { ok, pageMeta } from '../../../lib/response.js';
+import { csvRow } from '../../../lib/csv.js';
 import { getValid, validate } from '../../../middleware/validate.js';
 import { scrubDiff } from '../auditLog.js';
 import { dateOnly, offsetOf, pageFields, Where } from '../common.js';
@@ -44,8 +45,15 @@ interface AuditRow {
   created_at: Date;
 }
 
-auditRouter.get('/', validate(listSchemas), async (req, res) => {
-  const { query: f } = getValid(req, listSchemas);
+/** Shared by the list and the CSV export so both honour exactly the same filters. */
+function buildWhere(f: {
+  actor?: string;
+  action?: string;
+  entity?: string;
+  entity_id?: string;
+  from?: string;
+  to?: string;
+}): Where {
   const where = new Where();
   if (f.actor) where.add((p) => `a.actor_id = ${p}`, f.actor);
   if (f.action) where.add((p) => `a.action = ${p}`, f.action);
@@ -59,6 +67,14 @@ auditRouter.get('/', validate(listSchemas), async (req, res) => {
     const tz = where.param(env.APP_TIMEZONE);
     where.add((p) => `a.created_at < ((${p}::date + 1)::timestamp AT TIME ZONE ${tz})`, f.to);
   }
+  return where;
+}
+
+const AUDIT_EXPORT_MAX_ROWS = 5_000;
+
+auditRouter.get('/', validate(listSchemas), async (req, res) => {
+  const { query: f } = getValid(req, listSchemas);
+  const where = buildWhere(f);
 
   const total = (await queryOne<{ n: number }>(`SELECT count(*) AS n FROM audit_logs a ${where.sql}`, where.params))?.n ?? 0;
   const limitP = where.next();
@@ -85,4 +101,31 @@ auditRouter.get('/', validate(listSchemas), async (req, res) => {
     'Log audit',
     pageMeta(f.page, f.limit, total),
   );
+});
+
+/**
+ * The audit log as CSV, with the same filters as the list. Rows are capped: an audit export is a review
+ * artefact, not a backup, and loading an unbounded jsonb column would be the slowest query in the app.
+ */
+auditRouter.get('/export.csv', validate(listSchemas), async (req, res) => {
+  const { query: f } = getValid(req, listSchemas);
+  const where = buildWhere(f);
+  const rows = await query<AuditRow>(
+    `SELECT a.id, a.actor_id, u.name AS actor_name, u.email AS actor_email, a.action, a.entity, a.entity_id, a.diff, a.ip, a.created_at
+       FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_id
+       ${where.sql} ORDER BY a.created_at DESC, a.id DESC LIMIT ${AUDIT_EXPORT_MAX_ROWS}`,
+    where.params,
+  );
+
+  const stamp = new Date().toISOString().slice(0, 10);
+  res.status(200);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="audit-${stamp}.csv"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.write(csvRow(['created_at', 'actor_email', 'action', 'entity', 'entity_id', 'ip', 'diff']));
+  for (const r of rows) {
+    res.write(csvRow([r.created_at, r.actor_email, r.action, r.entity, r.entity_id, r.ip, JSON.stringify(scrubDiff(r.diff))]));
+  }
+  res.end();
 });
