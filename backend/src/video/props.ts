@@ -1,3 +1,5 @@
+import { env } from '../config/env.js';
+
 /**
  * Mirror of `video/src/types.ts` (`VideoTextZone` / `VideoRenderProps`). The two packages are installed
  * and built separately (backend has no Remotion dependency), so the contract is duplicated on purpose:
@@ -21,6 +23,8 @@ export interface VideoTextZone {
 export interface VideoRenderProps {
   posterDataUri: string;
   durationSeconds: number;
+  /** Frames per second the reel should render at; 30 when an older job row carries none. */
+  fps: number;
   palette: string[];
   zones: VideoTextZone[];
   watermark: boolean;
@@ -39,6 +43,8 @@ export interface VideoJobProps {
   zones: VideoTextZone[];
   palette: string[];
   duration_seconds: number;
+  /** Frames per second, stored on the job so the renderer never has to guess. */
+  fps: number;
   watermark: boolean;
   brand_name: string;
 }
@@ -105,6 +111,7 @@ export function buildVideoJobProps(input: BuildVideoJobPropsInput): VideoJobProp
     zones,
     palette: input.palette.filter((c) => /^#[0-9a-fA-F]{6}$/.test(c)).slice(0, 6),
     duration_seconds: input.durationSeconds,
+    fps: env.VIDEO_FPS,
     watermark: input.watermark,
     brand_name: input.brandName.slice(0, 80),
   };
@@ -115,6 +122,8 @@ export function toRenderProps(props: VideoJobProps, poster: Buffer, posterMime: 
   return {
     posterDataUri: `data:${posterMime};base64,${poster.toString('base64')}`,
     durationSeconds: props.duration_seconds,
+    // Rows queued before fps existed carry no value; the column default (30) is the same number.
+    fps: props.fps ?? 30,
     palette: props.palette,
     zones: props.zones,
     watermark: props.watermark,

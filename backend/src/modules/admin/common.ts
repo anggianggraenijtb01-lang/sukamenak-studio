@@ -86,8 +86,9 @@ export const conflictField = (field: string, message: string): AppError =>
 /** A nullable-or-absent patch field helper: keeps `undefined` (leave alone) distinct from `null` (clear). */
 export const hasKey = <T extends object>(obj: T, key: keyof T): boolean => Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined;
 
-export function requireAnyKey<T extends z.ZodTypeAny>(schema: T): z.ZodEffects<T> {
+export function requireAnyKey<T extends z.ZodTypeAny>(schema: T): z.ZodType<z.output<T>> {
+  // v4 dropped the `ZodEffects` type; a refined schema is still a schema, so the return type is the output.
   return schema.refine((v) => v && typeof v === 'object' && Object.values(v as Record<string, unknown>).some((x) => x !== undefined), {
     message: 'Kirim minimal satu field yang diubah',
-  });
+  }) as unknown as z.ZodType<z.output<T>>;
 }

@@ -165,9 +165,9 @@ export async function createVideoJob(
     }
 
     const inserted = await client.query<{ id: string }>(
-      `INSERT INTO video_jobs (generation_id, user_id, props, duration_seconds)
-       VALUES ($1, $2, $3, $4) RETURNING id`,
-      [generationId, userId, JSON.stringify(props), duration],
+      `INSERT INTO video_jobs (generation_id, user_id, props, duration_seconds, fps)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [generationId, userId, JSON.stringify(props), duration, props.fps],
     );
     return (inserted.rows[0] as { id: string }).id;
   });

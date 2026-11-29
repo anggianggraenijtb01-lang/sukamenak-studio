@@ -33,10 +33,12 @@ export const RemotionRoot: FC = () => (
     width={1080}
     height={1920}
     defaultProps={defaultProps as unknown as Record<string, unknown>}
-    // The real duration comes from the job props; this calculation keeps Studio in sync.
+    // Duration and fps come from the job props (the backend validates them before enqueueing). No clamp
+    // here: a limit that lives in the renderer silently shortened a reel the API had accepted.
     calculateMetadata={({ props }) => {
       const seconds = typeof props.durationSeconds === 'number' ? props.durationSeconds : 15;
-      return { durationInFrames: Math.round(Math.max(3, Math.min(30, seconds)) * 30) };
+      const fps = typeof props.fps === 'number' && props.fps > 0 ? props.fps : 30;
+      return { durationInFrames: Math.round(seconds * fps), fps };
     }}
   />
 );

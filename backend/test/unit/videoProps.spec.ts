@@ -59,7 +59,7 @@ describe('video props', () => {
 
   it('never carries a prompt-shaped field', () => {
     const props = buildVideoJobProps({ ...base, zones: [zone()], values: { title: 'Judul' } });
-    expect(Object.keys(props).sort()).toEqual(['brand_name', 'duration_seconds', 'palette', 'poster_key', 'watermark', 'zones']);
+    expect(Object.keys(props).sort()).toEqual(['brand_name', 'duration_seconds', 'fps', 'palette', 'poster_key', 'watermark', 'zones']);
     expect(JSON.stringify(props)).not.toMatch(/prompt|cipher|auth_tag|final_/i);
   });
 

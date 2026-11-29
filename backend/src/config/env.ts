@@ -2,9 +2,10 @@ import { createHmac } from 'node:crypto';
 import 'dotenv/config';
 import { z } from 'zod';
 
-const boolish = z
-  .enum(['true', 'false', '1', '0'])
-  .transform((v) => v === 'true' || v === '1');
+const boolish = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
+
+/** v4 types `default` against the OUTPUT of a transform, so the default is a boolean, not 'true'. */
+const boolishDefault = (def: boolean) => boolish.default(def);
 
 const intFromString = (def: number, min = 0) =>
   z.coerce.number().int().min(min).default(def);
@@ -45,7 +46,7 @@ const schema = z
     RETENTION_HUMAN_REFERENCE_DAYS: intFromString(7, 1),
 
     /** Video rendering is a separate worker (see src/videoWorker.ts); the API only enqueues jobs. */
-    VIDEO_ENABLED: boolish.default('true'),
+    VIDEO_ENABLED: boolishDefault(true),
     VIDEO_QUEUE_NAME: z.string().min(1).default('videos'),
     /** Renders one video at a time per worker: a render saturates the CPU it runs on. */
     VIDEO_WORKER_CONCURRENCY: intFromString(1, 1),
@@ -53,6 +54,8 @@ const schema = z
     VIDEO_JOB_TIMEOUT_MS: intFromString(300_000, 10_000),
     VIDEO_DAILY_LIMIT: intFromString(3, 0),
     VIDEO_MAX_DURATION_SECONDS: intFromString(15, 3),
+    /** Frames per second of the rendered reel; stored per job so an old job keeps rendering as it was queued. */
+    VIDEO_FPS: intFromString(30, 1),
     VIDEO_RETENTION_DAYS: intFromString(30, 1),
     /** Optional command override for the Remotion CLI wrapper; defaults to `video/render.mjs` in the repo. */
     VIDEO_RENDER_COMMAND: optionalString,
@@ -82,7 +85,7 @@ const schema = z
     S3_BUCKET: optionalString,
     S3_ACCESS_KEY_ID: optionalString,
     S3_SECRET_ACCESS_KEY: optionalString,
-    S3_FORCE_PATH_STYLE: boolish.default('true'),
+    S3_FORCE_PATH_STYLE: boolishDefault(true),
     /** HMAC secret for signed file URLs (local driver). Derived from JWT_ACCESS_SECRET when unset (required in production). */
     FILE_SIGNING_SECRET: optionalString,
     FILE_URL_TTL_SECONDS: intFromString(900, 30),
@@ -96,7 +99,7 @@ const schema = z
     /** Per admin: model test calls and core prompt test renders per minute (a model test may call a paid API). */
     ADMIN_TEST_RATE_LIMIT_PER_MINUTE: intFromString(10, 1),
     /** Lets model base_url (and provider-returned image URLs) point at private addresses, e.g. a local inference node. */
-    ALLOW_PRIVATE_PROVIDER_HOSTS: boolish.default('false'),
+    ALLOW_PRIVATE_PROVIDER_HOSTS: boolishDefault(false),
 
     // Provider key variable names only; values are read lazily by providers (Phase B).
     DEEPSEEK_API_KEY: optionalString,

@@ -19,7 +19,9 @@ export const generationVideoSchemas = {
       duration_seconds: z.number().int().min(MIN_VIDEO_DURATION).default(DEFAULT_VIDEO_DURATION),
     })
     .strict()
-    .default({}),
+    // `prefault` fills the INPUT, so the inner default still applies. A plain `.default({})` became a type
+    // error in zod 4 because it demands the parsed output shape.
+    .prefault({}),
 };
 
 generationsRouter.use(requireAuth);

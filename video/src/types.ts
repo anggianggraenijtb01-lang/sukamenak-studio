@@ -33,6 +33,8 @@ export interface VideoRenderProps {
   /** The finished poster as a data URI: `publicDir` is frozen at bundle time, so files cannot be added per job. */
   posterDataUri: string;
   durationSeconds: number;
+  /** Frames per second, straight from the job row (30 when an older row carries none). */
+  fps?: number;
   /** Brand palette, most important first. Used for the badge and the outro. */
   palette: string[];
   zones: VideoTextZone[];
