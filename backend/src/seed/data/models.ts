@@ -31,10 +31,11 @@ const MOCK: SeedModel[] = (
   // High on purpose: `listActiveModels` sorts by is_default then priority, so an activated real model has to be
   // able to overtake the mock default (`npm run models:activate`) instead of always losing to it.
   priority: 900,
-  notes: 'Key-less deterministic provider for development and tests (default per PRD open question Q-01).',
+  notes: 'Penyedia deterministik tanpa API key untuk pengembangan dan pengujian (default sesuai pertanyaan terbuka PRD Q-01).',
 }));
 
-const NOTE = 'PRD section 7 testing candidate. Inactive until its API key variable is set and the model is tested; verify model_id against the provider docs before activating.';
+const NOTE =
+  'Kandidat pengujian bagian 7 PRD. Belum aktif sampai variabel API key-nya diisi dan model diuji; periksa model_id terhadap dokumentasi penyedia sebelum mengaktifkan.';
 
 const candidate = (
   name: string,
@@ -69,6 +70,9 @@ const CANDIDATES: SeedModel[] = [
   candidate('Seedream (i2i)', 'openai_compat', 'i2i', 'seedream-4-0-250828', 'ARK_API_KEY', ARK),
   // Free tier: 10,000 neurons/day, measured at 172.8 for one 1024x1024 flux-1-schnell render.
   candidate('Cloudflare FLUX.1 schnell (t2i)', 'cloudflare', 't2i', '@cf/black-forest-labs/flux-1-schnell', 'CF_API_TOKEN'),
+  // Measured 20 Nov 2026: SDXL returns a clean scene without lettering where flux-1-schnell paints its own
+  // gibberish text, and it is cheaper per render. Kept as a second t2i candidate so an admin can pick.
+  candidate('Cloudflare SDXL (t2i)', 'cloudflare', 't2i', '@cf/stabilityai/stable-diffusion-xl-base-1.0', 'CF_API_TOKEN'),
   candidate('Cloudflare FLUX.2 klein (i2i)', 'cloudflare', 'i2i', '@cf/black-forest-labs/flux-2-klein-4b', 'CF_API_TOKEN'),
 ];
 

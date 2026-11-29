@@ -14,6 +14,32 @@ export interface GenerateOutcome {
 }
 
 /**
+ * The poster's text is composited by us, on top of the generated image. Leaving it to the model produced
+ * baked-in gibberish ("MENGAJJIAN", "Temp Tempen") that then sat under the real text. Measured on
+ * Cloudflare flux-1-schnell: without this line the model paints its own lettering, with it the canvas
+ * comes back as a clean background.
+ */
+export const NO_TEXT_DIRECTIVE =
+  ' Gambar hanya latar dan objek: tanpa teks, tulisan, huruf, angka, atau watermark apa pun; biarkan area kosong polos untuk teks yang ditambahkan kemudian.';
+
+/**
+ * Design vocabulary ("poster", "undangan", "banner") makes the image model draw a finished layout, lettering
+ * included — measured on Cloudflare flux-1-schnell, which returned "Temp Tempen" and "MENGAJJIAN" baked into
+ * the canvas. The prompt sent to the image model therefore talks about a photo of a scene, not about a poster;
+ * the words that ask for typography are dropped there and the real text is composited afterwards.
+ */
+const DESIGN_WORDS =
+  /\b(poster|posters|spanduk|banner|banners|flyer|brosur|undangan|pamflet|tipografi|headline|tulisan|teks|text|lettering)\b/gi;
+
+export function backgroundPrompt(prompt: string): string {
+  const stripped = prompt
+    .replace(DESIGN_WORDS, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return `${stripped}${NO_TEXT_DIRECTIVE}`;
+}
+
+/**
  * i2i sends ALL references to the image model as images; t2i sends none. The counters written to the
  * generation row come from what the adapter reports it actually sent, not from what was requested.
  */
@@ -35,7 +61,7 @@ export async function runGenerate(ctx: PipelineContext, prompt: string, referenc
     const result = await (adapter.generateImage as NonNullable<typeof adapter.generateImage>)(
       cfg,
       {
-        prompt,
+        prompt: backgroundPrompt(prompt),
         mode,
         references: mode === 'i2i' ? references.map((r) => r.image) : [],
         aspectRatio: ctx.template.aspect_ratio,

@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { finalPromptAad, decryptWithCoreKey } from '../../src/lib/coreCipher.js';
 import { invalidateSettingsCache } from '../../src/modules/shared/settings.js';
 import { TransientJobError } from '../../src/pipeline/errors.js';
+import { backgroundPrompt } from '../../src/pipeline/stages/generate.js';
 import { runGeneration } from '../../src/pipeline/runGeneration.js';
 import { ProviderError } from '../../src/providers/errors.js';
 import { mockProvider } from '../../src/providers/mock.js';
@@ -212,7 +213,11 @@ describe('POST /generations: happy paths', () => {
     expect(prompt).not.toContain('Promo Keripik');
     expect(prompt).not.toContain('Pesan via WhatsApp');
     expect(prompt).not.toMatch(/\b(text|typography|headline)\b/i);
-    expect(spy.generateInputs[0]!.prompt).toBe(prompt);
+    expect(spy.generateInputs[0]!.prompt).toBe(backgroundPrompt(prompt));
+    // The model must never be asked for a poster: design words make it paint its own lettering, which then
+    // sits under ours (measured on Cloudflare flux-1-schnell).
+    expect(spy.generateInputs[0]!.prompt).not.toMatch(/\bposter\b/i);
+    expect(spy.generateInputs[0]!.prompt).toContain('tanpa teks');
   });
 
   it('t2i without references (template that allows both modes)', async () => {
