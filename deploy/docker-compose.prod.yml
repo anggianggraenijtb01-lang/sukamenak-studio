@@ -19,6 +19,9 @@ x-backend-env: &backend-env
     STORAGE_LOCAL_DIR: ./storage
     # Caddy -> Nginx -> API.
     TRUST_PROXY: '2'
+    # libvips sizes its thread pool from the CPU count; on a 2 vCPU box one composite already saturates it and
+    # the extra threads only add peak RSS. Override to 0 to keep libvips' own default.
+    SHARP_CONCURRENCY: ${SHARP_CONCURRENCY:-1}
 
 services:
   postgres:

@@ -56,6 +56,11 @@ const schema = z
     VIDEO_MAX_DURATION_SECONDS: intFromString(15, 3),
     /** Frames per second of the rendered reel; stored per job so an old job keeps rendering as it was queued. */
     VIDEO_FPS: intFromString(30, 1),
+    /**
+     * libvips worker threads. 0 keeps sharp's own default (one per CPU). On a 2 vCPU host, 1 keeps peak RSS
+     * down because a single composite already uses the CPU.
+     */
+    SHARP_CONCURRENCY: intFromString(0, 0),
     VIDEO_RETENTION_DAYS: intFromString(30, 1),
     /** Optional command override for the Remotion CLI wrapper; defaults to `video/render.mjs` in the repo. */
     VIDEO_RENDER_COMMAND: optionalString,

@@ -19,6 +19,17 @@ server untuk fitur ini: **2 vCPU / 4 GB**.
 
 Perbedaan dari PRD §6: PM2 tidak dipakai. Restart policy Docker sudah menjalankan peran yang sama.
 
+## Tuning untuk host kecil (2 vCPU / 4 GB)
+
+| Setelan | Di mana | Efek |
+|---|---|---|
+| `shared_buffers=64MB work_mem=4MB maintenance_work_mem=32MB effective_cache_size=192MB max_connections=50` | `command` service `postgres` di `docker-compose.yml` (dev) dan compose prod | Postgres tidak lagi memesan default 128 MB buffer untuk beban UMKM |
+| `SHARP_CONCURRENCY=1` | anchor `x-backend-env` di `docker-compose.prod.yml` (default 1) | libvips tidak membuka satu thread per vCPU; puncak RSS turun, throughput composite tidak berubah karena satu render sudah memakai CPU |
+| `pool.max = 5` per proses | `backend/src/db/pool.ts` | API + worker + video-worker = 15 koneksi, jauh di bawah 50 |
+| `Cache-Control: public, max-age=604800` untuk `/posters/ /desa/ /features/ /avatars/` | `deploy/nginx/default.conf` | kunjungan ulang tidak mengunduh ulang gambar |
+| Bundle Remotion di `.remotion-bundle/` | dibuat otomatis oleh `video/render.mjs` | `bundle()` 6–10 detik dan ~700 MB puncak hanya sekali per container, bukan per render |
+| MinIO tidak dipakai | tidak ada service `minio` di compose prod | hemat container ~62 MB; produksi memakai `STORAGE_DRIVER=s3` (R2/S3) atau volume lokal |
+
 ## Latihan di laptop sebelum menyentuh VPS
 
 Image, compose, dan `verify-deploy.mjs` bisa dibuktikan tanpa server. Ini yang dijalankan sebelum memesan VPS
