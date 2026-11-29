@@ -123,6 +123,9 @@ export const StudioGenerator: React.FC = () => {
     setConsent(false);
     setFieldErrors({});
     setSubmitProblem(null);
+    // A different template means a different poster: keeping the last generation left its result in the
+    // preview, so the right-hand panel showed the previous template's output.
+    setGenerationId(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templateSlugLoaded]);
 
