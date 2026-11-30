@@ -184,11 +184,12 @@ function planBeats(duration: number): Beat[] {
   return BEATS;
 }
 
-/** Whole seconds per beat that always add up to `duration`. */
+/** Whole seconds per beat that always add up to `duration`. Nothing gets less than 2 s once there is room. */
 function beatSeconds(total: number, beats: Beat[]): number[] {
   const weight = beats.reduce((sum, b) => sum + b.weight, 0);
   const raw = beats.map((b) => (b.weight / weight) * total);
-  const rounded = raw.map((n) => Math.max(1, Math.round(n)));
+  const floor = total >= beats.length * 2 ? 2 : 1;
+  const rounded = raw.map((n) => Math.max(floor, Math.round(n)));
   let drift = total - rounded.reduce((a, b) => a + b, 0);
   for (let i = 0; drift !== 0 && i < rounded.length; i = (i + 1) % rounded.length) {
     const step = drift > 0 ? 1 : -1;
@@ -253,6 +254,12 @@ export function buildVideoPrompt(input: VideoPromptInput): VideoPrompt {
     (s) =>
       `${s.index}. (${s.seconds}s) ${s.beat}: ${s.shot}; ${s.camera}; ${s.action}; ${s.light}`,
   );
+  // Veo and the generic profile read a scene, not a numbered list: same beats, prose punctuation.
+  const proseShots = shotList.map((s) =>
+    lang === 'id'
+      ? `${s.beat} selama ${s.seconds} detik: ${s.shot}, ${s.camera}, ${s.action}, ${s.light}.`
+      : `${s.beat} for ${s.seconds} seconds: ${s.shot}, ${s.camera}, ${s.action}, ${s.light}.`,
+  );
 
   // Each model gets the shape it reads best. Everything else (shot list, negatives) is shared.
   let body: string;
@@ -289,20 +296,15 @@ export function buildVideoPrompt(input: VideoPromptInput): VideoPrompt {
     default:
       // veo3 and generic: one flowing paragraph, which both read as a scene rather than a list.
       body = [
-        `Sebuah video ${input.aspect} berdurasi ${duration} detik untuk ${brief}, ${styleWords}, ${energyWords}.`,
-        shotLines.join(' '),
+        lang === 'id'
+          ? `Sebuah video ${input.aspect} berdurasi ${duration} detik untuk ${brief}, ${styleWords}, ${energyWords}.`
+          : `A ${input.aspect} video lasting ${duration} seconds about ${brief}, ${styleWords}, ${energyWords}.`,
+        proseShots.join(' '),
         audioLine,
         lang === 'id' ? 'Tanpa teks apa pun di dalam gambar.' : 'No text of any kind inside the frame.',
       ]
         .filter(Boolean)
         .join(' ');
-  }
-
-  if (lang === 'en') {
-    body = body
-      .replace(/Sebuah video/, 'A video')
-      .replace(/berdurasi (\d+) detik untuk/, 'lasting $1 seconds for')
-      .replace(/Tanpa teks apa pun di dalam gambar\./, 'No text of any kind inside the frame.');
   }
 
   const tips = [...model.tips];
