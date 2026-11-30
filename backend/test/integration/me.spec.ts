@@ -162,22 +162,8 @@ describe('DELETE /me', () => {
     expect(again.id).not.toBe(user.id);
   });
 
-  it('erases video jobs and removes stored files immediately', async () => {
+  it('removes stored files immediately on erasure', async () => {
     const user = await registerUser();
-    const gen = (
-      await pool.query<{ id: string }>(
-        `INSERT INTO generations (user_id, mode, subject, publication, status, slot_values)
-         VALUES ($1, 't2i', 'product', 'poster', 'done', '{"product":"rahasia"}') RETURNING id`,
-        [user.id],
-      )
-    ).rows[0]!;
-    const job = (
-      await pool.query<{ id: string }>(
-        `INSERT INTO video_jobs (generation_id, user_id, props, duration_seconds)
-         VALUES ($1, $2, '{"poster_key":"results/x.png","zones":[{"text":"rahasia"}]}'::jsonb, 15) RETURNING id`,
-        [gen.id, user.id],
-      )
-    ).rows[0]!;
 
     const key = `probe/${randomUUID()}.png`;
     await getStorage().put(key, Buffer.from('png'), 'image/png');
@@ -185,17 +171,6 @@ describe('DELETE /me', () => {
 
     const res = await api().delete('/api/v1/me').set(bearer(user.accessToken)).send({ password: user.password });
     expect(res.status).toBe(200);
-
-    // The video job kept the user's own words in `props`; erasure has to reach it too.
-    const after = (
-      await pool.query<{ props: unknown; deleted_at: Date | null; result_asset_id: string | null }>(
-        'SELECT props, deleted_at, result_asset_id FROM video_jobs WHERE id = $1',
-        [job.id],
-      )
-    ).rows[0]!;
-    expect(after.props).toEqual({});
-    expect(after.deleted_at).not.toBeNull();
-    expect(after.result_asset_id).toBeNull();
 
     // Files must be gone at once, not after the next retention sweep.
     expect(await getStorage().open(key)).toBeNull();

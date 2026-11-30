@@ -2,6 +2,7 @@ import { query, queryOne } from '../../db/pool.js';
 import { withTimeout } from '../../lib/async.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { analyzePrompt, heuristicImprove, type PromptAnalysis } from '../../engine/promptAnalysis.js';
+import { buildVideoPrompt, type VideoPrompt, type VideoPromptInput } from '../../engine/videoPrompt.js';
 import { assertContentPolicy, findBlockedTerms } from '../../engine/policy.js';
 import { getProvider, listActiveModels } from '../../providers/registry.js';
 import { getActivePolicy } from '../shared/settings.js';
@@ -135,4 +136,14 @@ export async function improve(userId: string, text: string): Promise<ImproveResu
     source,
     suggestions: after.suggestions,
   };
+}
+
+/**
+ * Video prompt for an external model. Stateless: nothing is rendered or stored, so it costs no quota —
+ * only the content policy and the rate limiter apply.
+ */
+export async function videoPrompt(input: VideoPromptInput): Promise<VideoPrompt> {
+  const policy = await getActivePolicy();
+  assertContentPolicy({ brief: input.brief }, policy.blocked_terms);
+  return buildVideoPrompt(input);
 }

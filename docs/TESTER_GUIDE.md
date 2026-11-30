@@ -63,15 +63,6 @@ npm run dev         # buka http://localhost:5173
 Akun dari seed: `admin@sukamenak.studio` (panel admin) dan `demo@sukamenak.studio` (kreator). Kata sandinya yang
 dicetak `npm run seed`. Anda juga bebas mendaftar akun kreator baru di halaman Daftar.
 
-### Fitur video (opsional)
-
-```bash
-cd video
-npm ci
-npx remotion browser ensure     # mengunduh Chrome sekitar 131 MB
-```
-
-Satu video 8 detik butuh sekitar 40–150 detik untuk dirender.
 
 ## 5. Memakai gambar asli (Cloudflare)
 
@@ -122,7 +113,6 @@ Catat setiap yang tidak sesuai: apa yang diklik, apa yang diharapkan, apa yang t
 - Studio: pilih template, isi teks, buat poster (mode teks ke gambar). Unduh hasilnya.
 - Studio: unggah foto produk sebagai referensi (mode foto ke gambar), buat poster, unduh.
 - Riwayat: lihat detail, arsipkan, hapus.
-- Dari detail poster: **Jadikan video 9:16**, tunggu selesai, putar dan unduh (perlu langkah video di atas).
 - Galeri template: cari, filter kategori, **Pakai Template**.
 - Prompt Advisor: **Isi Contoh**, **Rapikan Prompt**, simpan, pakai di Studio.
 - Tutorial: buka semua.
@@ -148,7 +138,6 @@ Catat setiap yang tidak sesuai: apa yang diklik, apa yang diharapkan, apa yang t
 | `npm run migrate` gagal menyambung | Pastikan Docker Desktop berjalan dan `docker compose up -d` sudah selesai |
 | Port 5433, 6379, atau 3000 dipakai | Hentikan program yang memakainya, atau ubah port di `.env` dan `docker-compose.yml` |
 | Login terus ditolak | Kata sandi seed hanya tercetak sekali; jalankan ulang `npm run seed` hanya bila perlu data baru |
-| Video gagal | Pastikan `npx remotion browser ensure` sudah selesai tanpa error |
 | Tes dijalankan di Windows | Pakai PowerShell, bukan Git Bash |
 
 Laporkan temuan ke pemilik proyek beserta isi terminal API (terminal 1) di sekitar waktu masalah terjadi. **Jangan

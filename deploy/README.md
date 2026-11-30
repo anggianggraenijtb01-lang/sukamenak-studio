@@ -8,14 +8,8 @@ internet ──443──> caddy (TLS otomatis, security headers)
                     └──> web  (Nginx: SPA + proxy /api)
                            └──> api ──> postgres, redis
                                 worker (BullMQ) ──> postgres, redis
-                                video-worker (Remotion + Chrome) ──> postgres, redis
-                    volume "storage" dipakai bersama oleh api, worker, video-worker, tools
+                    volume "storage" dipakai bersama oleh api, worker, tools
 ```
-
-`video-worker` memakai image sendiri (`sukamenak-video-worker`, dibangun dari `video/Dockerfile`) karena
-membawa Chrome Headless Shell ~300 MB. Ia merender poster menjadi reel 9:16; satu render memakai seluruh
-CPU selama ~40–60 detik, jadi container terpisah supaya generasi gambar tidak ikut menunggu. Minimum
-server untuk fitur ini: **2 vCPU / 4 GB**.
 
 Perbedaan dari PRD §6: PM2 tidak dipakai. Restart policy Docker sudah menjalankan peran yang sama.
 
@@ -25,9 +19,8 @@ Perbedaan dari PRD §6: PM2 tidak dipakai. Restart policy Docker sudah menjalank
 |---|---|---|
 | `shared_buffers=64MB work_mem=4MB maintenance_work_mem=32MB effective_cache_size=192MB max_connections=50` | `command` service `postgres` di `docker-compose.yml` (dev) dan compose prod | Postgres tidak lagi memesan default 128 MB buffer untuk beban UMKM |
 | `SHARP_CONCURRENCY=1` | anchor `x-backend-env` di `docker-compose.prod.yml` (default 1) | libvips tidak membuka satu thread per vCPU; puncak RSS turun, throughput composite tidak berubah karena satu render sudah memakai CPU |
-| `pool.max = 5` per proses | `backend/src/db/pool.ts` | API + worker + video-worker = 15 koneksi, jauh di bawah 50 |
+| `pool.max = 5` per proses | `backend/src/db/pool.ts` | API + worker = 10 koneksi, jauh di bawah 50 |
 | `Cache-Control: public, max-age=604800` untuk `/posters/ /desa/ /features/ /avatars/` | `deploy/nginx/default.conf` | kunjungan ulang tidak mengunduh ulang gambar |
-| Bundle Remotion di `.remotion-bundle/` | dibuat otomatis oleh `video/render.mjs` | `bundle()` 6–10 detik dan ~700 MB puncak hanya sekali per container, bukan per render |
 | MinIO tidak dipakai | tidak ada service `minio` di compose prod | hemat container ~62 MB; produksi memakai `STORAGE_DRIVER=s3` (R2/S3) atau volume lokal |
 
 ## Latihan di laptop sebelum menyentuh VPS
@@ -43,7 +36,6 @@ SHA=$(git rev-parse --short HEAD)
 # 1. Tiga image, konteks root repo, tag sama dengan SHA supaya verify-deploy cocok.
 docker build --target runtime --build-arg GIT_SHA=$SHA -f backend/Dockerfile -t "local/sukamenak-backend:$SHA" .
 docker build --build-arg GIT_SHA=$SHA -f frontend/Dockerfile -t "local/sukamenak-web:$SHA" .
-docker build --build-arg GIT_SHA=$SHA -f video/Dockerfile  -t "local/sukamenak-video-worker:$SHA" .
 
 # 2. deploy/.env: salin dari .env.production.example, isi 4 secret dengan nilai acak, lalu:
 #    DEPLOY_ENV=rehearsal          (nama project sendiri, tidak bentrok dengan staging)
@@ -59,7 +51,7 @@ cd .. && node deploy/verify-deploy.mjs --url http://localhost --commit "$SHA"
 
 # 4. Bersihkan.
 cd deploy && docker compose -f docker-compose.prod.yml --env-file .env down -v
-rm .env && docker rmi local/sukamenak-backend:$SHA local/sukamenak-web:$SHA local/sukamenak-video-worker:$SHA
+rm .env && docker rmi local/sukamenak-backend:$SHA local/sukamenak-web:$SHA
 ```
 
 Hasil yang diharapkan dari langkah 3: `ok API health`, `ok API runs commit`, `ok web serves commit`,

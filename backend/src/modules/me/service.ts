@@ -124,7 +124,7 @@ export async function updateMe(
 /** Everything we hold about the user (UU PDP data portability). Contains no final prompts or secrets. */
 export async function exportMyData(userId: string): Promise<Record<string, unknown>> {
   const user = await loadUser(userId);
-  const [generations, savedPrompts, improvements, usage, references, videos] = await Promise.all([
+  const [generations, savedPrompts, improvements, usage, references] = await Promise.all([
     query(
       `SELECT id, template_id, mode, subject, publication, status, slot_values, remarks,
               used_reference_image, reference_count_used, composited_text, degraded, error_code,
@@ -149,22 +149,6 @@ export async function exportMyData(userId: string): Promise<Record<string, unkno
         WHERE r.owner_id = $1 AND r.deleted_at IS NULL ORDER BY r.created_at`,
       [userId],
     ),
-    query<{
-      id: string;
-      generation_id: string;
-      status: string;
-      duration_seconds: number;
-      width: number;
-      height: number;
-      created_at: Date;
-      finished_at: Date | null;
-      storage_key: string | null;
-    }>(
-      `SELECT v.id, v.generation_id, v.status, v.duration_seconds, v.width, v.height, v.created_at, v.finished_at, a.storage_key
-         FROM video_jobs v LEFT JOIN assets a ON a.id = v.result_asset_id
-        WHERE v.user_id = $1 AND v.deleted_at IS NULL ORDER BY v.created_at`,
-      [userId],
-    ),
   ]);
   return {
     exported_at: new Date().toISOString(),
@@ -174,7 +158,6 @@ export async function exportMyData(userId: string): Promise<Record<string, unkno
     prompt_improvements: improvements,
     daily_usage: usage,
     references: references.map(({ storage_key, ...rest }) => ({ ...rest, url: assetUrl(storage_key) })),
-    videos: videos.map(({ storage_key, ...rest }) => ({ ...rest, url: assetUrl(storage_key) })),
   };
 }
 
@@ -230,14 +213,6 @@ export async function anonymizeUser(client: PoolClient, userId: string, unusable
   await client.query('UPDATE gallery_items SET is_hidden = true WHERE generation_id IN (SELECT id FROM generations WHERE user_id = $1)', [
     userId,
   ]);
-  // A video job holds the poster key, the slot text in `props` and the rendered mp4. Erasure has to reach
-  // it too, otherwise the row outlives the account with the user's own words in it.
-  await client.query(
-    `UPDATE video_jobs
-        SET props = '{}'::jsonb, result_asset_id = NULL, deleted_at = COALESCE(deleted_at, now())
-      WHERE user_id = $1`,
-    [userId],
-  );
   // The audit log keeps the fact that an email or a name changed, never the values themselves.
   await client.query(`UPDATE audit_logs SET diff = diff #- '{changed,email}' #- '{changed,name}' WHERE entity = 'user' AND entity_id = $1`, [
     userId,

@@ -29,7 +29,6 @@ import {
   defaultUploadRole,
   imageSlots,
   initialSlotValues,
-  isImageMode,
   modeOptions,
   needsConsent,
   overlaySlots,
@@ -46,12 +45,10 @@ import {
 } from '../../components/creator/studioLogic';
 import { TemplatePicker } from '../../components/creator/TemplatePicker';
 import { useReferences } from '../../components/creator/useReferences';
-import { VideoStudioSection } from '../../components/creator/VideoStudioSection';
 
 const MODE_ICONS: Record<StudioMode, LucideIcon> = {
   t2i: Type,
   i2i: ImageIcon,
-  video: Clapperboard,
 };
 
 interface SubmitProblem {
@@ -67,8 +64,7 @@ export const StudioGenerator: React.FC = () => {
 
   const requestedSlug = searchParams.get('template');
   const requestedMode = parseStudioMode(searchParams.get('mode'));
-  // The template default only cares about image modes; a video deep link opens the usual i2i template.
-  const requestedImageMode = requestedMode && isImageMode(requestedMode) ? requestedMode : null;
+  const requestedImageMode = requestedMode;
 
   // ---- template ----------------------------------------------------------------------------------------
   const templatesQuery = useQuery({
@@ -101,9 +97,8 @@ export const StudioGenerator: React.FC = () => {
 
   // ---- form state --------------------------------------------------------------------------------------
   const [values, setValues] = useState<Record<string, string>>({});
-  // A deep link (`?mode=t2i|i2i|video`) picks the mode; the template then narrows an image mode to what it allows.
+  // A deep link (`?mode=t2i|i2i`) picks the mode; the template then narrows it to what it allows.
   const [mode, setMode] = useState<StudioMode>(requestedMode ?? 'i2i');
-  const isVideo = mode === 'video';
   const [remarks, setRemarks] = useState(() => readStudioHandoff(location.state)?.prompt.slice(0, MAX_REMARKS_LENGTH) ?? '');
   const [consent, setConsent] = useState(false);
   const [uploadRole, setUploadRole] = useState<ReferenceRole>('product');
@@ -141,7 +136,7 @@ export const StudioGenerator: React.FC = () => {
   const resultUrl = done?.result_url ? fileUrl(done.result_url) : null;
 
   const analysis = usePromptAnalysis(remarks);
-  // Image modes the template allows (for the "only supports" hint); the dropdown also always offers video.
+  // Modes the template allows (for the "only supports" hint).
   const imageModes = template ? allowedModes(template) : [];
   // The deep link asked for an image mode this template does not offer: the studio falls back, and the
   // form says so instead of silently switching behind the user's back.
@@ -189,8 +184,6 @@ export const StudioGenerator: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Video mode renders from a finished poster in its own section: it must never create a generation.
-    if (!isImageMode(mode)) return;
     if (submittingRef.current || block || !template) return;
     setSubmitProblem(null);
 
@@ -264,16 +257,16 @@ export const StudioGenerator: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* ── LEFT COLUMN: TEMPLATE, SLOTS, REFERENCES ── */}
-        <div className={`${isVideo ? 'lg:col-span-12' : 'lg:col-span-7'} bg-white rounded-3xl border border-[#CBD5E1] p-6 sm:p-8 shadow-sm space-y-6`}>
+        <div className="lg:col-span-7 bg-white rounded-3xl border border-[#CBD5E1] p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <h2 className="text-lg font-black text-[#0F172A] tracking-tight flex items-center gap-2">
               <Sliders className="w-5 h-5 text-[#2563EB]" />
-              <span>{isVideo ? 'Pengaturan Video Reel' : 'Pengaturan Desain Poster'}</span>
+              <span>Pengaturan Desain Poster</span>
             </h2>
             <span className="text-xs text-slate-500 font-medium">Langkah Praktis</span>
           </div>
 
-          {/* Mode: image modes narrowed to the template, video always available (it works on finished posters). */}
+          {/* Mode: narrowed to what the template allows. */}
           <div>
             <label htmlFor="studio-mode" className="block text-xs font-bold text-[#0F172A] mb-2">
               Metode Pembuatan
@@ -306,7 +299,7 @@ export const StudioGenerator: React.FC = () => {
             </div>
             <p id="studio-mode-help" className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
               {selectedOption.help}
-              {!isVideo && imageModes.length === 1 && (
+              {imageModes.length === 1 && (
                 <> Template ini hanya mendukung metode {imageModes[0] === 'i2i' ? 'Foto ke Gambar' : 'Teks ke Gambar'} untuk gambar.</>
               )}
             </p>
@@ -322,9 +315,7 @@ export const StudioGenerator: React.FC = () => {
             )}
           </div>
 
-          {isVideo ? (
-            <VideoStudioSection preferredPosterId={done?.id ?? null} />
-          ) : templatesQuery.isLoading ? (
+          {templatesQuery.isLoading ? (
             <LoadingBlock label="Memuat template..." />
           ) : templatesQuery.isError ? (
             <ErrorBlock error={templatesQuery.error} onRetry={() => void templatesQuery.refetch()} title="Template tidak dapat dimuat" />
@@ -481,8 +472,7 @@ export const StudioGenerator: React.FC = () => {
           )}
         </div>
 
-        {/* ── RIGHT COLUMN: PREVIEW, STEPPER, DOWNLOAD (image modes; video mode has its own preview) ── */}
-        {!isVideo && (
+        {/* ── RIGHT COLUMN: PREVIEW, STEPPER, DOWNLOAD ── */}
         <div className="lg:col-span-5 bg-white rounded-3xl border border-[#CBD5E1] p-6 sm:p-8 shadow-sm space-y-5 lg:sticky lg:top-24">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-3">
             <div>
@@ -560,7 +550,6 @@ export const StudioGenerator: React.FC = () => {
             </button>
           </div>
         </div>
-        )}
       </div>
     </div>
   );

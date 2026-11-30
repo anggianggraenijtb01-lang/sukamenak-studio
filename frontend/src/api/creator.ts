@@ -10,7 +10,6 @@ import type {
   CreateGenerationRequest,
   CreateGenerationResponse,
   CreatePromptRequest,
-  CreateVideoResponse,
   DeleteMeResponse,
   DeletedResponse,
   GalleryItem,
@@ -25,7 +24,6 @@ import type {
   MyDataExport,
   MyGenerationsQuery,
   MyReferencesQuery,
-  MyVideosQuery,
   Page,
   PromptAnalysis,
   PromptDeletedResponse,
@@ -41,11 +39,11 @@ import type {
   UpdateMeRequest,
   UpdateMeResponse,
   UpdatePromptRequest,
+  VideoPromptRequest,
+  VideoPromptResult,
   UploadReferenceInput,
   PageParams,
   VersionResponse,
-  VideoJob,
-  VideoQuota,
 } from './types';
 
 // ---- system ---------------------------------------------------------------------------------------------
@@ -187,29 +185,11 @@ export const unarchiveGeneration = (id: string) => apiClient.post<Generation>(`/
 /** Soft delete: removes the files and hides gallery entries made from it. */
 export const deleteGeneration = (id: string) => apiClient.del<DeletedResponse>(`/generations/${id}`);
 
-// ---- video (poster -> 9:16 reel) ------------------------------------------------------------------------
+// ---- video prompt (text for an external video model) ------------------------------------------------------
 
 /**
- * `POST /generations/:id/video` answers 202 `{ id, status: 'queued' }`: rendering happens in a separate
- * worker and takes ~40-60 s. Poll with `getVideoJob`.
- * Errors: `VIDEO_NOT_ELIGIBLE`, `VIDEO_ALREADY_RUNNING`, `VIDEO_DAILY_LIMIT_REACHED`, `VIDEO_DISABLED`.
+ * `POST /prompts/video`: nothing is rendered. The answer is the prompt, the negative prompt and the shot
+ * list, ready to paste into Veo 3, Sora 2, Kling, Runway or Pika.
  */
-export const createVideo = (generationId: string, body: { duration_seconds?: number } = {}) =>
-  apiClient.post<CreateVideoResponse>(`/generations/${generationId}/video`, body);
-
-export const getVideoJob = (id: string, signal?: AbortSignal) => apiClient.get<VideoJob>(`/videos/${id}`, undefined, signal);
-
-export const listVideoJobs = (query?: MyVideosQuery, signal?: AbortSignal): Promise<Page<VideoJob>> =>
-  apiClient.getPage<VideoJob>('/videos', query, signal);
-
-export const getVideoQuota = (signal?: AbortSignal) => apiClient.get<VideoQuota>('/videos/quota', undefined, signal);
-
-export const deleteVideoJob = (id: string) => apiClient.del<DeletedResponse>(`/videos/${id}`);
-
-/**
- * `PATCH /videos/:id` re-renders the same job with a new cut length (202 `{ id, status: 'queued' }`).
- * The reel text still comes from the poster, so this is the only per-video property that can change.
- * Errors: `VIDEO_STILL_RENDERING`, `VIDEO_NOT_ELIGIBLE`, `VIDEO_DISABLED`.
- */
-export const updateVideoJob = (id: string, body: { duration_seconds: number }) =>
-  apiClient.patch<CreateVideoResponse>(`/videos/${id}`, body);
+export const generateVideoPrompt = (body: VideoPromptRequest, signal?: AbortSignal) =>
+  apiClient.post<VideoPromptResult>('/prompts/video', body, signal);

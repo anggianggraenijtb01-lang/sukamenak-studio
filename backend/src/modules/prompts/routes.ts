@@ -11,6 +11,7 @@ import {
   improveSchemas,
   listPromptsSchemas,
   updatePromptSchemas,
+  videoPromptSchemas,
 } from './schemas.js';
 import * as service from './service.js';
 
@@ -29,6 +30,12 @@ promptsRouter.post('/analyze', validate(analyzeSchemas), (req, res) => {
 promptsRouter.post('/improve', improveLimiter, validate(improveSchemas), async (req, res) => {
   const { body } = getValid(req, improveSchemas);
   ok(res, await service.improve(req.user!.id, body.text), 'Prompt diperbaiki');
+});
+
+// A video prompt asks the same question as /improve, so it shares that limiter. Nothing is rendered here.
+promptsRouter.post('/video', improveLimiter, validate(videoPromptSchemas), async (req, res) => {
+  const { body } = getValid(req, videoPromptSchemas);
+  ok(res, await service.videoPrompt(body), 'Prompt video siap dipakai');
 });
 
 promptsRouter.get('/', validate(listPromptsSchemas), async (req, res) => {

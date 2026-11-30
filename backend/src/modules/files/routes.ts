@@ -11,7 +11,7 @@ import { getStorage } from '../../storage/index.js';
  * Serves stored files for the local driver, and only with a valid unexpired HMAC token bound to
  * the exact key. With the s3 driver clients receive presigned bucket URLs instead, so this route 404s.
  *
- * Range requests are answered with 206 for every file, and are what make a `<video>` seekable:
+ * Range requests are answered with 206 for every file, so a large image can be fetched in pieces:
  * without them the browser downloads the whole mp4 again before it can jump anywhere.
  */
 export const filesRouter = Router();

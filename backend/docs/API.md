@@ -74,12 +74,6 @@ List endpoints take `page` (from 1) and `limit` (per-endpoint default and maximu
 | `JOB_TIMEOUT` | 504 | A generation ran past the job timeout (stored on the generation as `error_code`). |
 | `CANNOT_MODIFY_SELF` | 409 | An admin tried to deactivate, demote or delete themselves (or reset their own password via admin). |
 | `LAST_ADMIN` | 409 | The change would remove the last active admin. (Added in Phase C.) |
-| `VIDEO_DISABLED` | 503 | Video rendering is turned off (`VIDEO_ENABLED=false`). |
-| `VIDEO_NOT_ELIGIBLE` | 422 | The generation is not finished, has no composited text, or the template has no text zones. |
-| `VIDEO_ALREADY_RUNNING` | 409 | A render for this poster is already queued or running. |
-| `VIDEO_DAILY_LIMIT_REACHED` | 429 | `VIDEO_DAILY_LIMIT` renders today are used up. |
-| `VIDEO_RENDER_FAILED` | 500 | The renderer produced no usable file (stored on the job as `error_code`). |
-| `VIDEO_TIMEOUT` | 504 | The render ran past `VIDEO_JOB_TIMEOUT_MS` (stored on the job as `error_code`). |
 | `INTERNAL_ERROR` | 500 | Unexpected failure. Also `/health` answers 503 with this code when a dependency is down. |
 
 Generation failures stored in `generations.error_code` (returned as `error_code` of a failed generation) also include
@@ -157,7 +151,7 @@ tester without a mail account reads the link.
 |---|---|---|
 | `GET /me` | | `data: { user, usage: { date, daily_limit, used_today, in_flight, remaining_today } }`. |
 | `PATCH /me` | `{ name? , current_password?, new_password? }` (at least `name` or `new_password`; `new_password` needs `current_password`) | `data: { user }`. When the password changed: also `session` (a fresh session; all other sessions are revoked) and a new cookie. |
-| `GET /me/export` | | Downloadable JSON of everything stored about the user (UU PDP): profile, generations, saved prompts, prompt improvements, daily usage, `references[]` and `videos[]` (each with a signed URL). |
+| `GET /me/export` | | Downloadable JSON of everything stored about the user (UU PDP): profile, generations, saved prompts, prompt improvements, daily usage, and `references[]` (each with a signed URL). |
 | `DELETE /me` | `{ password }` | Anonymises the account. Admins get `FORBIDDEN` (use the admin API). |
 
 ### 2.4 Catalog (public)
@@ -226,31 +220,30 @@ There is no prompt, analysis, cost or model field.
 | `POST /generations/:id/unarchive` | Takes it back out of the archive. |
 | `DELETE /generations/:id` | Soft delete; removes the files and hides gallery entries made from it. |
 
-### 2.4 Video (poster to 9:16 reel)
+### 2.4 Video prompt (text for an external video model)
 
-A video is a render of a finished generation, not a new model capability. See [`docs/VIDEO.md`](../docs/VIDEO.md).
+Nothing is rendered here: no queue, no mp4, no quota. The endpoint writes the prompt a video model wants, plus the
+shot list it implies, so a creator can paste it into Veo 3, Sora 2, Kling, Runway or Pika.
 
-| Method and path | Notes |
-|---|---|
-| `POST /generations/:id/video` | **202** `{ id, status: "queued" }`. Body `{ duration_seconds?: 3..30 }` (default 15). Owner only; the generation must be `done` with composited text (`422 VIDEO_NOT_ELIGIBLE`), one render per poster at a time (`409 VIDEO_ALREADY_RUNNING`), `VIDEO_DAILY_LIMIT` per day (`429`). |
-| `GET /videos?page=&limit=(<=50)&generation_id=` | Own video jobs, paginated. |
-| `GET /videos/quota` | `{ limit, used }` for today. |
-| `GET /videos/:id` | Owner only (404 otherwise). Poll about every 2 s while `status` is `queued`/`rendering`. |
-| `DELETE /videos/:id` | Soft delete; removes the mp4. |
-| `PATCH /videos/:id` | Body `{ duration_seconds }` (3-30). Re-renders the same job with a new cut length and frees the replaced file; refused while `queued`/`rendering` (`VIDEO_STILL_RENDERING`). |
+| Method and path | Body | Response and rules |
+|---|---|---|
+| `POST /prompts/video` | `{ brief (5..600), model?: veo3\|sora2\|kling\|runway\|pika\|generic (default veo3), platform?: reels\|tiktok\|shorts\|youtube, duration_seconds?: 3..60 (default 8), aspect?: 9:16\|16:9\|1:1, style?: cinematic\|ugc\|product\|documentary\|animasi, energy?: tenang\|hangat\|energik, language?: id\|en, with_audio?: boolean }` | **200** `{ prompt, negative_prompt, shot_list[], settings, tips[] }`. Same rate limiter as `POST /prompts/improve` (10/min per user). The brief is checked against the content policy (`422 CONTENT_POLICY_VIOLATION`). Unknown fields are rejected. |
 
 ```json
 {
-  "id": "...", "generation_id": "...", "status": "done", "composition": "story-promo",
-  "duration_seconds": 15, "width": 1080, "height": 1920, "fps": 30, "progress": 100,
-  "video_url": "signed", "thumbnail_url": "signed", "bytes": 2061685, "render_ms": 33120,
-  "error_code": null, "created_at": "...", "finished_at": "..."
+  "prompt": "Sebuah video 9:16 berdurasi 8 detik untuk keripik tempe ..., iklan produk bersih ...",
+  "negative_prompt": "tanpa teks di layar, tanpa caption, tanpa watermark, tanpa logo palsu",
+  "shot_list": [
+    { "index": 1, "seconds": 3, "beat": "Pembuka", "shot": "...", "camera": "...", "action": "...", "light": "..." }
+  ],
+  "settings": { "model": "veo3", "aspect_ratio": "9:16", "duration_seconds": 8, "resolution": "1080x1920", "audio": true, "sweet_spot": "4–8 s" },
+  "tips": ["Veo 3 paling suka satu paragraf mengalir, bukan daftar shot."]
 }
 ```
 
-`video_url` and `thumbnail_url` are set only when `status` is `done`; `error_code` only when `failed`. There is no
-prompt, props or layout field: the stored props hold only the poster key, the slot texts and the brand palette.
-`/videos/:id/video_url` answers `206 Partial Content` for `Range` requests, so a player can seek.
+The shot seconds always add up to `duration_seconds`. `settings.audio` is `false` when the chosen model cannot produce
+audio at all; a tip says so. Prompts are deterministic: the same body always answers the same text, which is what makes
+them testable (see `backend/src/engine/videoPrompt.ts`).
 
 ---
 

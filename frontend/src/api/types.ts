@@ -515,44 +515,52 @@ export interface MyGenerationsQuery extends PageParams {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Video (poster -> 9:16 reel). See backend/docs/API.md section 2.4.
+// Video prompt (text handed to an external video model such as Veo 3, Sora 2, Kling, Runway or Pika).
+// See backend/docs/API.md section 2.3.
 // ---------------------------------------------------------------------------------------------------
 
-export type VideoStatus = 'queued' | 'rendering' | 'done' | 'failed';
+export type VideoModel = 'veo3' | 'sora2' | 'kling' | 'runway' | 'pika' | 'generic';
+export type VideoStyle = 'cinematic' | 'ugc' | 'product' | 'documentary' | 'animasi';
+export type VideoEnergy = 'tenang' | 'hangat' | 'energik';
+export type VideoPlatform = 'reels' | 'tiktok' | 'shorts' | 'youtube';
 
-export interface VideoJob {
-  id: Uuid;
-  generation_id: Uuid;
-  status: VideoStatus;
-  composition: string;
-  duration_seconds: number;
-  width: number;
-  height: number;
-  fps: number;
-  /** 0-100 while rendering. */
-  progress: number;
-  /** Signed, expiring URL. Set only when `status` is `done`. */
-  video_url: string | null;
-  thumbnail_url: string | null;
-  bytes: number | null;
-  render_ms: number | null;
-  error_code: string | null;
-  created_at: IsoDateTime;
-  finished_at: IsoDateTime | null;
+export interface VideoPromptRequest {
+  /** 5 to 600 characters. */
+  brief: string;
+  model?: VideoModel;
+  platform?: VideoPlatform;
+  /** 3 to 60 seconds; the server clamps. */
+  duration_seconds?: number;
+  aspect?: '9:16' | '16:9' | '1:1';
+  style?: VideoStyle;
+  energy?: VideoEnergy;
+  language?: 'id' | 'en';
+  with_audio?: boolean;
 }
 
-export interface CreateVideoResponse {
-  id: Uuid;
-  status: VideoStatus;
+export interface VideoShot {
+  index: number;
+  seconds: number;
+  beat: string;
+  shot: string;
+  camera: string;
+  action: string;
+  light: string;
 }
 
-export interface VideoQuota {
-  limit: number;
-  used: number;
-}
-
-export interface MyVideosQuery extends PageParams {
-  generation_id?: Uuid;
+export interface VideoPromptResult {
+  prompt: string;
+  negative_prompt: string;
+  shot_list: VideoShot[];
+  settings: {
+    model: VideoModel;
+    aspect_ratio: string;
+    duration_seconds: number;
+    resolution: string;
+    audio: boolean;
+    sweet_spot: string;
+  };
+  tips: string[];
 }
 
 // ---------------------------------------------------------------------------------------------------

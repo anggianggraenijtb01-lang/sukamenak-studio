@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { VIDEO_ENERGIES, VIDEO_MODELS, VIDEO_PLATFORMS, VIDEO_STYLES } from '../../engine/videoPrompt.js';
 
 const promptText = z.string().trim().min(1, 'Teks wajib diisi').max(4000, 'Maksimal 4000 karakter');
 
@@ -30,4 +31,20 @@ export const updatePromptSchemas = {
       body: promptText.optional(),
     })
     .refine((v) => v.title !== undefined || v.body !== undefined, { message: 'Tidak ada perubahan yang dikirim' }),
+};
+
+export const videoPromptSchemas = {
+  body: z
+    .object({
+      brief: z.string().trim().min(5, 'Ceritakan minimal 5 karakter tentang produk atau acara').max(600, 'Maksimal 600 karakter'),
+      model: z.enum(VIDEO_MODELS).default('veo3'),
+      platform: z.enum(VIDEO_PLATFORMS).default('reels'),
+      duration_seconds: z.coerce.number().int().min(3).max(60).default(8),
+      aspect: z.enum(['9:16', '16:9', '1:1']).default('9:16'),
+      style: z.enum(VIDEO_STYLES).default('product'),
+      energy: z.enum(VIDEO_ENERGIES).default('hangat'),
+      language: z.enum(['id', 'en']).default('id'),
+      with_audio: z.boolean().default(true),
+    })
+    .strict(),
 };

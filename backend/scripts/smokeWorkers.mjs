@@ -18,7 +18,6 @@ const STARTUP_TIMEOUT_MS = 20_000;
 
 const WORKERS = [
   { file: 'dist/worker.js', expect: 'worker started' },
-  { file: 'dist/videoWorker.js', expect: 'video worker started' },
 ];
 
 function runWorker({ file, expect: expected }) {
