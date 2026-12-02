@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { decryptWithCoreKey, corePromptAad } from '../../src/lib/coreCipher.js';
 import { SEED_CORE_PROMPTS } from '../../src/seed/data/corePrompts.js';
+import { SEED_GALLERY } from '../../src/seed/data/gallery.js';
+import { SEED_TEMPLATES } from '../../src/seed/data/templates.js';
 import { api, collectKeys, pool, useDatabase } from '../helpers/api.js';
 
 useDatabase();
@@ -8,11 +10,14 @@ useDatabase();
 const PROMPT_LIKE_KEY = /prompt|cipher|core/i;
 
 describe('GET /templates', () => {
-  it('lists the 10 published templates, public (no auth)', async () => {
+  const posterSlugs = SEED_TEMPLATES.filter((t) => t.category === 'poster').map((t) => t.slug).sort();
+  const humanCount = SEED_TEMPLATES.filter((t) => t.subject === 'human_model').length;
+
+  it('lists every published template, public (no auth)', async () => {
     const res = await api().get('/api/v1/templates');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('success');
-    expect(res.body.data).toHaveLength(10);
+    expect(res.body.data).toHaveLength(SEED_TEMPLATES.length);
     const names = res.body.data.map((t: { name: string }) => t.name);
     expect(names).toEqual(
       expect.arrayContaining(['Poster Promo Produk', 'Banner Pengumuman Layanan Publik', 'Ucapan Selamat / Greeting']),
@@ -29,9 +34,9 @@ describe('GET /templates', () => {
 
   it('filters by category, subject and mode', async () => {
     const poster = await api().get('/api/v1/templates?category=poster');
-    expect(poster.body.data.map((t: { slug: string }) => t.slug).sort()).toEqual(['poster-kegiatan-organisasi', 'poster-promo-produk']);
+    expect(poster.body.data.map((t: { slug: string }) => t.slug).sort()).toEqual(posterSlugs);
     const human = await api().get('/api/v1/templates?subject=human_model');
-    expect(human.body.data).toHaveLength(2);
+    expect(human.body.data).toHaveLength(humanCount);
     expect(human.body.data.every((t: { requires_consent: boolean }) => t.requires_consent)).toBe(true);
     const t2i = await api().get('/api/v1/templates?mode=t2i');
     // t2i includes templates that support both modes.
@@ -39,7 +44,7 @@ describe('GET /templates', () => {
     expect(t2iSlugs).toContain('ucapan-selamat-greeting');
     expect(t2iSlugs).not.toContain('foto-produk-gaya-hidup');
     const search = await api().get('/api/v1/templates?search=story');
-    expect(search.body.data.map((t: { slug: string }) => t.slug)).toEqual(['story-promo-9-16']);
+    expect(search.body.data.map((t: { slug: string }) => t.slug).sort()).toEqual(['story-katalog-baru', 'story-promo-9-16']);
     expect((await api().get('/api/v1/templates?category=bogus')).status).toBe(400);
   });
 
@@ -185,8 +190,9 @@ describe('GET /gallery', () => {
   it('lists non-hidden items, featured first, with display_prompt as the only prompt-like field', async () => {
     const res = await api().get('/api/v1/gallery');
     expect(res.status).toBe(200);
-    expect(res.body.data.length).toBe(6);
-    expect(res.body.meta).toMatchObject({ page: 1, limit: 12, total: 6, total_pages: 1 });
+    expect(res.body.data.length).toBeGreaterThanOrEqual(SEED_GALLERY.length);
+    expect(res.body.meta).toMatchObject({ page: 1, limit: 12 });
+    expect(res.body.meta.total).toBe(res.body.data.length);
     const flags = res.body.data.map((i: { is_featured: boolean }) => i.is_featured);
     expect(flags).toEqual([...flags].sort((a, b) => Number(b) - Number(a)));
     expect(flags[0]).toBe(true);
@@ -203,21 +209,25 @@ describe('GET /gallery', () => {
   });
 
   it('excludes hidden items and supports filters and pagination', async () => {
+    const before = (await api().get('/api/v1/gallery')).body.meta.total as number;
     await pool.query("UPDATE gallery_items SET is_hidden = true WHERE title = 'Kue Lebaran'");
     try {
       const res = await api().get('/api/v1/gallery');
       expect(res.body.data.map((i: { title: string }) => i.title)).not.toContain('Kue Lebaran');
-      expect(res.body.meta.total).toBe(5);
+      expect(res.body.meta.total).toBe(before - 1);
     } finally {
       await pool.query("UPDATE gallery_items SET is_hidden = false WHERE title = 'Kue Lebaran'");
     }
     const featured = await api().get('/api/v1/gallery?featured=true');
     expect(featured.body.data.every((i: { is_featured: boolean }) => i.is_featured)).toBe(true);
     const byTemplate = await api().get('/api/v1/gallery?template=poster-kegiatan-organisasi');
-    expect(byTemplate.body.data).toHaveLength(2);
+    expect(byTemplate.body.data.length).toBeGreaterThanOrEqual(2);
+    expect(
+      byTemplate.body.data.every((i: { template?: { slug: string } }) => i.template?.slug === 'poster-kegiatan-organisasi'),
+    ).toBe(true);
     const page = await api().get('/api/v1/gallery?limit=4&page=2');
-    expect(page.body.data).toHaveLength(2);
-    expect(page.body.meta).toMatchObject({ page: 2, limit: 4, total: 6, total_pages: 2 });
+    expect(page.body.meta).toMatchObject({ page: 2, limit: 4 });
+    expect(page.body.data.length).toBe(Math.min(4, page.body.meta.total - 4));
     expect((await api().get('/api/v1/gallery?limit=500')).status).toBe(400);
   });
 

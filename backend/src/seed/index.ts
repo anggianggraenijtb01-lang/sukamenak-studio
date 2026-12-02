@@ -179,7 +179,23 @@ async function seedTemplates(client: PoolClient, copy: boolean, result: SeedResu
   for (const [index, t] of SEED_TEMPLATES.entries()) {
     const core = cores.get(t.core_prompt_key);
     if (!core) throw new Error(`Seed bug: template ${t.slug} references unknown core prompt ${t.core_prompt_key}`);
-    if ((await client.query('SELECT 1 FROM templates WHERE slug = $1', [t.slug])).rowCount) continue;
+    const existing = await client.query<{ id: string; preview_asset_id: string | null }>(
+      'SELECT id, preview_asset_id FROM templates WHERE slug = $1',
+      [t.slug],
+    );
+    if (existing.rowCount) {
+      // A template already in the database keeps its slots, but its preview image can be replaced: the file
+      // under frontend/public changed name or resolution, and the old row would otherwise keep serving a
+      // 200 px thumbnail forever. Copying the file again also refreshes the bytes behind an unchanged key.
+      const row = existing.rows[0]!;
+      if (!t.preview_file) continue;
+      const previewId = await ensureAsset(client, t.preview_file, 'preview', copy);
+      if (previewId && previewId !== row.preview_asset_id) {
+        await client.query('UPDATE templates SET preview_asset_id = $2, updated_at = now() WHERE id = $1', [row.id, previewId]);
+        result.created.templates_preview_refreshed = (result.created.templates_preview_refreshed ?? 0) + 1;
+      }
+      continue;
+    }
 
     const slots = resolveSlots(t, core);
     if (slots.filter((s) => s.blank_index !== null).length !== core.blankKeys.length) {

@@ -137,4 +137,26 @@ describe('seed', () => {
     expect(result.generatedPasswords).toEqual([]);
     expect(Object.values(result.created).reduce((a, b) => a + b, 0)).toBe(0);
   });
+
+  it('repoints a template whose preview image was replaced, without touching its slots', async () => {
+    // Standing in for the real case: the file behind a template preview grew from a 200 px avatar to a
+    // 1024 px render, and the row still pointed at the old asset.
+    const before = await pool.query(
+      "SELECT id, preview_asset_id FROM templates WHERE slug = 'model-manusia-studio'",
+    );
+    const stale = await pool.query("SELECT id FROM assets WHERE storage_key LIKE 'seed/%' AND id <> $1 LIMIT 1", [
+      before.rows[0].preview_asset_id,
+    ]);
+    await pool.query('UPDATE templates SET preview_asset_id = $2 WHERE id = $1', [before.rows[0].id, stale.rows[0].id]);
+    const slotsBefore = await pool.query('SELECT count(*)::int AS n FROM template_slots WHERE template_id = $1', [before.rows[0].id]);
+
+    const result = await runSeed({ quiet: true, copyAssets: false });
+
+    const after = await pool.query('SELECT preview_asset_id FROM templates WHERE id = $1', [before.rows[0].id]);
+    const asset = await pool.query('SELECT storage_key FROM assets WHERE id = $1', [after.rows[0].preview_asset_id]);
+    expect(asset.rows[0].storage_key).toBe('seed/avatars/avatar-ibu-sari.webp');
+    expect(result.created.templates_preview_refreshed).toBe(1);
+    const slotsAfter = await pool.query('SELECT count(*)::int AS n FROM template_slots WHERE template_id = $1', [before.rows[0].id]);
+    expect(slotsAfter.rows[0].n).toBe(slotsBefore.rows[0].n);
+  });
 });

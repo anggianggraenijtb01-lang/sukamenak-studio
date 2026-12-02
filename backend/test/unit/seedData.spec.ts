@@ -35,10 +35,15 @@ describe('seed data invariants', () => {
     expect(isPlaceholderCoreBody('A real prompt with [___] and {{aspect_ratio}}.')).toBe(false);
   });
 
-  it('defines the 10 PRD templates with unique slugs', () => {
-    expect(SEED_TEMPLATES).toHaveLength(10);
-    expect(new Set(SEED_TEMPLATES.map((t) => t.slug)).size).toBe(10);
+  it('defines the gallery templates with unique slugs and a preview file', () => {
+    expect(SEED_TEMPLATES.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(SEED_TEMPLATES.map((t) => t.slug)).size).toBe(SEED_TEMPLATES.length);
     expect(SEED_TEMPLATES.find((t) => t.category === 'psa')?.name).toBe('Banner Pengumuman Layanan Publik');
+    // Every category stays represented in the gallery, and each template ships an example image.
+    for (const category of ['poster', 'psa', 'social_post', 'product_shot', 'human_model']) {
+      expect(SEED_TEMPLATES.filter((t) => t.category === category).length, category).toBeGreaterThan(0);
+    }
+    for (const t of SEED_TEMPLATES) expect(t.preview_file, `${t.slug} preview`).toBeTruthy();
   });
 
   it.each(SEED_TEMPLATES.map((t) => [t.slug, t] as const))('template %s matches its core prompt', (_slug, template) => {
