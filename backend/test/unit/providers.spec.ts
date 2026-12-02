@@ -5,6 +5,7 @@ import { createFalProvider } from '../../src/providers/fal.js';
 import { createGeminiProvider } from '../../src/providers/gemini.js';
 import { createOpenAiCompatProvider } from '../../src/providers/openaiCompat.js';
 import { ProviderError } from '../../src/providers/errors.js';
+import { IMPROVE_SYSTEM_PROMPT, MAX_TEXT_TOKENS } from '../../src/providers/instructions.js';
 import type { FetchLike } from '../../src/providers/http.js';
 import { nearestAspect, aspectSize } from '../../src/providers/aspect.js';
 import type { GenerateImageInput, ImageInput, ModelConfigRecord } from '../../src/providers/types.js';
@@ -107,6 +108,21 @@ describe('openai_compat adapter', () => {
     const out = await createOpenAiCompatProvider({ fetch }).improveText!(config({ capability: 'text', model_id: 'deepseek-chat' }), { text: 'prompt saya' });
     expect(out).toMatchObject({ text: 'better prompt', source: 'model' });
     expect(jsonBody(calls[0]!).messages.map((m: { role: string }) => m.role)).toEqual(['system', 'user']);
+    // No caller-supplied instruction: the improve instruction and the improve token budget are used.
+    expect(jsonBody(calls[0]!).messages[0].content).toBe(IMPROVE_SYSTEM_PROMPT);
+    expect(jsonBody(calls[0]!).max_tokens).toBe(MAX_TEXT_TOKENS);
+  });
+
+  it('text: honours a caller-supplied instruction and token budget (prompt generator)', async () => {
+    const { fetch, calls } = fakeFetch(() => json({ choices: [{ message: { content: 'sebuah prompt gambar' } }] }));
+    await createOpenAiCompatProvider({ fetch }).improveText!(
+      config({ capability: 'text', model_id: 'deepseek-v4.1-flash' }),
+      { text: 'brief pengguna', system: 'Tulis prompt gambar saja.', maxTokens: 2000 },
+    );
+    const body = jsonBody(calls[0]!);
+    expect(body.messages[0].content).toBe('Tulis prompt gambar saja.');
+    expect(body.messages[1].content).toBe('brief pengguna');
+    expect(body.max_tokens).toBe(2000);
   });
 
   it('t2i: posts JSON to /images/generations with a size for the aspect and decodes b64_json', async () => {

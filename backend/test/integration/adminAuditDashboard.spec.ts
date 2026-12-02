@@ -29,7 +29,8 @@ describe('admin audit log', () => {
     expect(all.text).not.toMatch(/password_hash|\$2[aby]\$/);
 
     expect((await as(admin).get(`/audit?action=user.create&actor=${admin.id}&limit=100`)).body.data.every((a: { action: string }) => a.action === 'user.create')).toBe(true);
-    const today = new Date().toISOString().slice(0, 10);
+    // `from`/`to` are calendar days in APP_TIMEZONE, not UTC: between 00:00 and 07:00 WIB the UTC date is yesterday.
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: env.APP_TIMEZONE });
     expect((await as(admin).get(`/audit?entity_id=${other.id}&from=${today}&to=${today}`)).body.data).toHaveLength(2);
     expect((await as(admin).get(`/audit?entity_id=${other.id}&from=2000-01-01&to=2000-01-02`)).body.data).toHaveLength(0);
     const page = await as(admin).get('/audit?limit=2&page=1');

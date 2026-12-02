@@ -172,6 +172,14 @@ describe('StudioGenerator', () => {
     await waitFor(() => expect(modeSelect().value).toBe('t2i'));
   });
 
+  it('ignores an i2i deep link while Foto ke Gambar is deferred', async () => {
+    stubBackend();
+    renderStudio('/creator/studio?template=poster-promo-produk&mode=i2i');
+    await screen.findByLabelText(/Produk/);
+    await waitFor(() => expect(modeSelect().value).toBe('t2i'));
+    expect(screen.queryByText(/Unggah foto referensi/)).toBeNull();
+  });
+
   it('shows a clear state for DAILY_LIMIT_REACHED answered by the server and keeps the form filled', async () => {
     stubBackend({
       generationAnswer: () => res(429, { status: 'error', message: 'x', error_code: 'DAILY_LIMIT_REACHED' }),

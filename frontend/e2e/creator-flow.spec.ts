@@ -90,4 +90,9 @@ test('a new creator registers, generates a poster and downloads it', async ({ pa
   const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
   expect(file.suggestedFilename()).toMatch(/\.(png|jpe?g|webp)$/i);
   expect(await file.path()).toBeTruthy();
+
+  // The video prompt page became the prompt generator; the old link is in shared bookmarks and must still land.
+  await page.goto('/creator/video-prompt');
+  await expect(page).toHaveURL(/\/creator\/prompt-generator$/);
+  await expect(page.getByRole('heading', { name: 'Prompt Generator' })).toBeVisible();
 });

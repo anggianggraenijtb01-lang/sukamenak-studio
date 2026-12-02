@@ -12,7 +12,8 @@ afterEach(() => registerProvider(mockProvider));
 
 const REMARK = 'ZQREMARKMARKER';
 const SLOT = 'ZQSLOTMARKER';
-const TODAY = new Date().toISOString().slice(0, 10);
+/** `from`/`to` are calendar days in APP_TIMEZONE; a UTC date is a day behind for the first seven hours of a WIB day. */
+const TODAY = new Date().toLocaleDateString('en-CA', { timeZone: process.env.APP_TIMEZONE ?? 'Asia/Jakarta' });
 
 type Session = Awaited<ReturnType<typeof registerUser>>;
 
