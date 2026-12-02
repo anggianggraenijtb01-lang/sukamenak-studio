@@ -68,16 +68,16 @@ export function createGeminiProvider(deps: ProviderDeps = {}): ProviderAdapter {
   return {
     name: 'gemini',
 
-    async improveText(config, { text }, opts) {
+    async improveText(config, { text, system, maxTokens }, opts) {
       requireApiKey(config);
       return withDeadline(config.timeout_ms, opts?.signal, async (signal) => {
         const payload = await call(
           config,
           'generateContent',
           {
-            systemInstruction: { parts: [{ text: IMPROVE_SYSTEM_PROMPT }] },
+            systemInstruction: { parts: [{ text: system ?? IMPROVE_SYSTEM_PROMPT }] },
             contents: [{ role: 'user', parts: [{ text }] }],
-            generationConfig: { temperature: 0.4, maxOutputTokens: Math.max(MAX_TEXT_TOKENS, VISION_MAX_TOKENS) },
+            generationConfig: { temperature: 0.4, maxOutputTokens: Math.max(maxTokens ?? MAX_TEXT_TOKENS, VISION_MAX_TOKENS) },
           },
           signal,
         );

@@ -50,10 +50,14 @@ const candidate = (
 const OPENAI = 'https://api.openai.com/v1';
 const DEEPSEEK = 'https://api.deepseek.com';
 const ARK = 'https://ark.ap-southeast.bytepluses.com/api/v3';
+/** The tenant's own OpenCode-style gateway: one key, `ocg/<model>` ids, OpenAI-compatible. */
+const NINEROUTER = 'https://9router-praktikum.d3si.top/v1';
 
 /** PRD section 7 testing candidates. All inactive: admins enable them after testing. */
 const CANDIDATES: SeedModel[] = [
   candidate('DeepSeek V4.1 Flash (text)', 'openai_compat', 'text', 'deepseek-v4.1-flash', 'DEEPSEEK_API_KEY', DEEPSEEK),
+  // Prompt generator: same model through the tenant's gateway, which is what production actually uses.
+  candidate('9Router DeepSeek V4.1 Flash (text)', 'openai_compat', 'text', 'ocg/deepseek-v4.1-flash', 'PROVIDER_KEY_9ROUTER', NINEROUTER),
   candidate('Gemini Flash (vision)', 'gemini', 'vision', 'gemini-flash-latest', 'GEMINI_API_KEY'),
   candidate('Gemini Flash (text)', 'gemini', 'text', 'gemini-flash-latest', 'GEMINI_API_KEY'),
   candidate('Gemini Nano Banana 2 (t2i)', 'gemini', 't2i', 'gemini-3.1-flash-image-preview', 'GEMINI_API_KEY'),

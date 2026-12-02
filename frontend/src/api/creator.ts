@@ -39,6 +39,8 @@ import type {
   UpdateMeRequest,
   UpdateMeResponse,
   UpdatePromptRequest,
+  GeneratePromptRequest,
+  GeneratePromptResult,
   VideoPromptRequest,
   VideoPromptResult,
   UploadReferenceInput,
@@ -193,3 +195,12 @@ export const deleteGeneration = (id: string) => apiClient.del<DeletedResponse>(`
  */
 export const generateVideoPrompt = (body: VideoPromptRequest, signal?: AbortSignal) =>
   apiClient.post<VideoPromptResult>('/prompts/video', body, signal);
+
+// ---- prompt generator (video, image, social caption, ad copy) ---------------------------------------------
+
+/**
+ * `POST /prompts/generate`: the video prompt page, widened. The text model writes the prompt; when no text
+ * model answers, the server falls back to its deterministic builder and says so in `source`.
+ */
+export const generatePrompt = (body: GeneratePromptRequest, signal?: AbortSignal) =>
+  apiClient.post<GeneratePromptResult>('/prompts/generate', body, signal);

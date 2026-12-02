@@ -110,12 +110,54 @@ export async function fetchOk(doFetch: FetchLike, url: string, init: RequestInit
   return res;
 }
 
+/**
+ * Index just past the first balanced top-level JSON object, or -1. Needed because some OpenAI-compatible
+ * gateways answer `application/json` with an SSE terminator glued to the body (`{...}data: [DONE]`), which
+ * `JSON.parse` rejects as "Extra data" even though the payload is complete and correct.
+ */
+function endOfFirstObject(text: string): number {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === '{') depth += 1;
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) return i + 1;
+    }
+  }
+  return -1;
+}
+
 export async function readJson(res: Response): Promise<unknown> {
+  let text: string;
   try {
-    return await res.json();
+    text = await res.text();
   } catch {
     throw new ProviderError('PROVIDER_BAD_RESPONSE');
   }
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Fall through: a trailing `data: [DONE]` (or two concatenated documents) is a framing artefact, not a payload.
+  }
+  const end = endOfFirstObject(text);
+  if (end > 0) {
+    try {
+      return JSON.parse(text.slice(0, end));
+    } catch {
+      // Fall through to the same error as before.
+    }
+  }
+  throw new ProviderError('PROVIDER_BAD_RESPONSE');
 }
 
 export const MAX_IMAGE_DOWNLOAD_BYTES = 25 * 1024 * 1024;

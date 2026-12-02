@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import {
-  Clapperboard,
   Copy,
   Check,
   Loader2,
@@ -11,15 +10,35 @@ import {
   MonitorPlay,
   Languages,
   Volume2,
+  Wand2,
+  Image as ImageIcon,
+  Megaphone,
+  PenLine,
 } from 'lucide-react';
-import { generateVideoPrompt } from '../../api/creator';
-import type { VideoEnergy, VideoModel, VideoPlatform, VideoPromptRequest, VideoPromptResult, VideoStyle } from '../../api/types';
+import { generatePrompt } from '../../api/creator';
+import type {
+  GeneratePromptRequest,
+  GeneratePromptResult,
+  PromptKind,
+  VideoEnergy,
+  VideoModel,
+  VideoPlatform,
+  VideoStyle,
+} from '../../api/types';
 import { getErrorMessage } from '../../api/errors';
 
 /**
- * Video prompt studio: no rendering happens here. It writes the text a video model wants (Veo 3, Sora 2,
- * Kling, Runway, Pika) from a short briefing, and shows the shot list it implies.
+ * Prompt generator: no rendering happens here. A brief plus a few choices become a prompt the user can paste
+ * into a video model, an image model, a social post or a short ad. The text model writes it; when no text
+ * model answers, the server's deterministic builder does and the result says so.
  */
+const KINDS: { value: PromptKind; label: string; note: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { value: 'video', label: 'Video', note: 'Veo, Sora, Kling', icon: MonitorPlay },
+  { value: 'image', label: 'Gambar', note: 'text-to-image', icon: ImageIcon },
+  { value: 'social', label: 'Caption', note: 'Reels, TikTok', icon: Megaphone },
+  { value: 'copy', label: 'Teks iklan', note: 'judul + isi', icon: PenLine },
+];
+
 const MODELS: { value: VideoModel; label: string; note: string }[] = [
   { value: 'veo3', label: 'Veo 3', note: 'paragraf + audio' },
   { value: 'sora2', label: 'Sora 2', note: 'shot list fisik' },
@@ -96,8 +115,9 @@ const ResultBlock: React.FC<{ title: string; body: string; hint?: string; mono?:
   </div>
 );
 
-export const VideoPromptStudio: React.FC = () => {
+export const PromptGenerator: React.FC = () => {
   const [brief, setBrief] = useState('');
+  const [kind, setKind] = useState<PromptKind>('video');
   const [model, setModel] = useState<VideoModel>('veo3');
   const [platform, setPlatform] = useState<VideoPlatform>('reels');
   const [duration, setDuration] = useState(8);
@@ -107,17 +127,19 @@ export const VideoPromptStudio: React.FC = () => {
   const [language, setLanguage] = useState<'id' | 'en'>('id');
   const [withAudio, setWithAudio] = useState(true);
 
-  const mutation = useMutation<VideoPromptResult, unknown, VideoPromptRequest>({
-    mutationFn: (body) => generateVideoPrompt(body),
+  const mutation = useMutation<GeneratePromptResult, unknown, GeneratePromptRequest>({
+    mutationFn: (body) => generatePrompt(body),
   });
 
   const briefTooShort = brief.trim().length < 5;
+  const isVideo = kind === 'video';
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (briefTooShort) return;
     mutation.mutate({
       brief: brief.trim(),
+      kind,
       model,
       platform,
       duration_seconds: duration,
@@ -130,18 +152,19 @@ export const VideoPromptStudio: React.FC = () => {
   };
 
   const result = mutation.data;
+  const resultKind = result ? KINDS.find((k) => k.value === result.kind) : undefined;
 
   return (
     <div className="space-y-6">
       <div className="rounded-3xl border border-[#CBD5E1] bg-gradient-to-br from-[#1800ad] via-[#1d2fbd] to-[#2563EB] p-6 sm:p-8 text-white shadow-sm">
         <div className="flex items-center gap-3">
           <span className="grid place-items-center w-11 h-11 rounded-2xl bg-white/15 border border-white/25">
-            <Clapperboard className="w-5 h-5" aria-hidden="true" />
+            <Wand2 className="w-5 h-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight">Prompt Video</h1>
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight">Prompt Generator</h1>
             <p className="text-[13px] text-blue-100 leading-relaxed">
-              Tulis singkat produk atau acaranya, lalu salin prompt siap tempel ke Veo 3, Sora 2, Kling, Runway, atau Pika.
+              Tulis singkat produk atau acaranya, pilih mau jadi apa, lalu salin prompt siap tempel — video, gambar, caption, atau teks iklan.
             </p>
           </div>
         </div>
@@ -149,11 +172,11 @@ export const VideoPromptStudio: React.FC = () => {
 
       <form onSubmit={submit} className="rounded-3xl border border-[#CBD5E1] bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <div>
-          <label htmlFor="vp-brief" className="block text-xs font-bold text-[#0F172A] mb-2">
-            Produk atau acara yang mau dibuat videonya
+          <label htmlFor="pg-brief" className="block text-xs font-bold text-[#0F172A] mb-2">
+            Produk atau acara yang mau dibuatkan prompt
           </label>
           <textarea
-            id="vp-brief"
+            id="pg-brief"
             value={brief}
             onChange={(e) => setBrief(e.target.value)}
             rows={3}
@@ -168,16 +191,34 @@ export const VideoPromptStudio: React.FC = () => {
         </div>
 
         <fieldset>
-          <legend className="text-xs font-bold text-[#0F172A] mb-2">Model tujuan</legend>
+          <legend className="text-xs font-bold text-[#0F172A] mb-2">Jenis prompt</legend>
           <div className="flex flex-wrap gap-2">
-            {MODELS.map((m) => (
-              <button key={m.value} type="button" onClick={() => setModel(m.value)} className={chip(model === m.value)} aria-pressed={model === m.value}>
-                {m.label}
-                <span className={`ml-1.5 font-medium ${model === m.value ? 'text-blue-100' : 'text-slate-500'}`}>{m.note}</span>
-              </button>
-            ))}
+            {KINDS.map((k) => {
+              const Icon = k.icon;
+              return (
+                <button key={k.value} type="button" onClick={() => setKind(k.value)} className={chip(kind === k.value)} aria-pressed={kind === k.value}>
+                  <Icon className="inline w-3.5 h-3.5 mr-1" />
+                  {k.label}
+                  <span className={`ml-1.5 font-medium ${kind === k.value ? 'text-blue-100' : 'text-slate-500'}`}>{k.note}</span>
+                </button>
+              );
+            })}
           </div>
         </fieldset>
+
+        {isVideo && (
+          <fieldset>
+            <legend className="text-xs font-bold text-[#0F172A] mb-2">Model tujuan</legend>
+            <div className="flex flex-wrap gap-2">
+              {MODELS.map((m) => (
+                <button key={m.value} type="button" onClick={() => setModel(m.value)} className={chip(model === m.value)} aria-pressed={model === m.value}>
+                  {m.label}
+                  <span className={`ml-1.5 font-medium ${model === m.value ? 'text-blue-100' : 'text-slate-500'}`}>{m.note}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         <div className="grid sm:grid-cols-2 gap-5">
           <div>
@@ -200,16 +241,18 @@ export const VideoPromptStudio: React.FC = () => {
               ))}
             </div>
           </div>
-          <div>
-            <span className="block text-xs font-bold text-[#0F172A] mb-2">Durasi (detik)</span>
-            <div className="flex flex-wrap gap-2">
-              {DURATIONS.map((d) => (
-                <button key={d} type="button" onClick={() => setDuration(d)} className={chip(duration === d)} aria-pressed={duration === d}>
-                  {d}s
-                </button>
-              ))}
+          {isVideo && (
+            <div>
+              <span className="block text-xs font-bold text-[#0F172A] mb-2">Durasi (detik)</span>
+              <div className="flex flex-wrap gap-2">
+                {DURATIONS.map((d) => (
+                  <button key={d} type="button" onClick={() => setDuration(d)} className={chip(duration === d)} aria-pressed={duration === d}>
+                    {d}s
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
           <div>
             <span className="block text-xs font-bold text-[#0F172A] mb-2">Gaya</span>
             <div className="flex flex-wrap gap-2">
@@ -240,11 +283,13 @@ export const VideoPromptStudio: React.FC = () => {
               <button type="button" onClick={() => setLanguage('en')} className={chip(language === 'en')} aria-pressed={language === 'en'}>
                 Inggris
               </button>
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 ml-1">
-                <input type="checkbox" checked={withAudio} onChange={(e) => setWithAudio(e.target.checked)} className="w-4 h-4 rounded border-[#CBD5E1] text-[#2563EB]" />
-                <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                Sertakan audio
-              </label>
+              {isVideo && (
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 ml-1">
+                  <input type="checkbox" checked={withAudio} onChange={(e) => setWithAudio(e.target.checked)} className="w-4 h-4 rounded border-[#CBD5E1] text-[#2563EB]" />
+                  <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  Sertakan audio
+                </label>
+              )}
             </div>
           </div>
         </div>
@@ -256,7 +301,7 @@ export const VideoPromptStudio: React.FC = () => {
             className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-br from-[#1800ad] to-[#2563EB] text-white text-sm font-extrabold shadow-md shadow-blue-500/25 hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed transition"
           >
             {mutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Sparkles className="w-4 h-4" aria-hidden="true" />}
-            <span>{mutation.isPending ? 'Menyusun prompt...' : 'Buat Prompt Video'}</span>
+            <span>{mutation.isPending ? 'Menyusun prompt...' : 'Buat Prompt'}</span>
           </button>
           {briefTooShort && <span className="text-[11px] font-semibold text-slate-500">Tulis minimal 5 karakter dulu.</span>}
         </div>
@@ -273,57 +318,66 @@ export const VideoPromptStudio: React.FC = () => {
           <div className="rounded-3xl border border-[#CBD5E1] bg-white p-6 sm:p-8 shadow-sm space-y-4">
             <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
               <span className="px-2.5 py-1 rounded-full bg-[#0F172A] text-white text-[10px] font-mono font-bold uppercase tracking-wider">
-                {MODELS.find((m) => m.value === result.settings.model)?.label ?? result.settings.model}
+                {resultKind?.label ?? result.kind}
               </span>
+              {result.settings && (
+                <>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-[10px] font-bold text-slate-700">
+                    <MonitorPlay className="w-3 h-3" aria-hidden="true" />
+                    {MODELS.find((m) => m.value === result.settings?.model)?.label ?? result.settings.model} · {result.settings.aspect_ratio} · {result.settings.resolution}
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-[10px] font-bold text-slate-700">
+                    <Clock className="w-3 h-3" aria-hidden="true" />
+                    {result.settings.duration_seconds}s · paling stabil {result.settings.sweet_spot}
+                  </span>
+                </>
+              )}
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-[10px] font-bold text-slate-700">
-                <MonitorPlay className="w-3 h-3" aria-hidden="true" />
-                {result.settings.aspect_ratio} · {result.settings.resolution}
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-[10px] font-bold text-slate-700">
-                <Clock className="w-3 h-3" aria-hidden="true" />
-                {result.settings.duration_seconds}s · paling stabil {result.settings.sweet_spot}
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-[10px] font-bold text-slate-700">
-                <Volume2 className="w-3 h-3" aria-hidden="true" />
-                audio {result.settings.audio ? 'ikut dibuat' : 'belum'}
+                {result.source === 'model' ? `ditulis ${result.model_name ?? 'model teks'}` : 'template bawaan'}
               </span>
             </div>
 
-            <ResultBlock title="Prompt" hint="Tempel apa adanya ke model tujuan." body={result.prompt} />
-            <ResultBlock title="Negative prompt" hint="Isi ke kolom negatif bila tool-nya punya." body={result.negative_prompt} mono />
+            <ResultBlock title="Prompt" hint="Tempel apa adanya ke tool tujuan." body={result.prompt} />
+            {result.negative_prompt && (
+              <ResultBlock title="Negative prompt" hint="Isi ke kolom negatif bila tool-nya punya." body={result.negative_prompt} mono />
+            )}
 
-            <div>
-              <h4 className="text-sm font-black text-[#0F172A] mb-2">Rencana shot</h4>
-              <ol className="space-y-2">
-                {result.shot_list.map((shot) => (
-                  <li key={shot.index} className="rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-3">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="grid place-items-center w-6 h-6 rounded-lg bg-gradient-to-br from-[#1800ad] to-[#2563EB] text-white text-[11px] font-black">{shot.index}</span>
-                      <span className="text-xs font-extrabold text-[#0F172A]">{shot.beat}</span>
-                      <span className="text-[10px] font-mono font-bold text-slate-500">{shot.seconds}s</span>
-                    </div>
-                    <p className="text-[12px] text-slate-700 leading-relaxed">
-                      {shot.shot} · {shot.camera} · {shot.action} · {shot.light}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            {result.shot_list.length > 0 && (
+              <div>
+                <h4 className="text-sm font-black text-[#0F172A] mb-2">Rencana shot</h4>
+                <ol className="space-y-2">
+                  {result.shot_list.map((shot) => (
+                    <li key={shot.index} className="rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-3">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="grid place-items-center w-6 h-6 rounded-lg bg-gradient-to-br from-[#1800ad] to-[#2563EB] text-white text-[11px] font-black">{shot.index}</span>
+                        <span className="text-xs font-extrabold text-[#0F172A]">{shot.beat}</span>
+                        <span className="text-[10px] font-mono font-bold text-slate-500">{shot.seconds}s</span>
+                      </div>
+                      <p className="text-[12px] text-slate-700 leading-relaxed">
+                        {shot.shot} · {shot.camera} · {shot.action} · {shot.light}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
 
-            <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4">
-              <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 mb-2">
-                <Info className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                Catatan model
-              </h4>
-              <ul className="space-y-1.5">
-                {result.tips.map((tip) => (
-                  <li key={tip} className="text-[12px] text-slate-700 leading-relaxed flex gap-2">
-                    <span className="text-[#2563EB] font-black">•</span>
-                    <span>{tip}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {result.tips.length > 0 && (
+              <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4">
+                <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 mb-2">
+                  <Info className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+                  Catatan
+                </h4>
+                <ul className="space-y-1.5">
+                  {result.tips.map((tip) => (
+                    <li key={tip} className="text-[12px] text-slate-700 leading-relaxed flex gap-2">
+                      <span className="text-[#2563EB] font-black">•</span>
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -331,4 +385,4 @@ export const VideoPromptStudio: React.FC = () => {
   );
 };
 
-export default VideoPromptStudio;
+export default PromptGenerator;

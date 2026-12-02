@@ -7,6 +7,7 @@ import { getValid, validate } from '../../middleware/validate.js';
 import {
   analyzeSchemas,
   createPromptSchemas,
+  generatePromptSchemas,
   idParams,
   improveSchemas,
   listPromptsSchemas,
@@ -36,6 +37,12 @@ promptsRouter.post('/improve', improveLimiter, validate(improveSchemas), async (
 promptsRouter.post('/video', improveLimiter, validate(videoPromptSchemas), async (req, res) => {
   const { body } = getValid(req, videoPromptSchemas);
   ok(res, await service.videoPrompt(body), 'Prompt video siap dipakai');
+});
+
+// Prompt generator: same limiter, same statelessness — it writes text, it never renders.
+promptsRouter.post('/generate', improveLimiter, validate(generatePromptSchemas), async (req, res) => {
+  const { body } = getValid(req, generatePromptSchemas);
+  ok(res, await service.generatePrompt(body), 'Prompt siap dipakai');
 });
 
 promptsRouter.get('/', validate(listPromptsSchemas), async (req, res) => {

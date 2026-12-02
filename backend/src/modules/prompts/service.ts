@@ -2,12 +2,15 @@ import { query, queryOne } from '../../db/pool.js';
 import { withTimeout } from '../../lib/async.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { analyzePrompt, heuristicImprove, type PromptAnalysis } from '../../engine/promptAnalysis.js';
+import { buildScaffold, userPromptFor, SYSTEM_PROMPT, type PromptGeneratorInput, type PromptKind, type PromptScaffold } from '../../engine/promptKinds.js';
 import { buildVideoPrompt, type VideoPrompt, type VideoPromptInput } from '../../engine/videoPrompt.js';
 import { assertContentPolicy, findBlockedTerms } from '../../engine/policy.js';
 import { getProvider, listActiveModels } from '../../providers/registry.js';
 import { getActivePolicy } from '../shared/settings.js';
 
 const MAX_SAVED_PROMPTS = 200;
+/** Room for a reasoning model to think *and* answer; 600 (the improve default) left some kinds with an empty reply. */
+const PROMPT_GENERATE_MAX_TOKENS = 2000;
 
 export interface UserPromptRow {
   id: string;
@@ -135,6 +138,65 @@ export async function improve(userId: string, text: string): Promise<ImproveResu
     score_after: after.score,
     source,
     suggestions: after.suggestions,
+  };
+}
+
+/**
+ * Prompt generator. Uses the highest-priority active `text` model that implements `improveText` with the
+ * kind's own instruction; any failure or empty answer falls back to the deterministic scaffold, so the page
+ * keeps working with no provider key.
+ */
+export interface GeneratePromptResult {
+  prompt: string;
+  negative_prompt: string;
+  tips: string[];
+  shot_list: PromptScaffold['shot_list'];
+  settings: PromptScaffold['settings'];
+  kind: PromptKind;
+  /** `model` when an LLM wrote it, `template` for the deterministic fallback. */
+  source: 'model' | 'template';
+  model_name: string | null;
+}
+
+export async function generatePrompt(input: PromptGeneratorInput): Promise<GeneratePromptResult> {
+  const policy = await getActivePolicy();
+  assertContentPolicy({ brief: input.brief }, policy.blocked_terms);
+
+  const scaffold = buildScaffold(input);
+  const request = { system: SYSTEM_PROMPT, text: userPromptFor(input), maxTokens: PROMPT_GENERATE_MAX_TOKENS };
+  let prompt = scaffold.prompt;
+  let source: 'model' | 'template' = 'template';
+  let modelName: string | null = null;
+
+  for (const model of await listActiveModels('text')) {
+    // The mock provider answers the brief unchanged (its "improvement" is a stub), so the deterministic
+    // scaffold below is a better answer than the mock. Skip it instead of letting it win the loop.
+    if (model.provider === 'mock') continue;
+    const adapter = getProvider(model.provider);
+    if (!adapter?.improveText) continue;
+    try {
+      const result = await withTimeout(adapter.improveText(model, request), model.timeout_ms);
+      const candidate = result.text.trim();
+      if (candidate.length >= 20 && findBlockedTerms([candidate], policy.blocked_terms).length === 0) {
+        prompt = candidate;
+        source = 'model';
+        modelName = model.name;
+        break;
+      }
+    } catch {
+      // Next configured model, then the scaffold. The provider error is deliberately not surfaced.
+    }
+  }
+
+  return {
+    prompt,
+    negative_prompt: scaffold.negative_prompt,
+    tips: scaffold.tips,
+    shot_list: scaffold.shot_list,
+    settings: scaffold.settings,
+    kind: input.kind,
+    source,
+    model_name: modelName,
   };
 }
 

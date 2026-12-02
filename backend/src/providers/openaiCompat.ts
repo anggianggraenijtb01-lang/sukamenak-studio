@@ -86,7 +86,7 @@ export function createOpenAiCompatProvider(deps: ProviderDeps = {}): ProviderAda
   return {
     name: 'openai_compat',
 
-    async improveText(config, { text }, opts) {
+    async improveText(config, { text, system, maxTokens }, opts) {
       requireApiKey(config);
       return withDeadline(config.timeout_ms, opts?.signal, async (signal) => {
         const payload = await postJson(
@@ -95,11 +95,11 @@ export function createOpenAiCompatProvider(deps: ProviderDeps = {}): ProviderAda
           {
             model: config.model_id,
             messages: [
-              { role: 'system', content: IMPROVE_SYSTEM_PROMPT },
+              { role: 'system', content: system ?? IMPROVE_SYSTEM_PROMPT },
               { role: 'user', content: text },
             ],
             temperature: 0.4,
-            max_tokens: MAX_TEXT_TOKENS,
+            max_tokens: maxTokens ?? MAX_TEXT_TOKENS,
           },
           signal,
         );

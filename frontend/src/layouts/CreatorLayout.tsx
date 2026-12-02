@@ -33,7 +33,7 @@ export const CreatorLayout: React.FC = () => {
     { to: '/creator/dashboard', label: 'Dashboard', icon: LayoutGrid, exact: true },
     { to: '/creator/gallery', label: 'Galeri Template', icon: ImageIcon },
     { to: '/creator/studio', label: 'Studio Generator', icon: Wand2 },
-    { to: '/creator/video-prompt', label: 'Prompt Video', icon: Clapperboard },
+    { to: '/creator/prompt-generator', label: 'Prompt Generator', icon: Clapperboard },
     { to: '/creator/advisor', label: 'Prompt Advisor', icon: Sparkles },
     { to: '/creator/history', label: 'Riwayat & Unduhan', icon: History },
     { to: '/creator/tutorials', label: 'Edukasi Visual', icon: BookOpen },

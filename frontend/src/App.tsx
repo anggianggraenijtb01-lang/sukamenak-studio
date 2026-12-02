@@ -24,7 +24,7 @@ const named = <T extends Record<string, unknown>, K extends keyof T>(loader: () 
 
 const CreatorDashboard = named(() => import('./pages/creator/Dashboard'), 'Dashboard');
 const StudioGenerator = named(() => import('./pages/creator/StudioGenerator'), 'StudioGenerator');
-const VideoPromptStudio = named(() => import('./pages/creator/VideoPromptStudio'), 'VideoPromptStudio');
+const PromptGenerator = named(() => import('./pages/creator/PromptGenerator'), 'PromptGenerator');
 const Gallery = named(() => import('./pages/creator/Gallery'), 'Gallery');
 const HistoryPage = named(() => import('./pages/creator/HistoryPage'), 'HistoryPage');
 const ProfilePage = named(() => import('./pages/creator/ProfilePage'), 'ProfilePage');
@@ -73,7 +73,9 @@ export const App: React.FC = () => {
                 <Route index element={<Navigate to="/creator/dashboard" replace />} />
                 <Route path="dashboard" element={<CreatorDashboard />} />
                 <Route path="studio" element={<StudioGenerator />} />
-                <Route path="video-prompt" element={<VideoPromptStudio />} />
+                <Route path="prompt-generator" element={<PromptGenerator />} />
+                {/* The old video-prompt link is in shared bookmarks and screenshots; keep it working. */}
+                <Route path="video-prompt" element={<Navigate to="/creator/prompt-generator" replace />} />
                 <Route path="gallery" element={<Gallery />} />
                 <Route path="templates" element={<Navigate to="/creator/gallery" replace />} />
                 <Route path="history" element={<HistoryPage />} />

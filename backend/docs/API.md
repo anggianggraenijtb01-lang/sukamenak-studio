@@ -245,6 +245,18 @@ The shot seconds always add up to `duration_seconds`. `settings.audio` is `false
 audio at all; a tip says so. Prompts are deterministic: the same body always answers the same text, which is what makes
 them testable (see `backend/src/engine/videoPrompt.ts`).
 
+### 2.3a `POST /prompts/generate` — prompt generator (video, image, caption, ad copy)
+
+The same brief and options as `/prompts/video`, plus `kind`. The active `text` model writes the prompt; when no text
+model answers (no key, timeout, blocked output) the deterministic builder answers instead and `source` says so.
+
+| Method and path | Body | Response and rules |
+|---|---|---|
+| `POST /prompts/generate` | `{ brief (5..600), kind?: video\|image\|social\|copy (default image), model?, platform?, duration_seconds?, aspect?, style?, energy?, language?, with_audio? }` | **200** `{ prompt, negative_prompt, tips[], shot_list[], settings \| null, kind, source: model\|template, model_name \| null }`. Same rate limiter as `/prompts/video`. `422 CONTENT_POLICY_VIOLATION` for a blocked brief or a blocked model answer. Unknown fields are rejected. |
+
+`settings` is `null` and `shot_list` is empty for every kind except `video`; the UI hides those blocks instead of
+showing empty ones. `source: "template"` is a normal answer, not an error — it means no text model is configured.
+
 ---
 
 ## 3. Admin endpoints (Phase C)

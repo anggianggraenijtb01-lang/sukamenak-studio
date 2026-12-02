@@ -564,6 +564,29 @@ export interface VideoPromptResult {
 }
 
 // ---------------------------------------------------------------------------------------------------
+// Prompt generator (POST /prompts/generate): video, image, social caption or short ad copy.
+// ---------------------------------------------------------------------------------------------------
+
+export type PromptKind = 'video' | 'image' | 'social' | 'copy';
+
+export interface GeneratePromptRequest extends VideoPromptRequest {
+  kind?: PromptKind;
+}
+
+export interface GeneratePromptResult {
+  prompt: string;
+  negative_prompt: string;
+  tips: string[];
+  shot_list: VideoShot[];
+  /** Present for `kind: 'video'` only. */
+  settings: VideoPromptResult['settings'] | null;
+  kind: PromptKind;
+  /** `model` when the text model wrote it, `template` for the built-in fallback. */
+  source: 'model' | 'template';
+  model_name: string | null;
+}
+
+// ---------------------------------------------------------------------------------------------------
 // Admin: users
 // ---------------------------------------------------------------------------------------------------
 

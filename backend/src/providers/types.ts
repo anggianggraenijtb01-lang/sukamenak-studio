@@ -85,7 +85,11 @@ export interface GenerateImageResult {
  */
 export interface ProviderAdapter {
   readonly name: ProviderName;
-  improveText?(config: ModelConfigRecord, input: { text: string }, opts?: ProviderCallOptions): Promise<ImproveTextResult>;
+  /**
+   * Text: rewrite a user's own prompt, or write a new one from `system` when a caller supplies its own
+   * instruction (the prompt generator does). Without `system` the improve instruction is used.
+   */
+  improveText?(config: ModelConfigRecord, input: { text: string; system?: string; maxTokens?: number }, opts?: ProviderCallOptions): Promise<ImproveTextResult>;
   /** Vision: describe ONE aspect (the reference's role) of an image. */
   analyzeReference?(config: ModelConfigRecord, input: AnalyzeReferenceInput, opts?: ProviderCallOptions): Promise<AnalyzeReferenceResult>;
   /** t2i / i2i: returns one image. */
