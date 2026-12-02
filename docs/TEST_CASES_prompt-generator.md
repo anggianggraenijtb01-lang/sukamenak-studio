@@ -101,8 +101,29 @@ TC-G-05 tanpa token 401 · TC-G-06/07/08 → 400 · TC-G-09 422 · TC-G-10 endpo
 4. **Mock text provider tidak boleh dipakai di fitur ini** — jawabannya hanya menggemakan brief. Fitur melewati
    provider `mock` dan memakai scaffold sebagai gantinya (TC-PG-11).
 
-## F. Belum diuji / di luar lingkup
+## F. Produksi (setelah push ke `main` dan redeploy)
 
-- Jalur dengan **model gambar** sungguhan di produksi (yang berjalan masih mock/Cloudflare sesuai konfigurasi prod).
-- Deploy: produksi menarik dari `main`, pekerjaan ini masih di `haykal`, jadi skenario prod belum dijalankan.
+`main` sekarang `dc4527e`; panel `sukamenak-studio.kii.lat` menarik dari `main`, build ulang terdeteksi
+("Compiled output is older than the source code; rebuilding it"), aplikasi restart 05:39 WIB.
+
+Verifikasi langsung ke produksi:
+
+```
+bundle  assets/index-C5BAidOV.js        memuat label "Prompt Generator", "Prompt Video" sudah hilang
+chunk   PromptGenerator-CjIIrmzU.js     memuat "Buat Prompt"
+chunk   StudioGenerator-2sQmalqC.js     memuat "belum tersedia" + "sedang disiapkan"
+model   model_configs: 9Router DeepSeek V4.1 Flash (text) aktif + default (Mock Text diturunkan)
+POST /prompts/generate kind=image       200, 5.4 s, source=model, 9Router DeepSeek V4.1 Flash, 743 char
+POST /prompts/generate kind=video       200, 10.2 s, source=model, 902 char, 3 shot
+POST /prompts/video (regresi)           200, prompt diawali "Sebuah video 9:16…", tanpa field source
+POST /prompts/improve (regresi)         200, source=model, skor 28 → 88
+```
+
+Catatan: `/prompts/improve` di produksi kini ikut memakai DeepSeek (sebelumnya jatuh ke heuristik karena belum ada
+model teks aktif). Akun uji `qa-prod-…@example.com` dinonaktifkan setelah pengujian.
+
+## G. Belum diuji / di luar lingkup
+
+- Jalur dengan **model gambar** sungguhan di produksi (yang berjalan masih mock sesuai konfigurasi prod).
 - Mode Foto ke Gambar itu sendiri (ditunda) — hanya status "tidak tersedia" yang diuji.
+- Beban bersamaan (beberapa pengguna menekan Buat Prompt serentak): limiter 10/menit belum diuji dengan beban nyata.
