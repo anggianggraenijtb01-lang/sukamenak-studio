@@ -6,6 +6,7 @@ import {
   buildSlotValues,
   defaultUploadRole,
   modeOptions,
+  modeUnavailable,
   parseStudioMode,
   pickStudioMode,
   studioModeOption,
@@ -98,22 +99,31 @@ describe('modes', () => {
 describe('studio mode dropdown', () => {
   const values = (template: Parameters<typeof modeOptions>[0]) => modeOptions(template).map((o) => o.value);
 
-  it('narrows the modes to what the template allows', () => {
-    expect(values({ mode: 'both' })).toEqual(['t2i', 'i2i']);
-    expect(values({ mode: 'i2i' })).toEqual(['i2i']);
+  it('narrows the modes to what the template allows and to what the studio offers', () => {
+    // Foto ke Gambar (upload a reference first) is deferred, so only Teks ke Gambar is offered today.
+    expect(values({ mode: 'both' })).toEqual(['t2i']);
+    expect(values({ mode: 'i2i' })).toEqual([]);
     expect(values({ mode: 't2i' })).toEqual(['t2i']);
     // Before the template has loaded no restriction is known yet.
-    expect(values(null)).toEqual(['t2i', 'i2i']);
+    expect(values(null)).toEqual(['t2i']);
+  });
+
+  it('says a template is unavailable when it only supports the deferred mode', () => {
+    expect(modeUnavailable({ mode: 'i2i' })).toBe(true);
+    expect(modeUnavailable({ mode: 'both' })).toBe(false);
+    expect(modeUnavailable({ mode: 't2i' })).toBe(false);
+    expect(modeUnavailable(null)).toBe(false);
   });
 
   it('labels every option in Indonesian with a helper line', () => {
-    expect(modeOptions({ mode: 'both' }).map((o) => o.label)).toEqual(['Teks ke Gambar', 'Foto ke Gambar']);
+    expect(modeOptions({ mode: 'both' }).map((o) => o.label)).toEqual(['Teks ke Gambar']);
     expect(modeOptions(null).every((o) => o.help.length > 0)).toBe(true);
   });
 
   it('falls back to a mode the new template allows', () => {
-    expect(pickStudioMode({ mode: 'i2i' }, 't2i')).toBe('i2i');
-    expect(pickStudioMode({ mode: 'both' }, 't2i')).toBe('t2i');
+    // An i2i-only template has nothing usable: the form keeps the text mode and blocks the submit instead.
+    expect(pickStudioMode({ mode: 'i2i' }, 't2i')).toBe('t2i');
+    expect(pickStudioMode({ mode: 'both' }, 'i2i')).toBe('t2i');
     expect(pickStudioMode({ mode: 't2i' }, null)).toBe('t2i');
   });
 

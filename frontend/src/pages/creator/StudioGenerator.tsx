@@ -22,6 +22,7 @@ import { SlotField } from '../../components/creator/SlotField';
 import { ErrorBlock, FieldError, LoadingBlock } from '../../components/creator/StateViews';
 import {
   DEFAULT_MAX_REFERENCES,
+  DEFAULT_STUDIO_MODE,
   MAX_REMARKS_LENGTH,
   SUBMIT_BLOCK_HINTS,
   allowedModes,
@@ -30,6 +31,7 @@ import {
   imageSlots,
   initialSlotValues,
   modeOptions,
+  modeUnavailable,
   needsConsent,
   overlaySlots,
   parseMaxReferences,
@@ -84,7 +86,7 @@ export const StudioGenerator: React.FC = () => {
     if (!templatesQuery.data) return;
     if (slug && templatesQuery.data.some((t) => t.slug === slug)) return;
     if (slug) setUnknownTemplate(true);
-    setSlug(pickDefaultTemplate(templatesQuery.data, requestedImageMode ?? 'i2i')?.slug ?? null);
+    setSlug(pickDefaultTemplate(templatesQuery.data, requestedImageMode ?? DEFAULT_STUDIO_MODE)?.slug ?? null);
   }, [templatesQuery.data, slug, requestedImageMode]);
 
   const templateQuery = useQuery({
@@ -97,8 +99,9 @@ export const StudioGenerator: React.FC = () => {
 
   // ---- form state --------------------------------------------------------------------------------------
   const [values, setValues] = useState<Record<string, string>>({});
-  // A deep link (`?mode=t2i|i2i`) picks the mode; the template then narrows it to what it allows.
-  const [mode, setMode] = useState<StudioMode>(requestedMode ?? 'i2i');
+  // A deep link (`?mode=t2i|i2i`) picks the mode; the template then narrows it to what it allows. Foto ke
+  // Gambar is deferred for now, so an i2i deep link still lands on Teks ke Gambar.
+  const [mode, setMode] = useState<StudioMode>(requestedMode ?? DEFAULT_STUDIO_MODE);
   const [remarks, setRemarks] = useState(() => readStudioHandoff(location.state)?.prompt.slice(0, MAX_REMARKS_LENGTH) ?? '');
   const [consent, setConsent] = useState(false);
   const [uploadRole, setUploadRole] = useState<ReferenceRole>('product');
@@ -142,12 +145,15 @@ export const StudioGenerator: React.FC = () => {
   // form says so instead of silently switching behind the user's back.
   const modeDowngraded = Boolean(template && requestedImageMode && !imageModes.includes(requestedImageMode));
   const options = modeOptions(template);
+  // A template that only supports the deferred Foto ke Gambar mode cannot be generated from text.
+  const noUsableMode = modeUnavailable(template);
   const selectedOption = studioModeOption(mode);
   const ModeIcon = MODE_ICONS[mode];
   const usedRefs = mode === 'i2i' ? refSet.ready : [];
   const consentNeeded = needsConsent(template, usedRefs);
   const block = submitBlock({
     template,
+    modeUnavailable: noUsableMode,
     remainingToday: remaining,
     consentNeeded,
     consentGiven: consent,
@@ -278,7 +284,7 @@ export const StudioGenerator: React.FC = () => {
               <select
                 id="studio-mode"
                 value={mode}
-                disabled={generating}
+                disabled={generating || noUsableMode}
                 aria-describedby="studio-mode-help"
                 onChange={(e) => {
                   setMode(e.target.value as StudioMode);
@@ -289,18 +295,26 @@ export const StudioGenerator: React.FC = () => {
                 }}
                 className="w-full appearance-none rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-white hover:border-[#93C5FD] pl-12 pr-10 py-3 text-sm font-extrabold text-[#0F172A] shadow-xs transition-colors cursor-pointer focus:outline-none focus-visible:border-[#2563EB] focus-visible:ring-4 focus-visible:ring-blue-200 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
+                {options.length === 0 ? (
+                  <option value="i2i">Foto ke Gambar (belum tersedia)</option>
+                ) : (
+                  options.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))
+                )}
               </select>
               <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" aria-hidden="true" />
             </div>
             <p id="studio-mode-help" className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-              {selectedOption.help}
-              {imageModes.length === 1 && (
-                <> Template ini hanya mendukung metode {imageModes[0] === 'i2i' ? 'Foto ke Gambar' : 'Teks ke Gambar'} untuk gambar.</>
+              {noUsableMode ? (
+                <>Template ini dibuat dari foto referensi (Foto ke Gambar). Fitur itu sedang disiapkan, jadi pilih template lain dulu.</>
+              ) : (
+                <>
+                  {selectedOption.help}
+                  {options.length === 1 && <> Template ini hanya mendukung metode {options[0]?.label} untuk gambar.</>}
+                </>
               )}
             </p>
             {/* A deep link can ask for a mode this template does not offer. Say so instead of switching silently. */}

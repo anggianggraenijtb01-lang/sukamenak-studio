@@ -42,6 +42,16 @@ export function pickMode(template: Pick<TemplateListItem, 'mode'>, preferred?: s
 /** What the studio's mode dropdown selects: one of the two image modes (a `POST /generations`). */
 export type StudioMode = GenerationMode;
 
+/**
+ * Foto ke Gambar (the mode that demands a reference photo before it will generate) is deferred: the studio
+ * offers Teks ke Gambar only until the reference-quality work is finished. The server still accepts both, and
+ * `allowedModes` keeps reporting the truth so a template that only supports i2i can say so.
+ */
+export const REFERENCE_MODE_ENABLED = false;
+
+/** The mode the studio opens with, and the one it prefers when a template allows both. */
+export const DEFAULT_STUDIO_MODE: StudioMode = REFERENCE_MODE_ENABLED ? 'i2i' : 't2i';
+
 export interface StudioModeOption {
   value: StudioMode;
   label: string;
@@ -63,24 +73,33 @@ export function parseStudioMode(raw: string | null | undefined): StudioMode | nu
 }
 
 /**
- * Options of the mode dropdown: narrowed to what the template allows (no template yet = no restriction known).
+ * Options of the mode dropdown: narrowed to what the template allows (no template yet = no restriction known)
+ * and to the modes the studio currently offers (`REFERENCE_MODE_ENABLED`).
  */
 export function modeOptions(template: Pick<TemplateListItem, 'mode'> | null | undefined): StudioModeOption[] {
   const images: readonly GenerationMode[] = template ? allowedModes(template) : ['i2i', 't2i'];
-  return STUDIO_MODE_ORDER.filter((m) => images.includes(m)).map((m) => STUDIO_MODE_OPTIONS[m]);
+  return STUDIO_MODE_ORDER.filter((m) => images.includes(m) && (REFERENCE_MODE_ENABLED || m !== 'i2i')).map(
+    (m) => STUDIO_MODE_OPTIONS[m],
+  );
+}
+
+/** True when the template can only do the deferred mode, so the form must say so instead of submitting. */
+export function modeUnavailable(template: Pick<TemplateListItem, 'mode'> | null | undefined): boolean {
+  return Boolean(template) && modeOptions(template).length === 0;
 }
 
 export const studioModeOption = (mode: StudioMode): StudioModeOption => STUDIO_MODE_OPTIONS[mode];
 
-/** The mode to open for a template: the current one when the template allows it, else its first mode. */
+/** The mode to open for a template: the current one when the template allows it, else its first usable mode. */
 export function pickStudioMode(template: Pick<TemplateListItem, 'mode'>, current: StudioMode | null | undefined): StudioMode {
-  return pickMode(template, current);
+  const usable = modeOptions(template);
+  return usable.find((o) => o.value === current)?.value ?? usable[0]?.value ?? current ?? DEFAULT_STUDIO_MODE;
 }
 
-/** The template to open when none was asked for: the first one that supports the preferred mode (default i2i). */
+/** The template to open when none was asked for: the first one that supports the preferred mode (default t2i). */
 export function pickDefaultTemplate<T extends Pick<TemplateListItem, 'mode' | 'subject'>>(
   templates: readonly T[],
-  preferredMode: GenerationMode = 'i2i',
+  preferredMode: GenerationMode = DEFAULT_STUDIO_MODE,
 ): T | undefined {
   const supports = (t: T, m: GenerationMode) => t.mode === 'both' || t.mode === m;
   return (
@@ -208,6 +227,7 @@ export function buildGenerationRequest(input: GenerationRequestInput): CreateGen
 
 export type SubmitBlock =
   | 'no_template'
+  | 'mode_unavailable'
   | 'daily_limit'
   | 'consent'
   | 'uploading'
@@ -215,6 +235,8 @@ export type SubmitBlock =
 
 export interface SubmitGateInput {
   template: unknown;
+  /** The template only supports the deferred Foto ke Gambar mode. */
+  modeUnavailable?: boolean;
   remainingToday: number | null | undefined;
   consentNeeded: boolean;
   consentGiven: boolean;
@@ -226,6 +248,7 @@ export interface SubmitGateInput {
 export function submitBlock(input: SubmitGateInput): SubmitBlock | null {
   if (input.generating) return 'generating';
   if (!input.template) return 'no_template';
+  if (input.modeUnavailable) return 'mode_unavailable';
   if (input.remainingToday !== null && input.remainingToday !== undefined && input.remainingToday <= 0) return 'daily_limit';
   if (input.uploading) return 'uploading';
   if (input.consentNeeded && !input.consentGiven) return 'consent';
@@ -234,6 +257,7 @@ export function submitBlock(input: SubmitGateInput): SubmitBlock | null {
 
 export const SUBMIT_BLOCK_HINTS: Record<SubmitBlock, string> = {
   no_template: 'Pilih template terlebih dahulu.',
+  mode_unavailable: 'Template ini hanya bisa dibuat dari foto referensi, dan fitur itu sedang disiapkan. Pilih template lain.',
   daily_limit: 'Batas harian tercapai. Hubungi admin.',
   consent: 'Centang pernyataan persetujuan untuk melanjutkan.',
   uploading: 'Tunggu hingga unggahan foto selesai.',

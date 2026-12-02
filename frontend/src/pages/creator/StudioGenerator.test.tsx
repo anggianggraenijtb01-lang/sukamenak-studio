@@ -111,28 +111,27 @@ const optionLabels = () => Array.from(modeSelect().options).map((o) => o.textCon
 const chooseMode = (value: 't2i' | 'i2i') => fireEvent.change(modeSelect(), { target: { value } });
 
 describe('StudioGenerator', () => {
-  it('builds the form from the template and only offers the modes it allows', async () => {
+  it('builds the form from the template and only offers the mode the studio runs today', async () => {
     stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
     expect(await screen.findByLabelText(/Produk/)).toBeTruthy();
-    expect(optionLabels()).toEqual(['Teks ke Gambar', 'Foto ke Gambar']);
-    expect(modeSelect().value).toBe('i2i');
+    // Foto ke Gambar is deferred, so the dropdown offers Teks ke Gambar only and opens on it.
+    expect(optionLabels()).toEqual(['Teks ke Gambar']);
+    expect(modeSelect().value).toBe('t2i');
     expect(modeSelect().getAttribute('aria-describedby')).toBe('studio-mode-help');
     // The remarks slot is fed by the free remarks field, not shown twice.
     expect(screen.getAllByLabelText(/Deskripsi Visual/)).toHaveLength(1);
     expect(screen.queryByLabelText('remarks')).toBeNull();
   });
 
-  it('keeps the button disabled for a human-model template until the unchecked consent box is ticked', async () => {
+  it('blocks a template that only works from a reference photo and points at another template', async () => {
     stubBackend();
     renderStudio('/creator/studio?template=model-manusia-studio');
-    const consent = (await screen.findByRole('checkbox', { name: /Persetujuan foto orang/ })) as HTMLInputElement;
-    expect(consent.checked).toBe(false);
+    await screen.findByText(/Fitur itu sedang disiapkan, jadi pilih template lain dulu/);
+    expect(optionLabels()).toEqual(['Foto ke Gambar (belum tersedia)']);
     await waitFor(() => expect(submitButton().disabled).toBe(true));
-    expect(screen.getByText(/Centang pernyataan persetujuan/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Kebijakan Privasi/ }).getAttribute('href')).toBe('/privasi');
-    fireEvent.click(consent);
-    await waitFor(() => expect(submitButton().disabled).toBe(false));
+    // The consent box stays: the server demands it for any human-model template, whatever the mode.
+    expect(screen.getByRole('checkbox', { name: /Persetujuan foto orang/ })).toBeTruthy();
   });
 
   it('does not show the consent box for an ordinary product template', async () => {
@@ -173,15 +172,6 @@ describe('StudioGenerator', () => {
     await waitFor(() => expect(modeSelect().value).toBe('t2i'));
   });
 
-  it('falls back to a mode the template allows and never offers it a wrong image mode', async () => {
-    stubBackend();
-    renderStudio('/creator/studio?template=model-manusia-studio&mode=t2i');
-    await screen.findByRole('checkbox', { name: /Persetujuan foto orang/ });
-    await waitFor(() => expect(modeSelect().value).toBe('i2i'));
-    expect(optionLabels()).toEqual(['Foto ke Gambar']);
-    expect(screen.getByText(/hanya mendukung metode Foto ke Gambar/)).toBeTruthy();
-  });
-
   it('shows a clear state for DAILY_LIMIT_REACHED answered by the server and keeps the form filled', async () => {
     stubBackend({
       generationAnswer: () => res(429, { status: 'error', message: 'x', error_code: 'DAILY_LIMIT_REACHED' }),
@@ -210,14 +200,16 @@ describe('StudioGenerator', () => {
     expect(await screen.findByText('Terlalu panjang dari server')).toBeTruthy();
   });
 
-  it('asks for a photo before sending an image-to-image request', async () => {
+  it('keeps the reference upload out of the form while Foto ke Gambar is deferred', async () => {
     const backend = stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
     fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'keripik' } });
     fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Hai' } });
+    // No upload control exists, so the request can only ever be a text-to-image one.
+    expect(screen.queryByText(/Unggah foto referensi/)).toBeNull();
     fireEvent.click(submitButton());
-    expect(await screen.findByText(/Unggah minimal 1 foto referensi/)).toBeTruthy();
-    expect(backend.generationBodies).toHaveLength(0);
+    await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
+    expect(backend.generationBodies[0]).toMatchObject({ mode: 't2i' });
   });
 
 });
