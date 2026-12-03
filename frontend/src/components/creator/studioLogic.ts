@@ -1,6 +1,6 @@
 /**
- * Pure rules of the Studio Generator: which modes a template allows, how its slots become a form and a
- * `POST /generations` body, when consent is needed and when the submit button must stay disabled.
+ * Pure rules of the Studio Generator: how a template's slots become a form and a `POST /generations` body, when
+ * consent is needed and when the submit button must stay disabled.
  * No React in here, so every rule is unit tested (studioLogic.test.ts).
  *
  * The server stays the source of truth (it re-checks all of this). These rules only save a round trip and
@@ -9,104 +9,28 @@
 import type {
   CreateGenerationRequest,
   Generation,
-  GenerationMode,
   ProgressStep,
-  ReferenceRole,
   TemplateDetail,
   TemplateListItem,
   TemplateSlot,
 } from '../../api/types';
 
-/** `GET /admin/settings` is not readable by creators, so this is the documented seed default. A rejected
- *  generation (`TOO_MANY_REFERENCES`) teaches the page the real value (see `parseMaxReferences`). */
-export const DEFAULT_MAX_REFERENCES = 4;
-/** Hard API maximum of `reference_ids`. */
-export const API_MAX_REFERENCES = 12;
 export const MAX_REMARKS_LENGTH = 1000;
 /** The free "remarks" text is routed into this slot by the server; the form never shows it as its own field. */
 export const REMARKS_SLOT_KEY = 'remarks';
 
-// ---- template and mode -----------------------------------------------------------------------------------
-
-/** Modes a template allows. Image-to-image comes first: it is the main path. */
-export function allowedModes(template: Pick<TemplateListItem, 'mode'>): GenerationMode[] {
-  return template.mode === 'both' ? ['i2i', 't2i'] : [template.mode];
-}
-
-/** The preferred mode when the template allows it, else its first allowed mode (i2i wins for `both`). */
-export function pickMode(template: Pick<TemplateListItem, 'mode'>, preferred?: string | null): GenerationMode {
-  const modes = allowedModes(template);
-  return modes.find((m) => m === preferred) ?? modes[0];
-}
-
-/** What the studio's mode dropdown selects: one of the two image modes (a `POST /generations`). */
-export type StudioMode = GenerationMode;
+// ---- template --------------------------------------------------------------------------------------------
 
 /**
- * Foto ke Gambar (the mode that demands a reference photo before it will generate) is deferred: the studio
- * offers Teks ke Gambar only until the reference-quality work is finished. The server still accepts both, and
- * `allowedModes` keeps reporting the truth so a template that only supports i2i can say so.
+ * Teks ke Gambar is the only way the studio makes an image: the design comes from the slots and the free remarks
+ * text. Foto ke Gambar (uploading a reference photo) was removed, so no template carries an image mode any more —
+ * `templates.mode` stays in the database and the API for the admin form and for older generation rows.
  */
-export const REFERENCE_MODE_ENABLED = false;
+export const STUDIO_MODE = 't2i' as const;
 
-/** The mode the studio opens with, and the one it prefers when a template allows both. */
-export const DEFAULT_STUDIO_MODE: StudioMode = REFERENCE_MODE_ENABLED ? 'i2i' : 't2i';
-
-export interface StudioModeOption {
-  value: StudioMode;
-  label: string;
-  /** One line shown under the dropdown while this option is selected. */
-  help: string;
-}
-
-const STUDIO_MODE_OPTIONS: Record<StudioMode, StudioModeOption> = {
-  t2i: { value: 't2i', label: 'Teks ke Gambar', help: 'Desain dibuat dari isian dan deskripsi Anda, tanpa foto referensi.' },
-  i2i: { value: 'i2i', label: 'Foto ke Gambar', help: 'Unggah foto produk atau model; AI menyusun poster berdasarkan foto tersebut.' },
-};
-
-/** Display order of the dropdown. */
-const STUDIO_MODE_ORDER: readonly StudioMode[] = ['t2i', 'i2i'];
-
-/** Reads `?mode=` of a deep link; anything unknown is `null`. */
-export function parseStudioMode(raw: string | null | undefined): StudioMode | null {
-  return raw === 't2i' || raw === 'i2i' ? raw : null;
-}
-
-/**
- * Options of the mode dropdown: narrowed to what the template allows (no template yet = no restriction known)
- * and to the modes the studio currently offers (`REFERENCE_MODE_ENABLED`).
- */
-export function modeOptions(template: Pick<TemplateListItem, 'mode'> | null | undefined): StudioModeOption[] {
-  const images: readonly GenerationMode[] = template ? allowedModes(template) : ['i2i', 't2i'];
-  return STUDIO_MODE_ORDER.filter((m) => images.includes(m) && (REFERENCE_MODE_ENABLED || m !== 'i2i')).map(
-    (m) => STUDIO_MODE_OPTIONS[m],
-  );
-}
-
-/** True when the template can only do the deferred mode, so the form must say so instead of submitting. */
-export function modeUnavailable(template: Pick<TemplateListItem, 'mode'> | null | undefined): boolean {
-  return Boolean(template) && modeOptions(template).length === 0;
-}
-
-export const studioModeOption = (mode: StudioMode): StudioModeOption => STUDIO_MODE_OPTIONS[mode];
-
-/** The mode to open for a template: the current one when the template allows it, else its first usable mode. */
-export function pickStudioMode(template: Pick<TemplateListItem, 'mode'>, current: StudioMode | null | undefined): StudioMode {
-  const usable = modeOptions(template);
-  return usable.find((o) => o.value === current)?.value ?? usable[0]?.value ?? current ?? DEFAULT_STUDIO_MODE;
-}
-
-/** The template to open when none was asked for: the first one that supports the preferred mode (default t2i). */
-export function pickDefaultTemplate<T extends Pick<TemplateListItem, 'mode' | 'subject'>>(
-  templates: readonly T[],
-  preferredMode: GenerationMode = DEFAULT_STUDIO_MODE,
-): T | undefined {
-  const supports = (t: T, m: GenerationMode) => t.mode === 'both' || t.mode === m;
-  return (
-    templates.find((t) => t.subject === 'product' && supports(t, preferredMode)) ??
-    templates.find((t) => supports(t, preferredMode)) ??
-    templates[0]
-  );
+/** The template to open when none was asked for: the first product template, else the first one published. */
+export function pickDefaultTemplate<T extends Pick<TemplateListItem, 'subject'>>(templates: readonly T[]): T | undefined {
+  return templates.find((t) => t.subject === 'product') ?? templates[0];
 }
 
 // ---- slots -----------------------------------------------------------------------------------------------
@@ -170,77 +94,50 @@ export function buildSlotValues(template: Pick<TemplateDetail, 'slots'>, values:
   return out;
 }
 
-/** Role the upload box starts with: what the template's main reference slot asks for, else a product photo. */
-export function defaultUploadRole(template: Pick<TemplateDetail, 'slots' | 'subject'> | null | undefined): ReferenceRole {
-  if (!template) return 'product';
-  const main = visibleSlots(template).find((s) => s.target === 'image' && s.reference_role && s.required);
-  if (main?.reference_role) return main.reference_role;
-  return template.subject === 'human_model' ? 'human_model' : 'product';
-}
-
 // ---- consent ---------------------------------------------------------------------------------------------
 
-export interface RefLike {
-  id: string;
-  role: ReferenceRole;
-}
-
-/** Photos of people need an explicit consent: a human-model template, or any human_model reference in use. */
+/** Photos of people need an explicit consent: the server demands it for a human-model template in any mode. */
 export function needsConsent(
   template: Pick<TemplateListItem, 'subject' | 'requires_consent'> | null | undefined,
-  refs: readonly Pick<RefLike, 'role'>[],
 ): boolean {
-  if (template && (template.subject === 'human_model' || template.requires_consent)) return true;
-  return refs.some((r) => r.role === 'human_model');
+  return Boolean(template && (template.subject === 'human_model' || template.requires_consent));
 }
 
 // ---- the request -----------------------------------------------------------------------------------------
 
 export interface GenerationRequestInput {
-  template: Pick<TemplateDetail, 'slug' | 'slots' | 'mode' | 'subject' | 'requires_consent'>;
-  mode: GenerationMode;
+  template: Pick<TemplateDetail, 'slug' | 'slots' | 'subject' | 'requires_consent'>;
   values: Record<string, string>;
   remarks: string;
-  refs: readonly RefLike[];
   consent: boolean;
 }
 
 /**
- * The `POST /generations` body. t2i never carries references; the consent flag is only sent when it is needed
- * (and then it is always `true`: the submit button stays disabled until the box is ticked).
+ * The `POST /generations` body. There is one path now (Teks ke Gambar), so the mode is always `t2i` and no
+ * reference ids are sent; the consent flag goes out only when the template shows people (and then it is always
+ * `true`, because the submit button stays disabled until the box is ticked).
  */
 export function buildGenerationRequest(input: GenerationRequestInput): CreateGenerationRequest {
-  const refs = input.mode === 'i2i' ? input.refs : [];
   const body: CreateGenerationRequest = {
     template_slug: input.template.slug,
-    mode: input.mode,
+    mode: STUDIO_MODE,
     slot_values: buildSlotValues(input.template, input.values),
   };
   const remarks = input.remarks.trim().slice(0, MAX_REMARKS_LENGTH);
   if (remarks) body.remarks = remarks;
-  if (refs.length > 0) body.reference_ids = [...new Set(refs.map((r) => r.id))];
-  if (needsConsent(input.template, refs)) body.consent_confirmed = input.consent;
+  if (needsConsent(input.template)) body.consent_confirmed = input.consent;
   return body;
 }
 
 // ---- submit gate -----------------------------------------------------------------------------------------
 
-export type SubmitBlock =
-  | 'no_template'
-  | 'mode_unavailable'
-  | 'daily_limit'
-  | 'consent'
-  | 'uploading'
-  | 'generating';
+export type SubmitBlock = 'no_template' | 'daily_limit' | 'consent' | 'generating';
 
 export interface SubmitGateInput {
   template: unknown;
-  /** The template only supports the deferred Foto ke Gambar mode. */
-  modeUnavailable?: boolean;
   remainingToday: number | null | undefined;
   consentNeeded: boolean;
   consentGiven: boolean;
-  uploading: boolean;
   generating: boolean;
 }
 
@@ -248,46 +145,24 @@ export interface SubmitGateInput {
 export function submitBlock(input: SubmitGateInput): SubmitBlock | null {
   if (input.generating) return 'generating';
   if (!input.template) return 'no_template';
-  if (input.modeUnavailable) return 'mode_unavailable';
   if (input.remainingToday !== null && input.remainingToday !== undefined && input.remainingToday <= 0) return 'daily_limit';
-  if (input.uploading) return 'uploading';
   if (input.consentNeeded && !input.consentGiven) return 'consent';
   return null;
 }
 
 export const SUBMIT_BLOCK_HINTS: Record<SubmitBlock, string> = {
   no_template: 'Pilih template terlebih dahulu.',
-  mode_unavailable: 'Template ini hanya bisa dibuat dari foto referensi, dan fitur itu sedang disiapkan. Pilih template lain.',
   daily_limit: 'Batas harian tercapai. Hubungi admin.',
   consent: 'Centang pernyataan persetujuan untuk melanjutkan.',
-  uploading: 'Tunggu hingga unggahan foto selesai.',
   generating: 'Desain sedang diproses.',
 };
 
 /** Local checks that run when the button is pressed. Returns field errors (empty = fine to send). */
 export function validateSubmission(input: {
   template: Pick<TemplateDetail, 'slots'>;
-  mode: GenerationMode;
   values: Record<string, string>;
-  refs: readonly RefLike[];
-  maxReferences: number;
 }): Record<string, string> {
-  const errors = validateSlotValues(input.template, input.values);
-  if (input.mode === 'i2i' && input.refs.length === 0) {
-    errors.reference_ids = 'Unggah minimal 1 foto referensi, atau pilih metode Teks ke Gambar bila template mengizinkan.';
-  }
-  if (input.mode === 'i2i' && input.refs.length > input.maxReferences) {
-    errors.reference_ids = `Maksimal ${input.maxReferences} foto referensi per desain.`;
-  }
-  return errors;
-}
-
-/** The server explains `TOO_MANY_REFERENCES` as "Maksimal N gambar referensi ..."; reads N (null when absent). */
-export function parseMaxReferences(serverMessage: string | undefined): number | null {
-  const match = /maksimal\s+(\d{1,2})\b/i.exec(serverMessage ?? '');
-  if (!match) return null;
-  const n = Number(match[1]);
-  return n >= 1 && n <= API_MAX_REFERENCES ? n : null;
+  return validateSlotValues(input.template, input.values);
 }
 
 // ---- stepper ---------------------------------------------------------------------------------------------

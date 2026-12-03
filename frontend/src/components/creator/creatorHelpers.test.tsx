@@ -4,7 +4,6 @@ import { render, screen } from '@testing-library/react';
 import { GenerationErrorNotice, GenerationStepper, describeGenerationProblem } from './GenerationNotices';
 import { MiniMarkdown, parseBlocks } from './MiniMarkdown';
 import { aspectRatioValue, generationTitle, isStaleActive, relativeTime, resultFileName } from './format';
-import { checkImageFile } from './useReferences';
 import { estimateCompactness } from './promptAnalysis';
 import { studioHandoff, readStudioHandoff } from './handoff';
 import { defaultPromptTitle } from './SavedPrompts';
@@ -100,15 +99,6 @@ describe('format helpers', () => {
     expect(isStaleActive({ status: 'running', created_at: '2026-11-14T11:00:00Z' }, now)).toBe(true);
     expect(isStaleActive({ status: 'running', created_at: '2026-11-14T11:58:00Z' }, now)).toBe(false);
     expect(isStaleActive({ status: 'done', created_at: '2026-11-01T11:00:00Z' }, now)).toBe(false);
-  });
-});
-
-describe('upload checks', () => {
-  it('accepts jpeg/png/webp up to 8 MB only', () => {
-    expect(checkImageFile({ type: 'image/jpeg', size: 1000 })).toBeNull();
-    expect(checkImageFile({ type: 'image/gif', size: 1000 })).toMatch(/JPG, PNG/);
-    expect(checkImageFile({ type: 'image/png', size: 9 * 1024 * 1024 })).toMatch(/8 MB/);
-    expect(checkImageFile({ type: 'image/png', size: 0 })).toMatch(/kosong/);
   });
 });
 

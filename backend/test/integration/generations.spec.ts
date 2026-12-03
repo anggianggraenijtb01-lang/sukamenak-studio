@@ -434,14 +434,24 @@ describe('POST /generations: degradation, failure and fallback', () => {
 describe('POST /generations: validation order and rules', () => {
   it('rejects an i2i-only template without reference images, and a mode the template does not support', async () => {
     const user = await userWithLimit();
-    const noRef = await postGeneration(user, posterBody([]));
-    expect(noRef.status).toBe(400);
-    expect(noRef.body.error_code).toBe('VALIDATION_ERROR');
-    expect(noRef.body.errors[0].field).toBe('reference_ids');
+    // The seed no longer ships an i2i-only template (the studio only asks for text-to-image), so this spec makes
+    // its own row: the server rules about mode and references still have to hold for whatever an admin creates.
+    await pool.query(
+      `INSERT INTO templates (slug, name, category, mode, subject, core_prompt_key, aspect_ratio, status)
+       VALUES ('spec-i2i-only', 'Spec i2i only', 'poster', 'i2i', 'product', 'product.poster', '4:5', 'published')`,
+    );
+    try {
+      const noRef = await postGeneration(user, posterBody([], { template_slug: 'spec-i2i-only' }));
+      expect(noRef.status).toBe(400);
+      expect(noRef.body.error_code).toBe('VALIDATION_ERROR');
+      expect(noRef.body.errors[0].field).toBe('reference_ids');
 
-    const wrongMode = await postGeneration(user, posterBody([], { mode: 't2i' }));
-    expect(wrongMode.status).toBe(400);
-    expect(wrongMode.body.errors[0].field).toBe('mode');
+      const wrongMode = await postGeneration(user, posterBody([], { template_slug: 'spec-i2i-only', mode: 't2i' }));
+      expect(wrongMode.status).toBe(400);
+      expect(wrongMode.body.errors[0].field).toBe('mode');
+    } finally {
+      await pool.query("DELETE FROM templates WHERE slug = 'spec-i2i-only'");
+    }
 
     const ref = await createReferenceId(user, 'product');
     const t2iWithRefs = await postGeneration(user, eventBody({ mode: 't2i', reference_ids: [ref] }));

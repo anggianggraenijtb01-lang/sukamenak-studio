@@ -1,7 +1,7 @@
-# Test case — Prompt Generator & penundaan Foto ke Gambar
+# Test case — Prompt Generator & penghapusan Foto ke Gambar
 
 Lingkup: fitur `POST /prompts/generate` (baru), halaman Prompt Generator (pengganti Prompt Video), penundaan
-mode Foto ke Gambar di Studio, dan fitur lama yang berpotensi terdampak.
+mode Foto ke Gambar di Studio (kini dihapus), dan fitur lama yang berpotensi terdampak.
 
 - Build: branch `haykal`, commit `a6d7554` + `447a95e` (+ commit test case ini).
 - Lingkungan eksekusi: Windows 11, Node 22, Postgres 16 + Redis + MinIO lewat `docker compose up -d`,
@@ -35,19 +35,17 @@ Kolom **Otomatisasi** menunjukkan test yang menjaga kasus itu, supaya tidak perl
 | TC-PG-18 | Halaman UI: kontrol khusus video disembunyikan untuk jenis lain | Pilihan model/durasi hilang saat `kind=image`, blok "Rencana shot" tidak tampil | `PromptGenerator.test.tsx` › drops the video-only controls… | PASS |
 | TC-PG-19 | Halaman UI: error server ditampilkan | `role="status"` memuat pesan kebijakan konten | `PromptGenerator.test.tsx` › shows the server message… | PASS |
 
-## B. Studio: Foto ke Gambar ditunda (fitur lama yang diubah)
+## B. Studio: Foto ke Gambar dihapus (fitur lama yang diubah)
 
 | ID | Skenario | Hasil yang diharapkan | Otomatisasi | Status |
 |---|---|---|---|---|
-| TC-ST-01 | Buka Studio | Dropdown "Metode Pembuatan" hanya berisi Teks ke Gambar; nilai awal `t2i` | `StudioGenerator.test.tsx` › builds the form… | PASS |
-| TC-ST-02 | Template mendukung `both` | Hanya satu opsi; `modeOptions` mengembalikan `['t2i']` | `studioLogic.test.ts` › narrows the modes… | PASS |
-| TC-ST-03 | Template hanya `i2i` | Form tetap tampil, dropdown "Foto ke Gambar (belum tersedia)", tombol disabled + pesan pilih template lain | `StudioGenerator.test.tsx` › blocks a template… | PASS |
-| TC-ST-04 | Deep link `?mode=i2i` | Jatuh ke `t2i`, tidak ada kotak unggah referensi | `StudioGenerator.test.tsx` › ignores an i2i deep link… | PASS |
-| TC-ST-05 | Deep link `?mode=t2i` | Dibuka di `t2i` | `StudioGenerator.test.tsx` › opens in the mode a deep link… | PASS |
-| TC-ST-06 | Kotak unggah & daftar referensi | Tidak pernah dirender; request selalu `mode: "t2i"` tanpa `reference_ids` | `StudioGenerator.test.tsx` › keeps the reference upload out… | PASS |
-| TC-ST-07 | Template `human_model` | Checkbox persetujuan tetap tampil (server mewajibkan `consent_confirmed` untuk subjek itu) | idem TC-ST-03 | PASS |
-| TC-ST-08 | `modeUnavailable` untuk tiap jenis template | `i2i` → true; `both`/`t2i`/null → false | `studioLogic.test.ts` › says a template is unavailable… | PASS |
-| TC-ST-09 | Alur penuh di browser (register → t2i → unduh) | Poster terunduh; lalu `/creator/video-prompt` dialihkan ke `/creator/prompt-generator` | `e2e/creator-flow.spec.ts` | PASS |
+| TC-ST-01 | Buka Studio | Tidak ada lagi dropdown "Metode Pembuatan"; yang tampil hanya catatan "Metode Teks ke Gambar" | `StudioGenerator.test.tsx` › builds the form… | PASS |
+| TC-ST-02 | Template apa pun (semua `mode = both` di seed) | Server menerima `t2i`; studio tidak pernah membaca `template.mode` | `catalog.spec.ts` (mode `both`), `migrate` 1794000000016 | PASS |
+| TC-ST-03 | Template `human_model` | Tidak diblokir lagi; satu-satunya penahan tombol adalah checkbox persetujuan | `StudioGenerator.test.tsx` › lets a human-model template run… | PASS |
+| TC-ST-04 | Deep link `?mode=i2i` | Diabaikan; request tetap `mode: "t2i"` tanpa `reference_ids` | `StudioGenerator.test.tsx` › ignores a leftover ?mode=… | PASS |
+| TC-ST-05 | Kotak unggah & daftar referensi | Tidak ada kontrol unggah sama sekali; `ReferencePicker`/`useReferences` dihapus | `StudioGenerator.test.tsx` › has no reference upload control… | PASS |
+| TC-ST-06 | Body request | Selalu `{ template_slug, mode: "t2i", slot_values, remarks? }` | `studioLogic.test.ts` › buildGenerationRequest (4 kasus) | PASS |
+| TC-ST-07 | Alur penuh di browser (register → t2i → unduh) | Poster terunduh; lalu `/creator/video-prompt` dialihkan ke `/creator/prompt-generator` | `e2e/creator-flow.spec.ts` | PASS |
 
 ## C. Regresi fitur lama
 

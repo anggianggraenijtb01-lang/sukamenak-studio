@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Camera, PenTool, Download, ArrowRight, Clock, Loader2, Eye } from 'lucide-react';
+import { Images, PenTool, Download, ArrowRight, Clock, Loader2, Eye } from 'lucide-react';
 import { useAuth, useMe } from '../../auth/AuthProvider';
 import { listGenerations } from '../../api/creator';
 import { queryKeys } from '../../api/queryKeys';
@@ -82,30 +82,30 @@ export const Dashboard: React.FC = () => {
           <h2 className="text-lg font-black text-[#0F172A] tracking-tight">
             Akses Cepat <span className="text-[#2563EB]">Buat Desain</span>
           </h2>
-          <span className="text-xs font-semibold text-[#64748B]">Pilih metode yang paling nyaman untuk Anda</span>
+          <span className="text-xs font-semibold text-[#64748B]">Mulai dari template atau dari ide Anda sendiri</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <Link
-            to="/creator/studio?mode=i2i"
+            to="/creator/gallery"
             className="group p-6 rounded-3xl bg-white/85 backdrop-blur-md border border-[#CBD5E1] hover:border-[#2563EB] shadow-xs hover:shadow-xl transition-all duration-300 flex items-start gap-5 hover:-translate-y-1 relative overflow-hidden"
           >
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#3B82F6] text-white flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
-              <Camera className="w-7 h-7" />
+              <Images className="w-7 h-7" />
             </div>
             <div className="space-y-1.5 flex-1">
-              <h3 className="text-base sm:text-lg font-black text-[#1E40AF] group-hover:text-[#2563EB] transition-colors">Foto Produk Langsung</h3>
-              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">Unggah foto HP, otomatis ditata pencahayaan &amp; studionya.</p>
+              <h3 className="text-base sm:text-lg font-black text-[#1E40AF] group-hover:text-[#2563EB] transition-colors">Galeri Template</h3>
+              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">Pilih contoh poster UMKM yang sudah jadi, lalu isi teks dan detail produknya.</p>
               <div className="pt-2">
                 <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-50 group-hover:bg-[#2563EB] text-[#2563EB] group-hover:text-white text-xs font-bold transition-all shadow-xs">
-                  <span>Buka Kamera / Unggah &rarr;</span>
+                  <span>Lihat Galeri Template &rarr;</span>
                 </span>
               </div>
             </div>
           </Link>
 
           <Link
-            to="/creator/studio?mode=t2i"
+            to="/creator/studio"
             className="group p-6 rounded-3xl bg-white/85 backdrop-blur-md border border-[#CBD5E1] hover:border-[#2563EB] shadow-xs hover:shadow-xl transition-all duration-300 flex items-start gap-5 hover:-translate-y-1 relative overflow-hidden"
           >
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0F172A] to-[#1E3A8A] text-white flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-900/30 group-hover:scale-105 transition-transform">

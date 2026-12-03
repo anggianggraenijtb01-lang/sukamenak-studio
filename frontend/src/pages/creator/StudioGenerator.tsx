@@ -1,14 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Clapperboard, Download, Loader2, RotateCcw, Sliders, Sparkles, ImageIcon, Type, UserCheck, type LucideIcon } from 'lucide-react';
+import { Download, Loader2, RotateCcw, Sliders, Sparkles, ImageIcon, UserCheck } from 'lucide-react';
 import { useMe } from '../../auth/AuthProvider';
 import { createGeneration, getTemplate, listTemplates } from '../../api/creator';
 import { fileUrl } from '../../api/client';
 import { getErrorMessage, isApiError } from '../../api/errors';
 import { queryKeys } from '../../api/queryKeys';
 import { useGenerationPolling } from '../../api/useGenerationPolling';
-import type { ReferenceRole } from '../../api/types';
 import { CompactnessBar } from '../../components/creator/CompactnessMeter';
 import { downloadImage } from '../../components/creator/download';
 import { aspectRatioValue, dimensionsLabel, generationTitle, resultFileName } from '../../components/creator/format';
@@ -16,42 +15,24 @@ import { DegradedNotice, GenerationErrorNotice, GenerationStepper } from '../../
 import { readStudioHandoff } from '../../components/creator/handoff';
 import { categoryLabel } from '../../components/creator/labels';
 import { usePromptAnalysis } from '../../components/creator/promptAnalysis';
-import { ReferencePicker } from '../../components/creator/ReferencePicker';
 import { RemarksField } from '../../components/creator/RemarksField';
 import { SlotField } from '../../components/creator/SlotField';
 import { ErrorBlock, FieldError, LoadingBlock } from '../../components/creator/StateViews';
 import {
-  DEFAULT_MAX_REFERENCES,
-  DEFAULT_STUDIO_MODE,
   MAX_REMARKS_LENGTH,
   SUBMIT_BLOCK_HINTS,
-  allowedModes,
   buildGenerationRequest,
-  defaultUploadRole,
   imageSlots,
   initialSlotValues,
-  modeOptions,
-  modeUnavailable,
   needsConsent,
   overlaySlots,
-  parseMaxReferences,
-  parseStudioMode,
   pickDefaultTemplate,
-  pickStudioMode,
   referenceBadge,
   slotFieldName,
-  studioModeOption,
   submitBlock,
   validateSubmission,
-  type StudioMode,
 } from '../../components/creator/studioLogic';
 import { TemplatePicker } from '../../components/creator/TemplatePicker';
-import { useReferences } from '../../components/creator/useReferences';
-
-const MODE_ICONS: Record<StudioMode, LucideIcon> = {
-  t2i: Type,
-  i2i: ImageIcon,
-};
 
 interface SubmitProblem {
   code: string;
@@ -65,8 +46,6 @@ export const StudioGenerator: React.FC = () => {
   const remaining = me?.usage.remaining_today ?? null;
 
   const requestedSlug = searchParams.get('template');
-  const requestedMode = parseStudioMode(searchParams.get('mode'));
-  const requestedImageMode = requestedMode;
 
   // ---- template ----------------------------------------------------------------------------------------
   const templatesQuery = useQuery({
@@ -86,8 +65,8 @@ export const StudioGenerator: React.FC = () => {
     if (!templatesQuery.data) return;
     if (slug && templatesQuery.data.some((t) => t.slug === slug)) return;
     if (slug) setUnknownTemplate(true);
-    setSlug(pickDefaultTemplate(templatesQuery.data, requestedImageMode ?? DEFAULT_STUDIO_MODE)?.slug ?? null);
-  }, [templatesQuery.data, slug, requestedImageMode]);
+    setSlug(pickDefaultTemplate(templatesQuery.data)?.slug ?? null);
+  }, [templatesQuery.data, slug]);
 
   const templateQuery = useQuery({
     queryKey: queryKeys.templates.detail(slug ?? ''),
@@ -99,25 +78,17 @@ export const StudioGenerator: React.FC = () => {
 
   // ---- form state --------------------------------------------------------------------------------------
   const [values, setValues] = useState<Record<string, string>>({});
-  // A deep link (`?mode=t2i|i2i`) picks the mode; the template then narrows it to what it allows. Foto ke
-  // Gambar is deferred for now, so an i2i deep link still lands on Teks ke Gambar.
-  const [mode, setMode] = useState<StudioMode>(requestedMode ?? DEFAULT_STUDIO_MODE);
   const [remarks, setRemarks] = useState(() => readStudioHandoff(location.state)?.prompt.slice(0, MAX_REMARKS_LENGTH) ?? '');
   const [consent, setConsent] = useState(false);
-  const [uploadRole, setUploadRole] = useState<ReferenceRole>('product');
-  const [maxRefs, setMaxRefs] = useState(DEFAULT_MAX_REFERENCES);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitProblem, setSubmitProblem] = useState<SubmitProblem | null>(null);
   const [cooldown, setCooldown] = useState(0);
-  const refSet = useReferences(maxRefs);
 
-  // A new template resets the slot form (the remarks and the picked photos stay: they are about the product).
+  // A new template resets the slot form (the remarks stay: it is about the product).
   const templateSlugLoaded = template?.slug ?? null;
   useEffect(() => {
     if (!template) return;
     setValues(initialSlotValues(template));
-    setMode((current) => pickStudioMode(template, current));
-    setUploadRole(defaultUploadRole(template));
     setConsent(false);
     setFieldErrors({});
     setSubmitProblem(null);
@@ -139,37 +110,14 @@ export const StudioGenerator: React.FC = () => {
   const resultUrl = done?.result_url ? fileUrl(done.result_url) : null;
 
   const analysis = usePromptAnalysis(remarks);
-  // Modes the template allows (for the "only supports" hint).
-  const imageModes = template ? allowedModes(template) : [];
-  // The deep link asked for an image mode this template does not offer: the studio falls back, and the
-  // form says so instead of silently switching behind the user's back.
-  const modeDowngraded = Boolean(template && requestedImageMode && !imageModes.includes(requestedImageMode));
-  const options = modeOptions(template);
-  // A template that only supports the deferred Foto ke Gambar mode cannot be generated from text.
-  const noUsableMode = modeUnavailable(template);
-  const selectedOption = studioModeOption(mode);
-  const ModeIcon = MODE_ICONS[mode];
-  const usedRefs = mode === 'i2i' ? refSet.ready : [];
-  const consentNeeded = needsConsent(template, usedRefs);
+  const consentNeeded = needsConsent(template);
   const block = submitBlock({
     template,
-    modeUnavailable: noUsableMode,
     remainingToday: remaining,
     consentNeeded,
     consentGiven: consent,
-    uploading: refSet.uploading,
     generating: generating || cooldown > 0,
   });
-
-  // The "upload a photo" message goes away as soon as the photo list changes.
-  const refCount = refSet.refs.length;
-  useEffect(() => {
-    setFieldErrors((prev) => {
-      if (!('reference_ids' in prev)) return prev;
-      const { reference_ids: _gone, ...rest } = prev;
-      return rest;
-    });
-  }, [refCount]);
 
   // Cooldown after RATE_LIMIT_EXCEEDED: the button comes back by itself.
   useEffect(() => {
@@ -193,7 +141,7 @@ export const StudioGenerator: React.FC = () => {
     if (submittingRef.current || block || !template) return;
     setSubmitProblem(null);
 
-    const local = validateSubmission({ template, mode, values, refs: usedRefs, maxReferences: maxRefs });
+    const local = validateSubmission({ template, values });
     setFieldErrors(local);
     if (Object.keys(local).length > 0) {
       const first = Object.keys(local)[0];
@@ -205,9 +153,7 @@ export const StudioGenerator: React.FC = () => {
     setSubmitting(true);
     setGenerationId(null);
     try {
-      const created = await createGeneration(
-        buildGenerationRequest({ template, mode, values, remarks, refs: usedRefs, consent }),
-      );
+      const created = await createGeneration(buildGenerationRequest({ template, values, remarks, consent }));
       setGenerationId(created.id);
       void queryClient.invalidateQueries({ queryKey: queryKeys.me });
     } catch (err) {
@@ -216,10 +162,6 @@ export const StudioGenerator: React.FC = () => {
         if (err.errors.length > 0) setFieldErrors(err.fieldErrors);
         if (err.code === 'DAILY_LIMIT_REACHED') void queryClient.invalidateQueries({ queryKey: queryKeys.me });
         if (err.code === 'RATE_LIMIT_EXCEEDED') setCooldown(10);
-        if (err.code === 'TOO_MANY_REFERENCES') {
-          const learned = parseMaxReferences(err.serverMessage);
-          if (learned) setMaxRefs(learned);
-        }
       } else {
         setSubmitProblem({ code: 'INTERNAL_ERROR' });
       }
@@ -272,63 +214,6 @@ export const StudioGenerator: React.FC = () => {
             <span className="text-xs text-slate-500 font-medium">Langkah Praktis</span>
           </div>
 
-          {/* Mode: narrowed to what the template allows. */}
-          <div>
-            <label htmlFor="studio-mode" className="block text-xs font-bold text-[#0F172A] mb-2">
-              Metode Pembuatan
-            </label>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 grid place-items-center w-7 h-7 rounded-lg bg-gradient-to-br from-[#1800ad] to-[#2563EB] text-white shadow-sm shadow-blue-500/25">
-                <ModeIcon className="w-3.5 h-3.5" aria-hidden="true" />
-              </span>
-              <select
-                id="studio-mode"
-                value={mode}
-                disabled={generating || noUsableMode}
-                aria-describedby="studio-mode-help"
-                onChange={(e) => {
-                  setMode(e.target.value as StudioMode);
-                  setFieldErrors((prev) => {
-                    const { reference_ids: _r, mode: _m, ...rest } = prev;
-                    return rest;
-                  });
-                }}
-                className="w-full appearance-none rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-white hover:border-[#93C5FD] pl-12 pr-10 py-3 text-sm font-extrabold text-[#0F172A] shadow-xs transition-colors cursor-pointer focus:outline-none focus-visible:border-[#2563EB] focus-visible:ring-4 focus-visible:ring-blue-200 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {options.length === 0 ? (
-                  <option value="i2i">Foto ke Gambar (belum tersedia)</option>
-                ) : (
-                  options.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))
-                )}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" aria-hidden="true" />
-            </div>
-            <p id="studio-mode-help" className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-              {noUsableMode ? (
-                <>Template ini dibuat dari foto referensi (Foto ke Gambar). Fitur itu sedang disiapkan, jadi pilih template lain dulu.</>
-              ) : (
-                <>
-                  {selectedOption.help}
-                  {options.length === 1 && <> Template ini hanya mendukung metode {options[0]?.label} untuk gambar.</>}
-                </>
-              )}
-            </p>
-            {/* A deep link can ask for a mode this template does not offer. Say so instead of switching silently. */}
-            {modeDowngraded && requestedImageMode && (
-              <p
-                role="status"
-                className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2 leading-relaxed"
-              >
-                Tautan meminta metode {requestedImageMode === 't2i' ? 'Teks ke Gambar' : 'Foto ke Gambar'}, tetapi template ini hanya mendukung{' '}
-                {imageModes.map((m) => (m === 'i2i' ? 'Foto ke Gambar' : 'Teks ke Gambar')).join(' / ')}.
-              </p>
-            )}
-          </div>
-
           {templatesQuery.isLoading ? (
             <LoadingBlock label="Memuat template..." />
           ) : templatesQuery.isError ? (
@@ -361,26 +246,9 @@ export const StudioGenerator: React.FC = () => {
                     <span className="text-[11px] font-mono text-[#2563EB] font-bold">Rasio {ratio} (mengikuti template)</span>
                   </div>
 
-                  {mode === 'i2i' ? (
-                    <ReferencePicker
-                      refs={refSet.refs}
-                      maxRefs={maxRefs}
-                      uploadRole={uploadRole}
-                      onUploadRoleChange={setUploadRole}
-                      onUpload={(files, role) => void refSet.upload(files, role, consent)}
-                      onRemove={refSet.remove}
-                      onPickExisting={refSet.addExisting}
-                      onForget={refSet.forget}
-                      problem={refSet.problem}
-                      fieldError={fieldErrors.reference_ids}
-                      disabled={generating}
-                      templateSlug={template.slug}
-                    />
-                  ) : (
-                    <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 px-4 py-3 text-[11px] text-slate-500 leading-relaxed">
-                      Mode Teks ke Gambar: desain dibuat dari isian dan deskripsi di bawah, tanpa foto referensi.
-                    </div>
-                  )}
+                  <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 px-4 py-3 text-[11px] text-slate-500 leading-relaxed">
+                    Metode Teks ke Gambar: desain dibuat dari isian dan deskripsi di bawah, tanpa foto referensi.
+                  </div>
 
                   {consentNeeded && (
                     <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5">
@@ -541,9 +409,6 @@ export const StudioGenerator: React.FC = () => {
                 >
                   {referenceBadge(done)}
                 </span>
-                {usedRefs.length > 0 && !done.used_reference_image && mode === 'i2i' && (
-                  <span className="text-[11px] text-slate-500">Foto referensi tidak dipakai langsung pada desain ini.</span>
-                )}
               </div>
               {done.degraded && <DegradedNotice />}
               {template?.disclaimer && <p className="text-[11px] text-slate-500 italic leading-relaxed">{template.disclaimer}</p>}

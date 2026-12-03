@@ -10,13 +10,12 @@ import { useCopy } from '../../components/creator/clipboard';
 import { CATEGORY_LABELS, CATEGORY_ORDER, categoryLabel } from '../../components/creator/labels';
 import { Modal } from '../../components/creator/Modal';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '../../components/creator/StateViews';
-import { allowedModes, visibleSlots } from '../../components/creator/studioLogic';
+import { visibleSlots } from '../../components/creator/studioLogic';
 
 type View = 'templates' | 'gallery';
 type CategoryFilter = 'all' | TemplateCategory;
 
 const GALLERY_PAGE_SIZE = 24;
-const MODE_TEXT = { i2i: 'Foto ke Gambar', t2i: 'Teks ke Gambar' } as const;
 
 /** Filter used by both tabs: category chip plus a free-text search. Pure, so it is easy to reason about. */
 export function matchesFilter(
@@ -186,7 +185,7 @@ export const Gallery: React.FC = () => {
                     </h3>
                     <p className="text-xs text-slate-500 line-clamp-2 mt-1 font-normal leading-relaxed">{tpl.description}</p>
                     <p className="text-[10px] text-slate-500 mt-1.5 font-semibold">
-                      {allowedModes(tpl).map((m) => MODE_TEXT[m]).join(' / ')} &bull; Rasio {tpl.aspect_ratio}
+                      Teks ke Gambar &bull; Rasio {tpl.aspect_ratio}
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-slate-100">
@@ -339,7 +338,7 @@ const TemplateDetailModal: React.FC<{ template: TemplateListItem; onClose: () =>
     <Modal title={template.name} eyebrow={categoryLabel(template.category)} onClose={onClose}>
       <p className="text-sm text-slate-600 leading-relaxed">{template.description}</p>
       <p className="text-[11px] text-slate-500 font-semibold">
-        {allowedModes(template).map((m) => MODE_TEXT[m]).join(' / ')} &bull; Rasio {template.aspect_ratio}
+        Teks ke Gambar &bull; Rasio {template.aspect_ratio}
       </p>
       {template.requires_consent && (
         <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold flex items-start gap-2">

@@ -68,15 +68,11 @@ test('a new creator registers, generates a poster and downloads it', async ({ pa
   expect(previewResponse.status()).toBe(200);
   expect((await previewResponse.body()).byteLength).toBeGreaterThan(0);
 
-  await page.goto(`/creator/studio?template=${TEMPLATE}&mode=t2i`);
+  await page.goto(`/creator/studio?template=${TEMPLATE}`);
   await expect(page.locator('[data-field^="slot_values."]').first()).toBeVisible({ timeout: 30_000 });
-  // The deep link has to win over the template default (i2i); without that the form demands a photo and
-  // the submit never happens. Covered by a unit test too, checked here end to end.
-  // The studio renders the mode as a <select id="studio-mode">; this spec used to look for a radio group
-  // that no longer exists, which kept the whole job red without anyone noticing.
-  const modeSelect = page.locator('#studio-mode');
-  await expect(modeSelect).toHaveValue('t2i');
-  await expect(modeSelect.locator('option[value="t2i"]')).toHaveText('Teks ke Gambar');
+  // Foto ke Gambar is gone, so there is nothing to choose: no mode control and no upload box, only the note.
+  await expect(page.locator('#studio-mode')).toHaveCount(0);
+  await expect(page.getByText('Metode Teks ke Gambar')).toBeVisible();
   await fillTemplateSlots(page);
   await page.locator('#studio-remarks').fill('Pengumuman layanan posyandu, suasana cerah, warna biru muda.');
 

@@ -26,11 +26,11 @@ const slot = (key: string, over: Record<string, unknown> = {}) => ({
 });
 
 const productList = {
-  id: 't1', slug: 'poster-promo-produk', name: 'Poster Promo Produk', description: 'Poster', category: 'poster', mode: 'both',
+  id: 't1', slug: 'poster-promo-produk', name: 'Poster Promo Produk', description: 'Poster', category: 'poster', mode: 't2i',
   subject: 'product', aspect_ratio: '4:5', requires_consent: false, preview_url: null,
 };
 const humanList = {
-  id: 't2', slug: 'model-manusia-studio', name: 'Model Manusia Studio', description: 'Potret', category: 'human_model', mode: 'i2i',
+  id: 't2', slug: 'model-manusia-studio', name: 'Model Manusia Studio', description: 'Potret', category: 'human_model', mode: 't2i',
   subject: 'human_model', aspect_ratio: '4:5', requires_consent: true, preview_url: null,
 };
 const details: Record<string, unknown> = {
@@ -106,32 +106,30 @@ afterEach(() => {
 });
 
 const submitButton = () => screen.getByRole('button', { name: /Buat Poster Instan|Sedang Memproses/ }) as HTMLButtonElement;
-const modeSelect = () => screen.getByRole('combobox', { name: 'Metode Pembuatan' }) as HTMLSelectElement;
-const optionLabels = () => Array.from(modeSelect().options).map((o) => o.textContent);
-const chooseMode = (value: 't2i' | 'i2i') => fireEvent.change(modeSelect(), { target: { value } });
 
 describe('StudioGenerator', () => {
-  it('builds the form from the template and only offers the mode the studio runs today', async () => {
+  it('builds the form from the template and offers text-to-image only', async () => {
     stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
     expect(await screen.findByLabelText(/Produk/)).toBeTruthy();
-    // Foto ke Gambar is deferred, so the dropdown offers Teks ke Gambar only and opens on it.
-    expect(optionLabels()).toEqual(['Teks ke Gambar']);
-    expect(modeSelect().value).toBe('t2i');
-    expect(modeSelect().getAttribute('aria-describedby')).toBe('studio-mode-help');
+    // Foto ke Gambar is gone, so there is no method to choose any more: one note explains the only path.
+    expect(screen.queryByRole('combobox', { name: 'Metode Pembuatan' })).toBeNull();
+    expect(screen.getByText(/Metode Teks ke Gambar/)).toBeTruthy();
     // The remarks slot is fed by the free remarks field, not shown twice.
     expect(screen.getAllByLabelText(/Deskripsi Visual/)).toHaveLength(1);
     expect(screen.queryByLabelText('remarks')).toBeNull();
   });
 
-  it('blocks a template that only works from a reference photo and points at another template', async () => {
+  it('lets a human-model template run from text alone, and still asks for consent', async () => {
     stubBackend();
     renderStudio('/creator/studio?template=model-manusia-studio');
-    await screen.findByText(/Fitur itu sedang disiapkan, jadi pilih template lain dulu/);
-    expect(optionLabels()).toEqual(['Foto ke Gambar (belum tersedia)']);
+    // It used to be blocked for wanting a reference photo; now the only gate left is the consent box.
+    expect(await screen.findByRole('checkbox', { name: /Persetujuan foto orang/ })).toBeTruthy();
+    await screen.findByLabelText(/Model/);
     await waitFor(() => expect(submitButton().disabled).toBe(true));
-    // The consent box stays: the server demands it for any human-model template, whatever the mode.
-    expect(screen.getByRole('checkbox', { name: /Persetujuan foto orang/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Persetujuan foto orang/ }));
+    // Consent was the only block: the empty slot is caught when the button is pressed, not by disabling it.
+    await waitFor(() => expect(submitButton().disabled).toBe(false));
   });
 
   it('does not show the consent box for an ordinary product template', async () => {
@@ -151,10 +149,9 @@ describe('StudioGenerator', () => {
 
   it('sends a t2i request without references and starts polling', async () => {
     const backend = stubBackend();
-    renderStudio('/creator/studio?template=poster-promo-produk&mode=t2i');
+    renderStudio('/creator/studio?template=poster-promo-produk');
     fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: ' keripik ' } });
     fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Keripik Enak' } });
-    chooseMode('t2i');
     fireEvent.click(submitButton());
     await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
     expect(backend.generationBodies[0]).toEqual({
@@ -165,19 +162,15 @@ describe('StudioGenerator', () => {
     await waitFor(() => expect(document.querySelector('[data-step-state="running"]')).toBeTruthy());
   });
 
-  it('opens in the mode a deep link asks for, when the template allows it', async () => {
-    stubBackend();
-    renderStudio('/creator/studio?template=poster-promo-produk&mode=t2i');
-    await screen.findByLabelText(/Produk/);
-    await waitFor(() => expect(modeSelect().value).toBe('t2i'));
-  });
-
-  it('ignores an i2i deep link while Foto ke Gambar is deferred', async () => {
-    stubBackend();
+  it('ignores a leftover ?mode= deep link and still sends a text-to-image request', async () => {
+    const backend = stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk&mode=i2i');
-    await screen.findByLabelText(/Produk/);
-    await waitFor(() => expect(modeSelect().value).toBe('t2i'));
-    expect(screen.queryByText(/Unggah foto referensi/)).toBeNull();
+    fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'keripik' } });
+    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Hai' } });
+    fireEvent.click(submitButton());
+    await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
+    expect(backend.generationBodies[0]).toMatchObject({ mode: 't2i' });
+    expect(backend.generationBodies[0]).not.toHaveProperty('reference_ids');
   });
 
   it('shows a clear state for DAILY_LIMIT_REACHED answered by the server and keeps the form filled', async () => {
@@ -188,7 +181,6 @@ describe('StudioGenerator', () => {
     const product = (await screen.findByLabelText(/Produk/)) as HTMLInputElement;
     fireEvent.change(product, { target: { value: 'keripik' } });
     fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Hai' } });
-    chooseMode('t2i');
     fireEvent.click(submitButton());
     const alert = await screen.findByRole('alert', {}, { timeout: 3000 });
     expect(alert.getAttribute('data-error-code')).toBe('DAILY_LIMIT_REACHED');
@@ -203,12 +195,11 @@ describe('StudioGenerator', () => {
     renderStudio('/creator/studio?template=poster-promo-produk');
     fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'keripik' } });
     fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Hai' } });
-    chooseMode('t2i');
     fireEvent.click(submitButton());
     expect(await screen.findByText('Terlalu panjang dari server')).toBeTruthy();
   });
 
-  it('keeps the reference upload out of the form while Foto ke Gambar is deferred', async () => {
+  it('has no reference upload control at all', async () => {
     const backend = stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
     fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'keripik' } });

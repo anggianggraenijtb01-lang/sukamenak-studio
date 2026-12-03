@@ -22,7 +22,7 @@ describe('GET /templates', () => {
     expect(names).toEqual(
       expect.arrayContaining(['Poster Promo Produk', 'Banner Pengumuman Layanan Publik', 'Ucapan Selamat / Greeting']),
     );
-    expect(res.body.data[0]).toMatchObject({ slug: 'poster-promo-produk', category: 'poster', mode: 'i2i', subject: 'product', aspect_ratio: '4:5' });
+    expect(res.body.data[0]).toMatchObject({ slug: 'poster-promo-produk', category: 'poster', mode: 'both', subject: 'product', aspect_ratio: '4:5' });
     expect(res.body.data[0].preview_url).toMatch(/\/api\/v1\/files\/seed\/posters\//);
   });
 
@@ -39,10 +39,12 @@ describe('GET /templates', () => {
     expect(human.body.data).toHaveLength(humanCount);
     expect(human.body.data.every((t: { requires_consent: boolean }) => t.requires_consent)).toBe(true);
     const t2i = await api().get('/api/v1/templates?mode=t2i');
-    // t2i includes templates that support both modes.
+    // The studio only generates from text now, so every published template answers the t2i filter — including the
+    // ones seeded for a reference photo, which are 'both'.
     const t2iSlugs = t2i.body.data.map((t: { slug: string }) => t.slug);
     expect(t2iSlugs).toContain('ucapan-selamat-greeting');
-    expect(t2iSlugs).not.toContain('foto-produk-gaya-hidup');
+    expect(t2iSlugs).toContain('foto-produk-gaya-hidup');
+    expect(t2i.body.data).toHaveLength(SEED_TEMPLATES.length);
     const search = await api().get('/api/v1/templates?search=story');
     expect(search.body.data.map((t: { slug: string }) => t.slug).sort()).toEqual(['story-katalog-baru', 'story-promo-9-16']);
     expect((await api().get('/api/v1/templates?category=bogus')).status).toBe(400);

@@ -111,7 +111,7 @@ Catat setiap yang tidak sesuai: apa yang diklik, apa yang diharapkan, apa yang t
 **Sebagai kreator**
 - Daftar, keluar, masuk lagi; coba kata sandi salah.
 - Studio: pilih template, isi teks, buat poster (mode teks ke gambar). Unduh hasilnya.
-- Studio: unggah foto produk sebagai referensi (mode foto ke gambar), buat poster, unduh.
+- Studio: pilih template, isi teks dan detail produk (teks ke gambar), buat poster, unduh.
 - Riwayat: lihat detail, arsipkan, hapus.
 - Galeri template: cari, filter kategori, **Pakai Template**.
 - Prompt Advisor: **Isi Contoh**, **Rapikan Prompt**, simpan, pakai di Studio.
