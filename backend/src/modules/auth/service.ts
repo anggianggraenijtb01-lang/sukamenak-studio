@@ -11,9 +11,10 @@ import { hashPassword, verifyAgainstDummy, verifyPassword } from '../../lib/pass
 import { sendMail } from '../../mail/index.js';
 import { invalidateUserCache } from '../../middleware/auth.js';
 import { toUserDTO, type SessionDTO, type UserRow } from './dto.js';
+import { verifyGoogleIdToken, type GoogleIdentity } from './google.js';
 
 interface UserAuthRow extends UserRow {
-  password_hash: string;
+  password_hash: string | null;
   deleted_at: Date | null;
 }
 
@@ -79,7 +80,7 @@ export async function login(input: { email: string; password: string }): Promise
     await verifyAgainstDummy(input.password);
     throw new AppError('INVALID_CREDENTIALS', 'Email atau kata sandi salah');
   }
-  if (!(await verifyPassword(input.password, user.password_hash))) {
+  if (!user.password_hash || !(await verifyPassword(input.password, user.password_hash))) {
     throw new AppError('INVALID_CREDENTIALS', 'Email atau kata sandi salah');
   }
   if (!user.is_active) throw new AppError('ACCOUNT_INACTIVE', 'Akun Anda dinonaktifkan');
@@ -88,6 +89,70 @@ export async function login(input: { email: string; password: string }): Promise
     await client.query('UPDATE users SET last_login_at = now() WHERE id = $1', [user.id]);
     return startSession(client, user);
   });
+}
+
+/**
+ * Sign-in with Google. The browser sends the ID token from Google Identity Services; this verifies it
+ * against Google, then finds the account by Google subject, links an existing email, or creates a creator.
+ * No password is stored for a Google-first account.
+ */
+export async function loginWithGoogle(
+  credential: string,
+  verify: (credential: string, clientId: string) => Promise<GoogleIdentity> = verifyGoogleIdToken,
+): Promise<SessionResult> {
+  if (!env.GOOGLE_CLIENT_ID) {
+    throw new AppError('GOOGLE_LOGIN_DISABLED', 'Masuk dengan Google belum diaktifkan');
+  }
+  const identity = await verify(credential, env.GOOGLE_CLIENT_ID);
+
+  try {
+    return await withTx(async (client) => {
+      const found = await client.query<UserAuthRow>(
+        `SELECT ${USER_COLUMNS}, password_hash, deleted_at FROM users WHERE google_sub = $1`,
+        [identity.sub],
+      );
+      let user = found.rows[0];
+
+      if (user) {
+        if (user.deleted_at) throw unauthorized('Akun tidak ditemukan, silakan daftar lagi');
+        if (!user.is_active) throw new AppError('ACCOUNT_INACTIVE', 'Akun Anda dinonaktifkan');
+        await client.query('UPDATE users SET last_login_at = now() WHERE id = $1', [user.id]);
+      } else {
+        const byEmail = await client.query<UserAuthRow>(
+          `SELECT ${USER_COLUMNS}, password_hash, deleted_at FROM users WHERE email = $1`,
+          [identity.email],
+        );
+        const existing = byEmail.rows[0];
+        if (existing) {
+          if (existing.deleted_at) throw unauthorized('Akun tidak ditemukan, silakan daftar lagi');
+          if (!existing.is_active) throw new AppError('ACCOUNT_INACTIVE', 'Akun Anda dinonaktifkan');
+          // The address is already ours: link this Google identity instead of creating a second account,
+          // so the password that account may have keeps working.
+          const linked = await client.query<UserRow>(
+            `UPDATE users SET google_sub = $2, last_login_at = now() WHERE id = $1 RETURNING ${USER_COLUMNS}`,
+            [existing.id, identity.sub],
+          );
+          user = linked.rows[0] as UserAuthRow;
+          invalidateUserCache(existing.id);
+        } else {
+          const createdRow = await client.query<UserRow>(
+            `INSERT INTO users (email, name, google_sub, role, last_login_at)
+             VALUES ($1, $2, $3, 'creator', now())
+             RETURNING ${USER_COLUMNS}`,
+            [identity.email, identity.name, identity.sub],
+          );
+          user = createdRow.rows[0] as UserAuthRow;
+        }
+      }
+
+      return startSession(client, user);
+    });
+  } catch (err) {
+    if (typeof err === 'object' && err !== null && (err as { code?: string }).code === '23505') {
+      throw new AppError('GOOGLE_ACCOUNT_CONFLICT', 'Akun Google ini sudah tertaut ke pengguna lain');
+    }
+    throw err;
+  }
 }
 
 type RefreshOutcome =

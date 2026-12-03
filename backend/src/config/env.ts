@@ -63,6 +63,12 @@ const schema = z
     /** Origin of the web app; reset links point at `${APP_PUBLIC_URL}/reset-password`. */
     APP_PUBLIC_URL: optionalString.transform((v) => (v ?? 'http://localhost:5173').replace(/\/+$/, '')),
 
+    /**
+     * Google OAuth web client ID (Google Identity Services). Unset: `POST /auth/google` answers
+     * `GOOGLE_LOGIN_DISABLED` and the web app hides the button. The ID-token flow needs no client secret.
+     */
+    GOOGLE_CLIENT_ID: optionalString,
+
     /** Resend API key. Unset: mail is written to backend/var/outbox instead of being sent. */
     RESEND_API_KEY: optionalString,
     MAIL_FROM: optionalString.transform((v) => v ?? 'Sukamenak Studio <no-reply@sukamenak.studio>'),

@@ -5,7 +5,7 @@ import { unauthorized } from '../../lib/errors.js';
 import { createRateLimiter } from '../../middleware/rateLimit.js';
 import { getValid, validate } from '../../middleware/validate.js';
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from './cookies.js';
-import { forgotPasswordSchemas, loginSchemas, registerSchemas, resetPasswordSchemas } from './schemas.js';
+import { forgotPasswordSchemas, googleLoginSchemas, loginSchemas, registerSchemas, resetPasswordSchemas } from './schemas.js';
 import * as service from './service.js';
 
 export const authRouter = Router();
@@ -22,6 +22,13 @@ authRouter.post('/register', authLimiter, validate(registerSchemas), async (req,
 authRouter.post('/login', authLimiter, validate(loginSchemas), async (req, res) => {
   const { body } = getValid(req, loginSchemas);
   const { session, refreshToken } = await service.login(body);
+  setRefreshCookie(res, refreshToken);
+  ok(res, session, 'Login berhasil');
+});
+
+authRouter.post('/google', authLimiter, validate(googleLoginSchemas), async (req, res) => {
+  const { body } = getValid(req, googleLoginSchemas);
+  const { session, refreshToken } = await service.loginWithGoogle(body.credential);
   setRefreshCookie(res, refreshToken);
   ok(res, session, 'Login berhasil');
 });

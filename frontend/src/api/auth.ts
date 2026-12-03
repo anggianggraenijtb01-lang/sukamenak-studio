@@ -31,6 +31,21 @@ export async function login(body: LoginRequest): Promise<Session> {
 }
 
 /**
+ * `POST /auth/google`: exchanges the ID token Google Identity Services handed to the browser for a session.
+ * Creates a creator on first sign-in. Errors: `GOOGLE_TOKEN_INVALID`, `GOOGLE_VERIFY_UNAVAILABLE`,
+ * `GOOGLE_LOGIN_DISABLED`, `ACCOUNT_INACTIVE`.
+ */
+export async function loginWithGoogle(credential: string): Promise<Session> {
+  const session = await apiClient.request<Session>('/auth/google', {
+    method: 'POST',
+    body: { credential },
+    auth: false,
+  });
+  apiClient.setSession(session);
+  return session;
+}
+
+/**
  * Silent refresh with the cookie (app start). Shares the client's single-flight refresh, so it is safe to call
  * twice at once (React StrictMode). Resolves to `null` when there is no valid session.
  */

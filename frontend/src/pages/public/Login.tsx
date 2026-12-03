@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Lock, ArrowRight, Eye, EyeOff, User, Loader2, Mail, MailCheck, Send } from 'lucide-react';
 import { useAuth, homePathForRole } from '../../auth/AuthProvider';
-import { forgotPassword } from '../../api/auth';
+import { forgotPassword, loginWithGoogle } from '../../api/auth';
+import { GoogleSignInButton } from '../../components/auth/GoogleSignInButton';
 import { getErrorMessage, isApiError } from '../../api/errors';
 import type { Role } from '../../api/types';
 import { Modal } from '../../components/creator/Modal';
@@ -186,6 +187,20 @@ export const Login: React.FC = () => {
     }
   };
 
+  const handleGoogleCredential = async (credential: string) => {
+    if (submitting) return;
+    setErrorMsg('');
+    clearSessionNotice();
+    setSubmitting(true);
+    try {
+      // The session lands in the auth layer, so the redirect below (status === 'authenticated') takes over.
+      await loginWithGoogle(credential);
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err));
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-[82vh] flex items-center justify-center px-4 sm:px-6 py-10 bg-[#F8FAFC]">
       {/* 2-Column Split Card Container (Kompak, Proporsional, dan Bersih) */}
@@ -350,6 +365,9 @@ export const Login: React.FC = () => {
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
+
+          {/* Masuk dengan Google — disembunyikan bila VITE_GOOGLE_CLIENT_ID kosong */}
+          <GoogleSignInButton onCredential={handleGoogleCredential} />
 
           {/* Tautan Daftar Akun Baru */}
           <div className="mt-5 pt-4 border-t border-[#E2E8F0] text-center">

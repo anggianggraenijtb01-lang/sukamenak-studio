@@ -37,3 +37,10 @@ export const loginSchemas = {
     password: z.string().min(1, 'Kata sandi wajib diisi').max(200),
   }),
 };
+
+export const googleLoginSchemas = {
+  body: z.object({
+    // An ID token from Google Identity Services is a JWT; the bounds only reject obvious junk.
+    credential: z.string().trim().min(20, 'Token Google tidak valid').max(4096, 'Token Google tidak valid'),
+  }),
+};

@@ -45,6 +45,7 @@ export const testEnv: Record<string, string> = {
   CORS_ORIGIN: 'http://localhost:5173',
   COOKIE_SECURE: 'false',
   PORT: '3999',
+  GOOGLE_CLIENT_ID: 'test-client-id.apps.googleusercontent.com',
   SEED_ADMIN_PASSWORD: TEST_ADMIN_PASSWORD,
   SEED_DEMO_PASSWORD: TEST_DEMO_PASSWORD,
 };
