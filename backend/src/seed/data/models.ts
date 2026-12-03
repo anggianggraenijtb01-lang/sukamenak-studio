@@ -58,6 +58,8 @@ const CANDIDATES: SeedModel[] = [
   candidate('DeepSeek V4.1 Flash (text)', 'openai_compat', 'text', 'deepseek-v4.1-flash', 'DEEPSEEK_API_KEY', DEEPSEEK),
   // Prompt generator: same model through the tenant's gateway, which is what production actually uses.
   candidate('9Router DeepSeek V4.1 Flash (text)', 'openai_compat', 'text', 'ocg/deepseek-v4.1-flash', 'PROVIDER_KEY_9ROUTER', NINEROUTER),
+  // Vision on the free tier of the same gateway: `oc/*` ids are the free catalogue, `ocg/*` need OpenCode Go.
+  candidate('9Router Mimo v2.6 Flash (vision, free)', 'openai_compat', 'vision', 'oc/mimo-v2.6-flash-free', 'PROVIDER_KEY_9ROUTER', NINEROUTER),
   candidate('Gemini Flash (vision)', 'gemini', 'vision', 'gemini-flash-latest', 'GEMINI_API_KEY'),
   candidate('Gemini Flash (text)', 'gemini', 'text', 'gemini-flash-latest', 'GEMINI_API_KEY'),
   candidate('Gemini Nano Banana 2 (t2i)', 'gemini', 't2i', 'gemini-3.1-flash-image-preview', 'GEMINI_API_KEY'),

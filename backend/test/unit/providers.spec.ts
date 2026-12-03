@@ -101,6 +101,9 @@ describe('openai_compat adapter', () => {
     const content = body.messages[0].content;
     expect(content[0]).toMatchObject({ type: 'text', text: 'Extract ONLY the colour palette' });
     expect(content[1].image_url.url).toBe(`data:image/png;base64,${imageB64()}`);
+    // A reasoning model spends this budget on thinking before it writes the phrase; too small a budget came
+    // back as empty content and looked like a provider failure.
+    expect(body.max_tokens).toBeGreaterThanOrEqual(1000);
   });
 
   it('text: chat completion with the system prompt', async () => {
