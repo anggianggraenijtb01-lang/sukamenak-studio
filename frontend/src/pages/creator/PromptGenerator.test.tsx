@@ -59,29 +59,45 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** The noisy choices live behind one toggle; a beginner never has to open it. */
+const openAdvanced = () => fireEvent.click(screen.getByRole('button', { name: /Pengaturan lanjutan/ }));
+const briefField = () => screen.getByLabelText(/Ceritakan produk atau acaranya/);
+
 describe('PromptGenerator', () => {
   it('keeps the button disabled until the brief has something in it', () => {
     stubFetch();
     renderPage();
     const button = screen.getByRole('button', { name: /Buat Prompt$/ }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(/Produk atau acara/), { target: { value: 'tem' } });
+    fireEvent.change(briefField(), { target: { value: 'tem' } });
     expect(button.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(/Produk atau acara/), { target: { value: 'keripik tempe renyah' } });
+    fireEvent.change(briefField(), { target: { value: 'keripik tempe renyah' } });
     expect(button.disabled).toBe(false);
   });
 
   it('sends the chosen kind, model and duration, then shows the prompt and the shot list', async () => {
     const calls = stubFetch();
     renderPage();
-    fireEvent.change(screen.getByLabelText(/Produk atau acara/), { target: { value: 'keripik tempe renyah 250 gram' } });
-    fireEvent.click(screen.getByRole('button', { name: /^Sora 2/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^15s$/ }));
+    fireEvent.change(briefField(), { target: { value: 'keripik tempe renyah 250 gram' } });
+    // The video-only choices are folded away until asked for.
+    expect(screen.queryByRole('button', { name: /^Sora 2/ })).toBeNull();
+    openAdvanced();
+    fireEvent.click(screen.getByRole('button', { name: /Sora 2/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^15 detik$/ }));
     fireEvent.click(screen.getByRole('button', { name: /Buat Prompt$/ }));
 
     await screen.findByText(/Sebuah video 9:16 berdurasi 8 detik/);
     const body = calls.find((c) => c.path === '/prompts/generate')!.body;
-    expect(body).toMatchObject({ brief: 'keripik tempe renyah 250 gram', kind: 'video', model: 'sora2', duration_seconds: 15, aspect: '9:16', language: 'id' });
+    expect(body).toMatchObject({
+      brief: 'keripik tempe renyah 250 gram',
+      kind: 'video',
+      model: 'sora2',
+      duration_seconds: 15,
+      aspect: '4:5',
+      platform: 'instagram',
+      content_type: 'feed',
+      language: 'id',
+    });
 
     expect(screen.getByText(/tanpa teks di layar/)).toBeTruthy();
     expect(screen.getByText(/Pembuka/)).toBeTruthy();
@@ -92,10 +108,11 @@ describe('PromptGenerator', () => {
   it('drops the video-only controls for an image prompt and hides the empty shot plan', async () => {
     const calls = stubFetch(imageAnswer);
     renderPage();
-    fireEvent.change(screen.getByLabelText(/Produk atau acara/), { target: { value: 'keripik tempe renyah 250 gram' } });
+    fireEvent.change(briefField(), { target: { value: 'keripik tempe renyah 250 gram' } });
     fireEvent.click(screen.getByRole('button', { name: /^Gambar/ }));
-    expect(screen.queryByRole('button', { name: /^Veo 3/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^15s$/ })).toBeNull();
+    openAdvanced();
+    expect(screen.queryByRole('button', { name: /Veo 3/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^15 detik$/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /Buat Prompt$/ }));
     await screen.findByText(/Komposisi 9:16 iklan produk/);
@@ -103,6 +120,41 @@ describe('PromptGenerator', () => {
     expect(body).toMatchObject({ kind: 'image' });
     expect(screen.queryByText(/Rencana shot/)).toBeNull();
     expect(screen.getByText(/template bawaan/)).toBeTruthy();
+  });
+
+  it('offers social networks as platforms, with Reels/Shorts as content types underneath', async () => {
+    stubFetch();
+    renderPage();
+    for (const name of ['Instagram', 'Facebook', 'TikTok', 'Threads', 'YouTube']) {
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    }
+    // Reels and Shorts are formats, not networks: the platform row must not offer them.
+    expect(screen.getByRole('button', { name: /^Reels/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Shorts/ })).toBeTruthy();
+  });
+
+  it('pre-fills the format and the ratio from the chosen network, and lets both be changed', async () => {
+    const calls = stubFetch();
+    renderPage();
+    fireEvent.change(briefField(), { target: { value: 'keripik tempe renyah 250 gram' } });
+    // Instagram means a 4:5 feed post.
+    expect(screen.getByRole('button', { name: /^4:5/ }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'TikTok' }));
+    expect(screen.getByRole('button', { name: /^Reels/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^9:16/ }).getAttribute('aria-pressed')).toBe('true');
+    // An override still wins over the preset.
+    fireEvent.click(screen.getByRole('button', { name: /^1:1/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Buat Prompt$/ }));
+    await waitFor(() => expect(calls.some((c) => c.path === '/prompts/generate')).toBe(true));
+    expect(calls.find((c) => c.path === '/prompts/generate')!.body).toMatchObject({ platform: 'tiktok', content_type: 'reels', aspect: '1:1' });
+  });
+
+  it('offers more than the three ratios it used to, including the card sizes', () => {
+    stubFetch();
+    renderPage();
+    for (const ratio of ['9:16', '4:5', '1:1', '16:9', '3:4', '2:3', '4:3']) {
+      expect(screen.getByRole('button', { name: new RegExp(`^${ratio.replace(':', ':')}`) })).toBeTruthy();
+    }
   });
 
   it('shows the server message when the prompt is refused', async () => {
@@ -118,7 +170,7 @@ describe('PromptGenerator', () => {
       ),
     );
     renderPage();
-    fireEvent.change(screen.getByLabelText(/Produk atau acara/), { target: { value: 'sesuatu yang dilarang' } });
+    fireEvent.change(briefField(), { target: { value: 'sesuatu yang dilarang' } });
     fireEvent.click(screen.getByRole('button', { name: /Buat Prompt$/ }));
     // The client maps CONTENT_POLICY_VIOLATION to its own Indonesian sentence.
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('tidak diizinkan'));

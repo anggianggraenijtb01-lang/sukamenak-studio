@@ -227,7 +227,7 @@ shot list it implies, so a creator can paste it into Veo 3, Sora 2, Kling, Runwa
 
 | Method and path | Body | Response and rules |
 |---|---|---|
-| `POST /prompts/video` | `{ brief (5..600), model?: veo3\|sora2\|kling\|runway\|pika\|generic (default veo3), platform?: reels\|tiktok\|shorts\|youtube, duration_seconds?: 3..60 (default 8), aspect?: 9:16\|16:9\|1:1, style?: cinematic\|ugc\|product\|documentary\|animasi, energy?: tenang\|hangat\|energik, language?: id\|en, with_audio?: boolean }` | **200** `{ prompt, negative_prompt, shot_list[], settings, tips[] }`. Same rate limiter as `POST /prompts/improve` (10/min per user). The brief is checked against the content policy (`422 CONTENT_POLICY_VIOLATION`). Unknown fields are rejected. |
+| `POST /prompts/video` | `{ brief (5..600), model?: veo3\|sora2\|kling\|runway\|pika\|generic (default veo3), platform?: instagram\|facebook\|tiktok\|threads\|youtube (default instagram), content_type?: reels\|shorts\|feed\|story\|long (default reels), duration_seconds?: 3..60 (default 8), aspect?: 9:16\|4:5\|1:1\|16:9\|3:4\|2:3\|4:3 (default 9:16), style?: cinematic\|ugc\|product\|documentary\|animasi, energy?: tenang\|hangat\|energik, language?: id\|en, with_audio?: boolean }` | **200** `{ prompt, negative_prompt, shot_list[], settings, tips[] }`. Same rate limiter as `POST /prompts/improve` (10/min per user). The brief is checked against the content policy (`422 CONTENT_POLICY_VIOLATION`). Unknown fields are rejected. |
 
 ```json
 {
@@ -252,7 +252,7 @@ model answers (no key, timeout, blocked output) the deterministic builder answer
 
 | Method and path | Body | Response and rules |
 |---|---|---|
-| `POST /prompts/generate` | `{ brief (5..600), kind?: video\|image\|social\|copy (default image), model?, platform?, duration_seconds?, aspect?, style?, energy?, language?, with_audio? }` | **200** `{ prompt, negative_prompt, tips[], shot_list[], settings \| null, kind, source: model\|template, model_name \| null }`. Same rate limiter as `/prompts/video`. `422 CONTENT_POLICY_VIOLATION` for a blocked brief or a blocked model answer. Unknown fields are rejected. |
+| `POST /prompts/generate` | `{ brief (5..600), kind?: video\|image\|social\|copy (default image), model?, platform?, content_type?, duration_seconds?, aspect?, style?, energy?, language?, with_audio? }` | **200** `{ prompt, negative_prompt, tips[], shot_list[], settings \| null, kind, source: model\|template, model_name \| null }`. Same rate limiter as `/prompts/video`. `422 CONTENT_POLICY_VIOLATION` for a blocked brief or a blocked model answer. Unknown fields are rejected. |
 
 `settings` is `null` and `shot_list` is empty for every kind except `video`; the UI hides those blocks instead of
 showing empty ones. `source: "template"` is a normal answer, not an error — it means no text model is configured.

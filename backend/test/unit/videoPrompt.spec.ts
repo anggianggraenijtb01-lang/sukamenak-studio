@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { buildVideoPrompt, MAX_PROMPT_DURATION, VIDEO_MODELS, type VideoPromptInput } from '../../src/engine/videoPrompt.js';
+import {
+  ASPECTS,
+  buildVideoPrompt,
+  CONTENT_TYPES,
+  MAX_PROMPT_DURATION,
+  PLATFORM_LABELS,
+  SOCIAL_PLATFORMS,
+  VIDEO_MODELS,
+  type VideoPromptInput,
+} from '../../src/engine/videoPrompt.js';
 
 const base: VideoPromptInput = {
   brief: 'keripik tempe renyah kemasan 250 gram',
   model: 'veo3',
-  platform: 'reels',
+  platform: 'instagram',
+  content_type: 'reels',
   duration_seconds: 8,
   aspect: '9:16',
   style: 'product',
@@ -78,5 +88,29 @@ describe('buildVideoPrompt', () => {
 
   it('is deterministic: the same input always gives the same prompt', () => {
     expect(build({ model: 'sora2' })).toEqual(build({ model: 'sora2' }));
+  });
+
+  it('names the network and the format separately, because Shorts is not a platform', () => {
+    const out = build({ model: 'veo3', platform: 'youtube', content_type: 'shorts' });
+    expect(out.prompt).toContain('YouTube Shorts');
+    for (const platform of SOCIAL_PLATFORMS) {
+      for (const content of CONTENT_TYPES) {
+        expect(build({ model: 'veo3', platform, content_type: content }).prompt).toContain(
+          `${PLATFORM_LABELS[platform]} `,
+        );
+      }
+    }
+  });
+
+  it('gives Shorts/Reels the lively audio bed and a long upload the quiet one', () => {
+    expect(build({ platform: 'youtube', content_type: 'shorts' }).prompt).toContain('riuh pasar');
+    expect(build({ platform: 'youtube', content_type: 'long' }).prompt).toContain('ruangan tenang');
+  });
+
+  it('accepts every ratio the form offers, card sizes included', () => {
+    for (const aspect of ASPECTS) {
+      expect(build({ aspect }).settings.aspect_ratio).toBe(aspect);
+    }
+    expect(ASPECTS).toEqual(expect.arrayContaining(['9:16', '4:5', '1:1', '16:9', '3:4', '2:3', '4:3']));
   });
 });

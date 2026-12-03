@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PROMPT_KINDS } from '../../engine/promptKinds.js';
-import { VIDEO_ENERGIES, VIDEO_MODELS, VIDEO_PLATFORMS, VIDEO_STYLES } from '../../engine/videoPrompt.js';
+import { ASPECTS, CONTENT_TYPES, SOCIAL_PLATFORMS, VIDEO_ENERGIES, VIDEO_MODELS, VIDEO_STYLES } from '../../engine/videoPrompt.js';
 
 const promptText = z.string().trim().min(1, 'Teks wajib diisi').max(4000, 'Maksimal 4000 karakter');
 
@@ -39,9 +39,10 @@ export const videoPromptSchemas = {
     .object({
       brief: z.string().trim().min(5, 'Ceritakan minimal 5 karakter tentang produk atau acara').max(600, 'Maksimal 600 karakter'),
       model: z.enum(VIDEO_MODELS).default('veo3'),
-      platform: z.enum(VIDEO_PLATFORMS).default('reels'),
+      platform: z.enum(SOCIAL_PLATFORMS).default('instagram'),
+      content_type: z.enum(CONTENT_TYPES).default('reels'),
       duration_seconds: z.coerce.number().int().min(3).max(60).default(8),
-      aspect: z.enum(['9:16', '16:9', '1:1']).default('9:16'),
+      aspect: z.enum(ASPECTS).default('9:16'),
       style: z.enum(VIDEO_STYLES).default('product'),
       energy: z.enum(VIDEO_ENERGIES).default('hangat'),
       language: z.enum(['id', 'en']).default('id'),
@@ -57,9 +58,10 @@ export const generatePromptSchemas = {
       brief: z.string().trim().min(5, 'Ceritakan minimal 5 karakter tentang produk atau acara').max(600, 'Maksimal 600 karakter'),
       kind: z.enum(PROMPT_KINDS).default('image'),
       model: z.enum(VIDEO_MODELS).default('veo3'),
-      platform: z.enum(VIDEO_PLATFORMS).default('reels'),
+      platform: z.enum(SOCIAL_PLATFORMS).default('instagram'),
+      content_type: z.enum(CONTENT_TYPES).default('reels'),
       duration_seconds: z.coerce.number().int().min(3).max(60).default(8),
-      aspect: z.enum(['9:16', '16:9', '1:1']).default('9:16'),
+      aspect: z.enum(ASPECTS).default('9:16'),
       style: z.enum(VIDEO_STYLES).default('product'),
       energy: z.enum(VIDEO_ENERGIES).default('hangat'),
       language: z.enum(['id', 'en']).default('id'),

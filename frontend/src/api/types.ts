@@ -522,16 +522,20 @@ export interface MyGenerationsQuery extends PageParams {
 export type VideoModel = 'veo3' | 'sora2' | 'kling' | 'runway' | 'pika' | 'generic';
 export type VideoStyle = 'cinematic' | 'ugc' | 'product' | 'documentary' | 'animasi';
 export type VideoEnergy = 'tenang' | 'hangat' | 'energik';
-export type VideoPlatform = 'reels' | 'tiktok' | 'shorts' | 'youtube';
+export type SocialPlatform = 'instagram' | 'facebook' | 'tiktok' | 'threads' | 'youtube';
+/** The format inside a network: Reels and Shorts are content types, not platforms. */
+export type ContentType = 'reels' | 'shorts' | 'feed' | 'story' | 'long';
+export type Aspect = '9:16' | '16:9' | '1:1' | '4:5' | '3:4' | '2:3' | '4:3';
 
 export interface VideoPromptRequest {
   /** 5 to 600 characters. */
   brief: string;
   model?: VideoModel;
-  platform?: VideoPlatform;
+  platform?: SocialPlatform;
+  content_type?: ContentType;
   /** 3 to 60 seconds; the server clamps. */
   duration_seconds?: number;
-  aspect?: '9:16' | '16:9' | '1:1';
+  aspect?: Aspect;
   style?: VideoStyle;
   energy?: VideoEnergy;
   language?: 'id' | 'en';

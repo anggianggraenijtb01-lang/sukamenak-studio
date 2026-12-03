@@ -5,7 +5,17 @@
  * The fallback matters: the page must still answer without a provider key, exactly like the video prompt
  * builder it replaces by default.
  */
-import { buildVideoPrompt, type VideoEnergy, type VideoModel, type VideoPlatform, type VideoStyle } from './videoPrompt.js';
+import {
+  buildVideoPrompt,
+  CONTENT_LABELS,
+  PLATFORM_LABELS,
+  type Aspect,
+  type ContentType,
+  type SocialPlatform,
+  type VideoEnergy,
+  type VideoModel,
+  type VideoStyle,
+} from './videoPrompt.js';
 
 export const PROMPT_KINDS = ['video', 'image', 'social', 'copy'] as const;
 export type PromptKind = (typeof PROMPT_KINDS)[number];
@@ -23,9 +33,11 @@ export interface PromptGeneratorInput {
   language: 'id' | 'en';
   /** Only meaningful for `video`; kept so the deterministic plan can be reused. */
   model: VideoModel;
-  platform: VideoPlatform;
+  /** The network it will be published on; the content type says which format inside that network. */
+  platform: SocialPlatform;
+  content_type: ContentType;
   duration_seconds: number;
-  aspect: '9:16' | '16:9' | '1:1';
+  aspect: Aspect;
   style: VideoStyle;
   energy: VideoEnergy;
   with_audio: boolean;
@@ -57,7 +69,8 @@ const KIND_INSTRUCTIONS: Record<PromptKind, string> = {
 /** Short, per-kind specifics the model needs to honour the form fields. */
 function kindContext(input: PromptGeneratorInput): string {
   const lang = input.language === 'id' ? 'Indonesia' : 'Inggris';
-  const shared = `Rasio ${input.aspect}, platform ${input.platform}, gaya ${input.style}, tempo ${input.energy}. Tulis dalam bahasa ${lang}.`;
+  const where = `${PLATFORM_LABELS[input.platform]} (${CONTENT_LABELS[input.content_type]})`;
+  const shared = `Rasio ${input.aspect}, untuk ${where}, gaya ${input.style}, tempo ${input.energy}. Tulis dalam bahasa ${lang}.`;
   if (input.kind !== 'video') return shared;
   return `${shared} Model tujuan ${input.model}, durasi ${input.duration_seconds} detik, ${
     input.with_audio ? 'sertakan arahan audio/dialog' : 'tanpa audio'
@@ -105,14 +118,14 @@ export function buildStaticPrompt(input: PromptGeneratorInput): string {
   if (input.language === 'en') {
     const subject = `A ${input.aspect} ${input.style} composition of ${brief}, ${style}.`;
     return input.kind === 'social'
-      ? `${brief}\n\nCoba sekarang, bedanya terasa.\n\n#UMKM #ProdukLokal #${input.platform}`
+      ? `${brief}\n\nCoba sekarang, bedanya terasa.\n\n#UMKM #ProdukLokal #${PLATFORM_LABELS[input.platform]}`
       : input.kind === 'copy'
         ? `${brief}\n\n${style}. Dibuat dengan bahan pilihan dan dikerjakan oleh warga desa.\n\nPesan sekarang.`
         : `${subject} Clear focal subject, soft directional light, uncluttered background, room for a headline.`;
   }
   const subject = `Komposisi ${input.aspect} bergaya ${input.style} untuk ${brief}, ${style}.`;
   return input.kind === 'social'
-    ? `${brief}\n\nCoba sekarang, bedanya terasa.\n\n#UMKM #ProdukLokal #${input.platform}`
+    ? `${brief}\n\nCoba sekarang, bedanya terasa.\n\n#UMKM #ProdukLokal #${PLATFORM_LABELS[input.platform]}`
     : input.kind === 'copy'
       ? `${brief}\n\n${style}. Dibuat dengan bahan pilihan dan dikerjakan oleh warga desa.\n\nPesan sekarang.`
       : `${subject} Subjek utama jelas, cahaya lembut dari satu arah, latar tidak ramai, ada ruang kosong untuk judul.`;

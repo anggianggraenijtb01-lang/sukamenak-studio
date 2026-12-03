@@ -3,12 +3,14 @@ import { useMutation } from '@tanstack/react-query';
 import {
   Copy,
   Check,
+  ChevronDown,
   Loader2,
   Sparkles,
   Info,
   Clock,
   MonitorPlay,
   Languages,
+  Settings2,
   Volume2,
   Wand2,
   Image as ImageIcon,
@@ -17,12 +19,14 @@ import {
 } from 'lucide-react';
 import { generatePrompt } from '../../api/creator';
 import type {
+  Aspect,
+  ContentType,
   GeneratePromptRequest,
   GeneratePromptResult,
   PromptKind,
+  SocialPlatform,
   VideoEnergy,
   VideoModel,
-  VideoPlatform,
   VideoStyle,
 } from '../../api/types';
 import { getErrorMessage } from '../../api/errors';
@@ -62,19 +66,47 @@ const ENERGIES: { value: VideoEnergy; label: string }[] = [
   { value: 'energik', label: 'Energik' },
 ];
 
-const PLATFORMS: { value: VideoPlatform; label: string }[] = [
-  { value: 'reels', label: 'Reels' },
+/** A platform is a social network. Reels and Shorts are formats *inside* a network, so they live below. */
+const PLATFORMS: { value: SocialPlatform; label: string }[] = [
+  { value: 'instagram', label: 'Instagram' },
+  { value: 'facebook', label: 'Facebook' },
   { value: 'tiktok', label: 'TikTok' },
-  { value: 'shorts', label: 'Shorts' },
+  { value: 'threads', label: 'Threads' },
   { value: 'youtube', label: 'YouTube' },
 ];
 
-const DURATIONS = [5, 8, 10, 15, 30];
-const ASPECTS: { value: '9:16' | '16:9' | '1:1'; label: string }[] = [
-  { value: '9:16', label: '9:16 vertikal' },
-  { value: '16:9', label: '16:9 lebar' },
-  { value: '1:1', label: '1:1 kotak' },
+const CONTENT_TYPES: { value: ContentType; label: string; note: string }[] = [
+  { value: 'reels', label: 'Reels', note: 'video pendek' },
+  { value: 'shorts', label: 'Shorts', note: 'video pendek' },
+  { value: 'feed', label: 'Feed', note: 'postingan biasa' },
+  { value: 'story', label: 'Story', note: 'hilang 24 jam' },
+  { value: 'long', label: 'Video panjang', note: 'YouTube biasa' },
 ];
+
+const DURATIONS = [5, 8, 10, 15, 30];
+
+/** Ratio list, described by what people actually call them instead of the numbers alone. */
+const ASPECTS: { value: Aspect; label: string }[] = [
+  { value: '9:16', label: '9:16 · vertikal penuh' },
+  { value: '4:5', label: '4:5 · potret feed' },
+  { value: '1:1', label: '1:1 · kotak' },
+  { value: '16:9', label: '16:9 · lebar' },
+  { value: '3:4', label: '3:4 · potret' },
+  { value: '2:3', label: '2:3 · potret jangkung' },
+  { value: '4:3', label: '4:3 · foto biasa' },
+];
+
+/**
+ * What most people mean when they pick a network: TikTok means Reels-shaped vertical video, Instagram means a
+ * 4:5 feed post. Picking a platform pre-fills the two choices below it; changing them afterwards still wins.
+ */
+const PLATFORM_PRESET: Record<SocialPlatform, { content: ContentType; aspect: Aspect }> = {
+  instagram: { content: 'feed', aspect: '4:5' },
+  facebook: { content: 'feed', aspect: '1:1' },
+  tiktok: { content: 'reels', aspect: '9:16' },
+  threads: { content: 'feed', aspect: '4:5' },
+  youtube: { content: 'shorts', aspect: '9:16' },
+};
 
 const chip = (active: boolean) =>
   `px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
@@ -119,13 +151,16 @@ export const PromptGenerator: React.FC = () => {
   const [brief, setBrief] = useState('');
   const [kind, setKind] = useState<PromptKind>('video');
   const [model, setModel] = useState<VideoModel>('veo3');
-  const [platform, setPlatform] = useState<VideoPlatform>('reels');
+  // Opens on the same combination the Instagram chip would give you, so nothing looks out of sync.
+  const [platform, setPlatform] = useState<SocialPlatform>('instagram');
+  const [contentType, setContentType] = useState<ContentType>(PLATFORM_PRESET.instagram.content);
   const [duration, setDuration] = useState(8);
-  const [aspect, setAspect] = useState<'9:16' | '16:9' | '1:1'>('9:16');
+  const [aspect, setAspect] = useState<Aspect>(PLATFORM_PRESET.instagram.aspect);
   const [style, setStyle] = useState<VideoStyle>('product');
   const [energy, setEnergy] = useState<VideoEnergy>('hangat');
   const [language, setLanguage] = useState<'id' | 'en'>('id');
   const [withAudio, setWithAudio] = useState(true);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const mutation = useMutation<GeneratePromptResult, unknown, GeneratePromptRequest>({
     mutationFn: (body) => generatePrompt(body),
@@ -142,6 +177,7 @@ export const PromptGenerator: React.FC = () => {
       kind,
       model,
       platform,
+      content_type: contentType,
       duration_seconds: duration,
       aspect,
       style,
@@ -171,27 +207,9 @@ export const PromptGenerator: React.FC = () => {
       </div>
 
       <form onSubmit={submit} className="rounded-3xl border border-[#CBD5E1] bg-white p-6 sm:p-8 shadow-sm space-y-6">
-        <div>
-          <label htmlFor="pg-brief" className="block text-xs font-bold text-[#0F172A] mb-2">
-            Produk atau acara yang mau dibuatkan prompt
-          </label>
-          <textarea
-            id="pg-brief"
-            value={brief}
-            onChange={(e) => setBrief(e.target.value)}
-            rows={3}
-            maxLength={600}
-            placeholder="Contoh: keripik tempe renyah kemasan 250 gram, dijual warung desa, ingin terlihat renyah saat digigit"
-            className="w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus-visible:border-[#2563EB] focus-visible:ring-4 focus-visible:ring-blue-200"
-          />
-          <div className="flex items-center justify-between mt-1.5">
-            <p className="text-[11px] text-slate-500">Sebutkan bahan, ukuran, dan siapa penontonnya bila perlu.</p>
-            <span className="text-[11px] font-mono text-slate-400">{brief.length}/600</span>
-          </div>
-        </div>
-
+        {/* 1 — what to make. Four chips, plain words, no jargon. */}
         <fieldset>
-          <legend className="text-xs font-bold text-[#0F172A] mb-2">Jenis prompt</legend>
+          <legend className="text-xs font-bold text-[#0F172A] mb-2">1. Mau dibuatkan apa?</legend>
           <div className="flex flex-wrap gap-2">
             {KINDS.map((k) => {
               const Icon = k.icon;
@@ -199,97 +217,161 @@ export const PromptGenerator: React.FC = () => {
                 <button key={k.value} type="button" onClick={() => setKind(k.value)} className={chip(kind === k.value)} aria-pressed={kind === k.value}>
                   <Icon className="inline w-3.5 h-3.5 mr-1" />
                   {k.label}
-                  <span className={`ml-1.5 font-medium ${kind === k.value ? 'text-blue-100' : 'text-slate-500'}`}>{k.note}</span>
                 </button>
               );
             })}
           </div>
+          <p className="text-[11px] text-slate-500 mt-1.5">
+            {KINDS.find((k) => k.value === kind)?.note} — bukan hasil gambar, hanya teks prompt yang bisa disalin.
+          </p>
         </fieldset>
 
-        {isVideo && (
-          <fieldset>
-            <legend className="text-xs font-bold text-[#0F172A] mb-2">Model tujuan</legend>
-            <div className="flex flex-wrap gap-2">
-              {MODELS.map((m) => (
-                <button key={m.value} type="button" onClick={() => setModel(m.value)} className={chip(model === m.value)} aria-pressed={model === m.value}>
-                  {m.label}
-                  <span className={`ml-1.5 font-medium ${model === m.value ? 'text-blue-100' : 'text-slate-500'}`}>{m.note}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
+        {/* 2 — the only field a beginner must fill. */}
+        <div>
+          <label htmlFor="pg-brief" className="block text-xs font-bold text-[#0F172A] mb-2">
+            2. Ceritakan produk atau acaranya
+          </label>
+          <textarea
+            id="pg-brief"
+            value={brief}
+            onChange={(e) => setBrief(e.target.value)}
+            rows={3}
+            maxLength={600}
+            placeholder="Contoh: keripik tempe renyah kemasan 250 gram, dijual di warung desa, ingin terlihat renyah saat digigit"
+            className="w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus-visible:border-[#2563EB] focus-visible:ring-4 focus-visible:ring-blue-200"
+          />
+          <div className="flex items-center justify-between mt-1.5">
+            <p className="text-[11px] text-slate-500">Sebutkan bahan, ukuran, dan siapa pembelinya bila perlu.</p>
+            <span className="text-[11px] font-mono text-slate-400">{brief.length}/600</span>
+          </div>
+        </div>
 
-        <div className="grid sm:grid-cols-2 gap-5">
-          <div>
-            <span className="block text-xs font-bold text-[#0F172A] mb-2">Platform</span>
-            <div className="flex flex-wrap gap-2">
-              {PLATFORMS.map((p) => (
-                <button key={p.value} type="button" onClick={() => setPlatform(p.value)} className={chip(platform === p.value)} aria-pressed={platform === p.value}>
-                  {p.label}
-                </button>
-              ))}
-            </div>
+        {/* 3 — where it goes. One tap fills the two choices under it. */}
+        <fieldset className="space-y-3">
+          <legend className="text-xs font-bold text-[#0F172A] mb-2">3. Mau dipakai di mana?</legend>
+          <div className="flex flex-wrap gap-2">
+            {PLATFORMS.map((p) => (
+              <button
+                key={p.value}
+                type="button"
+                onClick={() => {
+                  setPlatform(p.value);
+                  setContentType(PLATFORM_PRESET[p.value].content);
+                  setAspect(PLATFORM_PRESET[p.value].aspect);
+                }}
+                className={chip(platform === p.value)}
+                aria-pressed={platform === p.value}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
-          <div>
-            <span className="block text-xs font-bold text-[#0F172A] mb-2">Rasio</span>
-            <div className="flex flex-wrap gap-2">
-              {ASPECTS.map((a) => (
-                <button key={a.value} type="button" onClick={() => setAspect(a.value)} className={chip(aspect === a.value)} aria-pressed={aspect === a.value}>
-                  {a.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          {isVideo && (
+
+          <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-3.5 space-y-3">
             <div>
-              <span className="block text-xs font-bold text-[#0F172A] mb-2">Durasi (detik)</span>
+              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Bentuk kontennya</span>
               <div className="flex flex-wrap gap-2">
-                {DURATIONS.map((d) => (
-                  <button key={d} type="button" onClick={() => setDuration(d)} className={chip(duration === d)} aria-pressed={duration === d}>
-                    {d}s
+                {CONTENT_TYPES.map((c) => (
+                  <button key={c.value} type="button" onClick={() => setContentType(c.value)} className={chip(contentType === c.value)} aria-pressed={contentType === c.value}>
+                    {c.label}
+                    <span className={`ml-1.5 font-medium ${contentType === c.value ? 'text-blue-100' : 'text-slate-500'}`}>{c.note}</span>
                   </button>
                 ))}
               </div>
             </div>
-          )}
-          <div>
-            <span className="block text-xs font-bold text-[#0F172A] mb-2">Gaya</span>
-            <div className="flex flex-wrap gap-2">
-              {STYLES.map((s) => (
-                <button key={s.value} type="button" onClick={() => setStyle(s.value)} className={chip(style === s.value)} aria-pressed={style === s.value}>
-                  {s.label}
-                </button>
-              ))}
+            <div>
+              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Ukuran gambar / video</span>
+              <div className="flex flex-wrap gap-2">
+                {ASPECTS.map((a) => (
+                  <button key={a.value} type="button" onClick={() => setAspect(a.value)} className={chip(aspect === a.value)} aria-pressed={aspect === a.value}>
+                    {a.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          <div>
-            <span className="block text-xs font-bold text-[#0F172A] mb-2">Tempo</span>
-            <div className="flex flex-wrap gap-2">
-              {ENERGIES.map((en) => (
-                <button key={en.value} type="button" onClick={() => setEnergy(en.value)} className={chip(energy === en.value)} aria-pressed={energy === en.value}>
-                  {en.label}
-                </button>
-              ))}
+        </fieldset>
+
+        {/* 4 — everything else is optional and stays folded away. */}
+        <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5">
+          <button
+            type="button"
+            onClick={() => setAdvancedOpen((open) => !open)}
+            aria-expanded={advancedOpen}
+            aria-controls="pg-advanced"
+            className="flex w-full items-center gap-2 cursor-pointer text-xs font-bold text-[#0F172A]"
+          >
+            <Settings2 className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+            <span>Pengaturan lanjutan (opsional)</span>
+            <ChevronDown className={`w-4 h-4 ml-auto text-slate-500 transition-transform ${advancedOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+          <div id="pg-advanced" hidden={!advancedOpen} className="space-y-4 pt-3">
+            <p className="text-[11px] text-slate-500">
+              Boleh dibiarkan apa adanya. Semua pilihan di sini sudah punya nilai awal yang aman.
+            </p>
+            {isVideo && (
+              <div>
+                <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Model video tujuan</span>
+                <div className="flex flex-wrap gap-2">
+                  {MODELS.map((m) => (
+                    <button key={m.value} type="button" onClick={() => setModel(m.value)} className={chip(model === m.value)} aria-pressed={model === m.value}>
+                      {m.label}
+                      <span className={`ml-1.5 font-medium ${model === m.value ? 'text-blue-100' : 'text-slate-500'}`}>{m.note}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {isVideo && (
+              <div>
+                <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Durasi</span>
+                <div className="flex flex-wrap gap-2">
+                  {DURATIONS.map((d) => (
+                    <button key={d} type="button" onClick={() => setDuration(d)} className={chip(duration === d)} aria-pressed={duration === d}>
+                      {d} detik
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div>
+              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Gaya</span>
+              <div className="flex flex-wrap gap-2">
+                {STYLES.map((st) => (
+                  <button key={st.value} type="button" onClick={() => setStyle(st.value)} className={chip(style === st.value)} aria-pressed={style === st.value}>
+                    {st.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="space-y-2">
-            <span className="block text-xs font-bold text-[#0F172A]">Bahasa prompt</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setLanguage('id')} className={chip(language === 'id')} aria-pressed={language === 'id'}>
-                <Languages className="inline w-3.5 h-3.5 mr-1" aria-hidden="true" />
-                Indonesia
-              </button>
-              <button type="button" onClick={() => setLanguage('en')} className={chip(language === 'en')} aria-pressed={language === 'en'}>
-                Inggris
-              </button>
-              {isVideo && (
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 ml-1">
-                  <input type="checkbox" checked={withAudio} onChange={(e) => setWithAudio(e.target.checked)} className="w-4 h-4 rounded border-[#CBD5E1] text-[#2563EB]" />
-                  <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  Sertakan audio
-                </label>
-              )}
+            <div>
+              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Tempo</span>
+              <div className="flex flex-wrap gap-2">
+                {ENERGIES.map((en) => (
+                  <button key={en.value} type="button" onClick={() => setEnergy(en.value)} className={chip(energy === en.value)} aria-pressed={energy === en.value}>
+                    {en.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Bahasa prompt</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => setLanguage('id')} className={chip(language === 'id')} aria-pressed={language === 'id'}>
+                  <Languages className="inline w-3.5 h-3.5 mr-1" aria-hidden="true" />
+                  Indonesia
+                </button>
+                <button type="button" onClick={() => setLanguage('en')} className={chip(language === 'en')} aria-pressed={language === 'en'}>
+                  Inggris
+                </button>
+                {isVideo && (
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 ml-1">
+                    <input type="checkbox" checked={withAudio} onChange={(e) => setWithAudio(e.target.checked)} className="w-4 h-4 rounded border-[#CBD5E1] text-[#2563EB]" />
+                    <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    Sertakan audio
+                  </label>
+                )}
+              </div>
             </div>
           </div>
         </div>

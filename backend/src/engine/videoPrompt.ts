@@ -19,15 +19,42 @@ export type VideoStyle = (typeof VIDEO_STYLES)[number];
 export const VIDEO_ENERGIES = ['tenang', 'hangat', 'energik'] as const;
 export type VideoEnergy = (typeof VIDEO_ENERGIES)[number];
 
-export const VIDEO_PLATFORMS = ['reels', 'tiktok', 'shorts', 'youtube'] as const;
-export type VideoPlatform = (typeof VIDEO_PLATFORMS)[number];
+/**
+ * Where the result will be published, and what shape it takes there. A platform is a social network
+ * (Instagram, TikTok, ...); Reels and Shorts are content types *inside* a network, which is the distinction the
+ * form used to get wrong. Kept as two lists so the prompt can name both without guessing.
+ */
+export const SOCIAL_PLATFORMS = ['instagram', 'facebook', 'tiktok', 'threads', 'youtube'] as const;
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+export const PLATFORM_LABELS: Record<SocialPlatform, string> = {
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  tiktok: 'TikTok',
+  threads: 'Threads',
+  youtube: 'YouTube',
+};
+
+export const CONTENT_TYPES = ['reels', 'shorts', 'feed', 'story', 'long'] as const;
+export type ContentType = (typeof CONTENT_TYPES)[number];
+export const CONTENT_LABELS: Record<ContentType, string> = {
+  reels: 'Reels',
+  shorts: 'Shorts',
+  feed: 'Feed',
+  story: 'Story',
+  long: 'video panjang',
+};
+
+/** Ratios offered for a prompt: portrait, square, landscape and the three card sizes designers ask for. */
+export const ASPECTS = ['9:16', '16:9', '1:1', '4:5', '3:4', '2:3', '4:3'] as const;
+export type Aspect = (typeof ASPECTS)[number];
 
 export interface VideoPromptInput {
   brief: string;
   model: VideoModel;
-  platform: VideoPlatform;
+  platform: SocialPlatform;
+  content_type: ContentType;
   duration_seconds: number;
-  aspect: '9:16' | '16:9' | '1:1';
+  aspect: Aspect;
   style: VideoStyle;
   energy: VideoEnergy;
   language: 'id' | 'en';
@@ -241,13 +268,18 @@ export function buildVideoPrompt(input: VideoPromptInput): VideoPrompt {
     light: pick(LIGHT_BY_STYLE[input.style], lang),
   }));
 
+  // A Reels/Shorts clip is a different animal from a long upload: the audio bed and the pacing assume it.
+  const shortForm = input.content_type === 'reels' || input.content_type === 'shorts';
+  const whereFor = lang === 'id'
+    ? `untuk ${PLATFORM_LABELS[input.platform]} ${CONTENT_LABELS[input.content_type]}`
+    : `for ${PLATFORM_LABELS[input.platform]} ${CONTENT_LABELS[input.content_type]}`;
   const styleWords = pick(STYLE_WORDS[input.style], lang);
   const energyWords = pick(ENERGY_WORDS[input.energy], lang);
   const audioLine =
     input.with_audio && model.audio
       ? lang === 'id'
-        ? `Audio: suasana ${input.platform === 'tiktok' ? 'riuh pasar yang ramah' : 'ruangan tenang'}, tanpa musik berhak cipta. Dialog (opsional): "Coba sendiri, bedanya terasa."`
-        : `Audio: ${input.platform === 'tiktok' ? 'friendly market ambience' : 'quiet room tone'}, no copyrighted music. Dialogue (optional): "Try it yourself, you can taste the difference."`
+        ? `Audio: suasana ${shortForm ? 'riuh pasar yang ramah' : 'ruangan tenang'}, tanpa musik berhak cipta. Dialog (opsional): "Coba sendiri, bedanya terasa."`
+        : `Audio: ${shortForm ? 'friendly market ambience' : 'quiet room tone'}, no copyrighted music. Dialogue (optional): "Try it yourself, you can taste the difference."`
       : '';
 
   const shotLines = shotList.map(
@@ -297,8 +329,8 @@ export function buildVideoPrompt(input: VideoPromptInput): VideoPrompt {
       // veo3 and generic: one flowing paragraph, which both read as a scene rather than a list.
       body = [
         lang === 'id'
-          ? `Sebuah video ${input.aspect} berdurasi ${duration} detik untuk ${brief}, ${styleWords}, ${energyWords}.`
-          : `A ${input.aspect} video lasting ${duration} seconds about ${brief}, ${styleWords}, ${energyWords}.`,
+          ? `Sebuah video ${input.aspect} berdurasi ${duration} detik ${whereFor}: ${brief}, ${styleWords}, ${energyWords}.`
+          : `A ${input.aspect} video lasting ${duration} seconds ${whereFor}: ${brief}, ${styleWords}, ${energyWords}.`,
         proseShots.join(' '),
         audioLine,
         lang === 'id' ? 'Tanpa teks apa pun di dalam gambar.' : 'No text of any kind inside the frame.',
