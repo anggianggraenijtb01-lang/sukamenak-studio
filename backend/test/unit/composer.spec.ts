@@ -150,6 +150,21 @@ describe('composePrompt', () => {
     expect(out.split('no human, no face, no hands')).toHaveLength(2);
   });
 
+  it('keeps a long description whole up to 1000 characters, not just the first 300', () => {
+    // The form and the API schema both allow 1000; the composer used to cut at 300 and lose the tail silently.
+    const tail = 'cahaya golden hour dari samping kiri, palet amber madu, depth of field dangkal';
+    const body = `${'latar meja kayu hangat, '}${tail}`;
+    const out = composePromptDetailed({ ...poster, remarks: body });
+    const kept = out.prompt;
+    expect(kept).toContain('golden hour');
+    expect(kept).toContain('amber madu');
+
+    const long = Array.from({ length: 60 }, (_, i) => `detail nomor ${i}`).join(', ');
+    const cut = composePromptDetailed({ ...poster, remarks: long });
+    expect(cut.prompt).toContain('detail nomor 50');
+    expect(cut.prompt).not.toContain('detail nomor 59');
+  });
+
   it('routes remarks to slots by keyword and sends the rest to the remarks blank', () => {
     const out = composePromptDetailed({
       ...poster,
@@ -185,7 +200,9 @@ describe('composePrompt', () => {
     expect(out.sources.style).toBe('default');
     expect(out.prompt).toContain('teal');
     expect(out.prompt).not.toContain('forest green');
-    expect(out.prompt).not.toContain('merah');
+    // The colour the creator typed still wins over nothing, but it is not thrown away: it lands in the free
+    // description instead of disappearing (that silence is what made posters come back "belum sesuai").
+    expect(out.prompt).toContain('warna merah');
   });
 
   it('adds the source hint only for values that came from a reference analysis', () => {

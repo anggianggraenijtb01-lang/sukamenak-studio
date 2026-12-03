@@ -149,7 +149,7 @@ export const SLOT_LIBRARY: Record<string, SlotBase> = {
   remarks: {
     label: 'Catatan tambahan',
     type: 'textarea',
-    max_length: 300,
+    max_length: 1000,
     default_value: 'keep the scene clean and uncluttered',
   },
   model: {

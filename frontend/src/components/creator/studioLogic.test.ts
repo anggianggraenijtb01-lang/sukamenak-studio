@@ -9,6 +9,7 @@ import {
   overlaySlots,
   pickDefaultTemplate,
   referenceBadge,
+  remarksAdvice,
   stepOfProgress,
   stepperStates,
   submitBlock,
@@ -195,6 +196,20 @@ describe('stepper mapping', () => {
   it('finishes all four on done and shows where a failure stopped', () => {
     expect(stepperStates({ status: 'done', progress_step: 'done' })).toEqual(['done', 'done', 'done', 'done']);
     expect(stepperStates({ status: 'failed', progress_step: 'generate' })).toEqual(['done', 'done', 'failed', 'pending']);
+  });
+});
+
+describe('remarks advice', () => {
+  it('warns when the description asks the model to draw text, which the app does itself', () => {
+    expect(remarksAdvice('Gunakan tipografi modern dan tebal', '4:5')).toMatch(/ditambahkan otomatis/);
+    expect(remarksAdvice('tambahkan text di bawah', '4:5')).toMatch(/ditambahkan otomatis/);
+    expect(remarksAdvice('latar meja kayu hangat, cahaya golden hour', '4:5')).toBeNull();
+    expect(remarksAdvice('   ', '4:5')).toBeNull();
+  });
+
+  it('warns when the description names another ratio, because the template wins', () => {
+    expect(remarksAdvice('poster vertikal 9:16, subjek di tengah', '4:5')).toMatch(/9:16.*4:5/);
+    expect(remarksAdvice('poster 4:5, subjek di tengah', '4:5')).toBeNull();
   });
 });
 

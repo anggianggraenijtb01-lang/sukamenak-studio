@@ -94,6 +94,28 @@ export function buildSlotValues(template: Pick<TemplateDetail, 'slots'>, values:
   return out;
 }
 
+// ---- remarks advice --------------------------------------------------------------------------------------
+
+/** Words the pipeline deletes on purpose: the application draws the text itself, the model never does. */
+const TYPOGRAPHY_WORD = /\b(teks|tipografi|font|headline|caption|lettering|typography|text)\b/i;
+const RATIO_MENTION = /\b\d{1,2}:\d{1,2}\b/;
+
+/**
+ * What is wrong with the free description, in the creator's words, or `null` when it is fine.
+ * Both hints describe something the pipeline silently undoes, which is why the poster comes back "belum sesuai".
+ */
+export function remarksAdvice(remarks: string, aspectRatio: string): string | null {
+  if (!remarks.trim()) return null;
+  if (TYPOGRAPHY_WORD.test(remarks)) {
+    return 'Tulisan pada gambar ditambahkan otomatis oleh aplikasi, jadi kata seperti "teks", "tipografi", atau "font" dibuang dari deskripsi. Cukup jelaskan visualnya.';
+  }
+  const ratio = RATIO_MENTION.exec(remarks)?.[0];
+  if (ratio && ratio !== aspectRatio) {
+    return `Deskripsi menyebut rasio ${ratio}, padahal template ini ${aspectRatio}. Rasio selalu mengikuti template.`;
+  }
+  return null;
+}
+
 // ---- consent ---------------------------------------------------------------------------------------------
 
 /** Photos of people need an explicit consent: the server demands it for a human-model template in any mode. */

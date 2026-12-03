@@ -28,6 +28,7 @@ import {
   overlaySlots,
   pickDefaultTemplate,
   referenceBadge,
+  remarksAdvice,
   slotFieldName,
   submitBlock,
   validateSubmission,
@@ -295,6 +296,7 @@ export const StudioGenerator: React.FC = () => {
 
                   <RemarksField
                     value={remarks}
+                    advice={remarksAdvice(remarks, ratio)}
                     onChange={(v) => {
                       setRemarks(v);
                       setFieldErrors((prev) => {

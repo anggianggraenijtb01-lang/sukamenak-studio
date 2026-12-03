@@ -73,7 +73,9 @@ const NEGATIVE: Record<Subject, string> = {
   human_model: 'no watermark, no logo, no signage, no glyphs, natural anatomy, no extra fingers, no blur',
 };
 
-const DEFAULT_MAX_REMARK = 300;
+/** Same ceiling as `remarks` on a template slot and as `MAX_REMARKS_LENGTH` in the studio form. */
+export const MAX_REMARK_LENGTH = 1000;
+const DEFAULT_MAX_REMARK = MAX_REMARK_LENGTH;
 const DEFAULT_MAX_VALUE = 200;
 const FALLBACK_VALUE = 'as appropriate to the subject';
 const ASPECT_RE = /^\d{1,2}:\d{1,2}$/;
@@ -161,8 +163,12 @@ export function composePromptDetailed(input: ComposeInput): ComposeResult {
 
   const sources: Record<string, ValueSource> = {};
   const resolved: string[] = [];
+  /** Text the keyword router sent to a slot that was already filled by hand: it belongs to the description. */
+  const spill: string[] = [];
   for (const slot of blankSlots) {
-    const max = Math.min(slot.max_length ?? DEFAULT_MAX_VALUE, DEFAULT_MAX_VALUE * 2);
+    // The free description is not a one-line slot: it keeps the full `MAX_REMARK_LENGTH`, not the 400-char
+    // ceiling that guards the other values.
+    const max = slot.key === 'remarks' ? maxRemark : Math.min(slot.max_length ?? DEFAULT_MAX_VALUE, DEFAULT_MAX_VALUE * 2);
     const explicit = cleanValue(input.slotValues?.[slot.key], max, blockedTerms);
     const fromRemarks = cleanValue(remarkValues[slot.key], max, blockedTerms);
     const fromAnalysis = cleanValue(input.analysis?.[slot.key], max, blockedTerms);
@@ -172,6 +178,9 @@ export function composePromptDetailed(input: ComposeInput): ComposeResult {
     if (explicit) {
       value = explicit;
       sources[slot.key] = 'explicit';
+      // A creator who picks "warm golden-hour light" and also writes "cahaya sore dari jendela" means both.
+      // The explicit value keeps the slot, and the sentence survives in the free description.
+      if (fromRemarks) spill.push(fromRemarks);
     } else if (fromRemarks) {
       value = fromRemarks;
       sources[slot.key] = 'remarks';
@@ -189,6 +198,11 @@ export function composePromptDetailed(input: ComposeInput): ComposeResult {
     } else {
       value = FALLBACK_VALUE;
       sources[slot.key] = 'fallback';
+    }
+    // The description slot collects everything the router could not place, so nothing is lost on the way.
+    if (slot.key === 'remarks' && spill.length > 0) {
+      value = [value, ...spill].filter(Boolean).join('; ').slice(0, max).trim();
+      spill.length = 0;
     }
     resolved.push(value);
   }
