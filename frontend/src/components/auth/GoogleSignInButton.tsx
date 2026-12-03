@@ -12,7 +12,15 @@ interface GoogleCredentialResponse {
 }
 
 interface GoogleIdentityServices {
-  initialize(config: { client_id: string; callback: (response: GoogleCredentialResponse) => void; auto_select?: boolean }): void;
+  initialize(config: {
+    client_id: string;
+    callback: (response: GoogleCredentialResponse) => void;
+    auto_select?: boolean;
+    /** Uses FedCM instead of the iframe/cookie handshake, which hangs at accounts.google.com/gsi/transform. */
+    use_fedcm_for_button?: boolean;
+    /** Lets the handshake survive Chrome's third-party cookie restrictions. */
+    itp_support?: boolean;
+  }): void;
   renderButton(element: HTMLElement, options: Record<string, unknown>): void;
 }
 
@@ -62,6 +70,11 @@ export const GoogleSignInButton: React.FC<{ onCredential: (credential: string) =
       if (!gis) return;
       gis.initialize({
         client_id: clientId,
+        // Chrome's third-party cookie rules make the default iframe handshake stall on
+        // accounts.google.com/gsi/transform, especially inside an in-app browser. FedCM keeps the
+        // account chooser on our own origin; itp_support covers browsers without FedCM.
+        use_fedcm_for_button: true,
+        itp_support: true,
         callback: (response) => {
           if (response.credential) callback.current(response.credential);
         },

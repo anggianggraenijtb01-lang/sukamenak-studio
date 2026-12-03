@@ -30,7 +30,12 @@ describe('GoogleSignInButton', () => {
 
     expect(screen.getByTestId('google-signin')).toBeTruthy();
     expect(gis.initialize).toHaveBeenCalledWith(
-      expect.objectContaining({ client_id: 'client-123.apps.googleusercontent.com' }),
+      expect.objectContaining({
+        client_id: 'client-123.apps.googleusercontent.com',
+        // Without these the iframe handshake stalls on accounts.google.com/gsi/transform in Chrome.
+        use_fedcm_for_button: true,
+        itp_support: true,
+      }),
     );
     expect(gis.renderButton).toHaveBeenCalledTimes(1);
   });
