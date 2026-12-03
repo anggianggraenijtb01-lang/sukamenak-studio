@@ -2,8 +2,10 @@ import { env } from '../../config/env.js';
 import { query, queryOne } from '../../db/pool.js';
 import { assertCoreBodyUsable } from '../../engine/placeholderCorePrompt.js';
 import { composePromptDetailed } from '../../engine/promptComposer.js';
+import { translateBriefToEnglish } from '../../engine/translateBrief.js';
 import { corePromptAad, decryptWithCoreKey, encryptWithCoreKey, finalPromptAad } from '../../lib/coreCipher.js';
 import { AppError } from '../../lib/errors.js';
+import { logger } from '../../lib/logger.js';
 import { stringValues, type PipelineContext } from '../context.js';
 
 interface CorePromptRow {
@@ -11,6 +13,24 @@ interface CorePromptRow {
   body_ciphertext: Buffer;
   body_iv: Buffer;
   body_auth_tag: Buffer;
+}
+
+/**
+ * The creator's free description, rewritten in English when a text model is configured. The model
+ * never sees the description verbatim otherwise (`FLUX.1 schnell` does not know `sate ayam`), and a
+ * failed translation is not an error: the brief stays as written.
+ */
+async function englishBrief(ctx: PipelineContext): Promise<string | null> {
+  const brief = ctx.gen.remarks?.trim();
+  if (!brief) return null;
+  const started = Date.now();
+  const translated = await translateBriefToEnglish(brief, ctx.signal);
+  if (!translated) return brief;
+  logger.debug(
+    { generation_id: ctx.gen.id, model_name: translated.model, duration_ms: Date.now() - started },
+    'brief rewritten in English',
+  );
+  return translated.text;
 }
 
 /**
@@ -33,6 +53,10 @@ export async function runCompose(ctx: PipelineContext, analysis: Record<string, 
   // The active core prompt can still be the committed stand-in; production refuses to generate from it.
   assertCoreBodyUsable(coreBody, env.NODE_ENV);
 
+  // The image models do not read Indonesian; the text model rewrites the brief in English first and
+  // any failure keeps the creator's own words (the composer handles both).
+  const remarks = await englishBrief(ctx);
+
   const { prompt } = composePromptDetailed({
     coreBody,
     slots: ctx.template.slots.map((s) => ({
@@ -45,7 +69,7 @@ export async function runCompose(ctx: PipelineContext, analysis: Record<string, 
       source_hint: s.source_hint,
     })),
     slotValues: stringValues(ctx.gen.slot_values),
-    remarks: ctx.gen.remarks,
+    remarks,
     subject: ctx.gen.subject,
     aspectRatio: ctx.template.aspect_ratio,
     analysis,
