@@ -124,4 +124,12 @@ describe('POST /auth/google', () => {
     expect(res.status).toBe(401);
     expect(res.body.error_code).toBe('INVALID_CREDENTIALS');
   });
+
+  it('lets the browser load the Google script and frame through the CSP', async () => {
+    const res = await api().get('/api/v1/health');
+    const csp = String(res.headers['content-security-policy'] ?? '');
+    expect(csp).toMatch(/script-src[^;]*https:\/\/accounts\.google\.com/);
+    expect(csp).toMatch(/frame-src[^;]*https:\/\/accounts\.google\.com/);
+    expect(csp).toMatch(/img-src[^;]*googleusercontent\.com/);
+  });
 });

@@ -48,7 +48,21 @@ export function createApp(): Express {
       autoLogging: { ignore: (req) => (req.url ?? '').startsWith('/api/v1/health') },
     }),
   );
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  // Google Identity Services loads a script from accounts.google.com and renders the button inside its own
+  // frame; the default `script-src 'self'` blocks both, and the login page shows the divider with no button.
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          'script-src': ["'self'", 'https://accounts.google.com'],
+          'frame-src': ["'self'", 'https://accounts.google.com'],
+          'img-src': ["'self'", 'data:', 'https://*.googleusercontent.com', 'https://www.gstatic.com'],
+          'connect-src': ["'self'", 'https://accounts.google.com'],
+        },
+      },
+    }),
+  );
   app.use(
     cors({
       origin: (origin, callback) => {
