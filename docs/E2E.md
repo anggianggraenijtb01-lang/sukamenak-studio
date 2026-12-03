@@ -23,6 +23,8 @@ Yang diuji:
 |---|---|---|
 | `creator-flow` | daftar → studio → buat poster → unduh | unduhan berakhir dengan berkas gambar |
 | `admin-flow` | masuk sebagai admin → ganti model default | **< 120 detik** (target plan fase H) |
+| `request-budget` | buka halaman creator | **≤ 1 `GET /me`** per navigasi |
+| `two-step` | isi deskripsi → kotak "Versi Inggris" → klik kedua | **0** `POST /generations` sebelum dikonfirmasi, lalu `remarks` = teks Inggris. `/prompts/translate` di-stub |
 
 ### Cara kerjanya
 
