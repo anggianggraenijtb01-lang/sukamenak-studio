@@ -151,6 +151,33 @@ export function buildGenerationRequest(input: GenerationRequestInput): CreateGen
   return body;
 }
 
+// ---- description -> English for the image model -----------------------------------------------------------
+
+export interface BriefTranslation {
+  /** The English text the image model will read. */
+  text: string;
+  /** The description it was made from, so an edited description makes it stale instead of silently wrong. */
+  from: string;
+}
+
+/**
+ * The image model does not read Indonesian, so the studio asks `POST /prompts/translate` for an English copy and
+ * shows it to the creator before spending a generation. Nothing to do when there is no description, or when the
+ * English copy already belongs to the current text.
+ */
+export function needsBriefTranslation(input: { remarks: string; translation: BriefTranslation | null }): boolean {
+  const remarks = input.remarks.trim();
+  if (!remarks) return false;
+  return !input.translation || input.translation.from !== remarks;
+}
+
+/** What goes into `remarks`: the confirmed English copy when it belongs to this text, otherwise the typed words. */
+export function briefForModel(input: { remarks: string; translation: BriefTranslation | null }): string {
+  const remarks = input.remarks.trim();
+  if (!input.translation || input.translation.from !== remarks) return remarks;
+  return input.translation.text.trim().slice(0, MAX_REMARKS_LENGTH);
+}
+
 // ---- submit gate -----------------------------------------------------------------------------------------
 
 export type SubmitBlock = 'no_template' | 'daily_limit' | 'consent' | 'generating';

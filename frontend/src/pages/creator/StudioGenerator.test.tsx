@@ -56,6 +56,8 @@ const finishedPoster = (id: string, title: string, over: Record<string, unknown>
 interface Backend {
   remaining: number;
   generationBodies: unknown[];
+  translateBodies: unknown[];
+  translateAnswer: () => Response;
   generationAnswer: () => Response;
 }
 
@@ -63,6 +65,8 @@ function stubBackend(over: Partial<Backend> = {}) {
   const state: Backend = {
     remaining: 5,
     generationBodies: [],
+    translateBodies: [],
+    translateAnswer: () => ok({ translated: 'chicken satay skewers with peanut sauce', source: 'model', model_name: 'stub' }),
     generationAnswer: () => res(202, { status: 'success', message: 'ok', data: { id: 'g1', status: 'queued' } }),
     ...over,
   };
@@ -76,6 +80,10 @@ function stubBackend(over: Partial<Backend> = {}) {
     if (path === '/templates') return ok([productList, humanList]);
     if (path.startsWith('/templates/')) return ok(details[decodeURIComponent(path.slice('/templates/'.length))]);
     if (path === '/prompts/analyze') return ok({ score: 70, word_count: 5, char_count: 30, breakdown: {}, filler_words: [], repeated_terms: [], covered_aspects: [], missing_aspects: [], suggestions: [] });
+    if (path === '/prompts/translate' && method === 'POST') {
+      state.translateBodies.push(JSON.parse(String(init?.body)));
+      return state.translateAnswer();
+    }
     if (path === '/generations' && init?.method === 'POST') {
       state.generationBodies.push(JSON.parse(String(init.body)));
       return state.generationAnswer();
@@ -105,7 +113,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const submitButton = () => screen.getByRole('button', { name: /Buat Poster Instan|Sedang Memproses/ }) as HTMLButtonElement;
+const submitButton = () => screen.getByRole('button', { name: /Buat Poster|Sedang Memproses|Menerjemahkan/ }) as HTMLButtonElement;
 
 describe('StudioGenerator', () => {
   it('builds the form from the template and offers text-to-image only', async () => {
@@ -197,6 +205,42 @@ describe('StudioGenerator', () => {
     fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Hai' } });
     fireEvent.click(submitButton());
     expect(await screen.findByText('Terlalu panjang dari server')).toBeTruthy();
+  });
+
+  it('asks for the English description first, then generates with it', async () => {
+    const backend = stubBackend();
+    renderStudio('/creator/studio?template=poster-promo-produk');
+    fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'sate ayam' } });
+    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Sate Enak' } });
+    fireEvent.change(screen.getByLabelText(/Deskripsi Visual/), { target: { value: 'sate ayam bumbu kacang, meja kayu' } });
+
+    fireEvent.click(submitButton());
+
+    await waitFor(() => expect(backend.translateBodies).toEqual([{ text: 'sate ayam bumbu kacang, meja kayu' }]));
+    const english = (await screen.findByLabelText(/Deskripsi dalam bahasa Inggris/)) as HTMLTextAreaElement;
+    expect(english.value).toBe('chicken satay skewers with peanut sauce');
+    // The generation is not spent until the creator confirms the English text.
+    expect(backend.generationBodies).toHaveLength(0);
+
+    fireEvent.click(submitButton());
+
+    await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
+    expect(backend.generationBodies[0]).toMatchObject({ remarks: 'chicken satay skewers with peanut sauce' });
+    expect(backend.translateBodies).toHaveLength(1);
+  });
+
+  it('generates on the typed words when there is no English copy to confirm', async () => {
+    const backend = stubBackend({
+      translateAnswer: () => ok({ translated: 'sate ayam bumbu kacang', source: 'none', model_name: null }),
+    });
+    renderStudio('/creator/studio?template=poster-promo-produk');
+    fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'sate ayam' } });
+    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Sate Enak' } });
+    fireEvent.change(screen.getByLabelText(/Deskripsi Visual/), { target: { value: 'sate ayam bumbu kacang' } });
+    fireEvent.click(submitButton());
+    await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
+    expect(backend.generationBodies[0]).toMatchObject({ remarks: 'sate ayam bumbu kacang' });
+    expect(screen.queryByLabelText(/Deskripsi dalam bahasa Inggris/)).toBeNull();
   });
 
   it('has no reference upload control at all', async () => {

@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Loader2, RotateCcw, Sliders, Sparkles, ImageIcon, UserCheck } from 'lucide-react';
 import { useMe } from '../../auth/AuthProvider';
-import { createGeneration, getTemplate, listTemplates } from '../../api/creator';
+import { createGeneration, getTemplate, listTemplates, translateBrief } from '../../api/creator';
 import { fileUrl } from '../../api/client';
 import { getErrorMessage, isApiError } from '../../api/errors';
 import { queryKeys } from '../../api/queryKeys';
@@ -21,9 +21,11 @@ import { ErrorBlock, FieldError, LoadingBlock } from '../../components/creator/S
 import {
   MAX_REMARKS_LENGTH,
   SUBMIT_BLOCK_HINTS,
+  briefForModel,
   buildGenerationRequest,
   imageSlots,
   initialSlotValues,
+  needsBriefTranslation,
   needsConsent,
   overlaySlots,
   pickDefaultTemplate,
@@ -32,6 +34,7 @@ import {
   slotFieldName,
   submitBlock,
   validateSubmission,
+  type BriefTranslation,
 } from '../../components/creator/studioLogic';
 import { TemplatePicker } from '../../components/creator/TemplatePicker';
 
@@ -103,6 +106,10 @@ export const StudioGenerator: React.FC = () => {
   const [generationId, setGenerationId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  // The English copy of the description that the image model will actually read. `from` keeps it tied to one
+  // description: editing the description makes it stale and asks again instead of sending the wrong text.
+  const [translation, setTranslation] = useState<BriefTranslation | null>(null);
+  const [translating, setTranslating] = useState(false);
   const polling = useGenerationPolling(generationId);
   const generation = generationId ? polling.generation : undefined;
   const generating = submitting || (!!generationId && !polling.isFinished && polling.isPolling);
@@ -150,11 +157,31 @@ export const StudioGenerator: React.FC = () => {
       return;
     }
 
+    // Step 1: the description goes to the text model first, so the creator reads the English text the image
+    // model will be given (and can correct it) before a generation is spent. Any failure falls through to
+    // sending the typed words, which is what the API did before this step existed.
+    if (needsBriefTranslation({ remarks, translation })) {
+      setTranslating(true);
+      try {
+        const brief = await translateBrief({ text: remarks.trim() });
+        if (brief.source === 'model') {
+          setTranslation({ text: brief.translated.slice(0, MAX_REMARKS_LENGTH), from: remarks.trim() });
+          return;
+        }
+      } catch {
+        // No translation is not an error: the generation still runs on the creator's own words.
+      } finally {
+        setTranslating(false);
+      }
+    }
+
     submittingRef.current = true;
     setSubmitting(true);
     setGenerationId(null);
     try {
-      const created = await createGeneration(buildGenerationRequest({ template, values, remarks, consent }));
+      const created = await createGeneration(
+        buildGenerationRequest({ template, values, remarks: briefForModel({ remarks, translation }), consent }),
+      );
       setGenerationId(created.id);
       void queryClient.invalidateQueries({ queryKey: queryKeys.me });
     } catch (err) {
@@ -185,6 +212,8 @@ export const StudioGenerator: React.FC = () => {
   };
 
   const ratio = template?.aspect_ratio ?? '4:5';
+  // The English copy on screen belongs to the description as it is right now; an edited description hides it.
+  const showingTranslation = !!translation && translation.from === remarks.trim();
   const ratioValue = aspectRatioValue(ratio);
   const previewUrl = resultUrl ?? (template?.preview_url ? fileUrl(template.preview_url) : null);
   const displayedProblem = failed ? failed.error_code : submitProblem?.code;
@@ -309,6 +338,42 @@ export const StudioGenerator: React.FC = () => {
                   >
                     <CompactnessBar state={analysis} />
                   </RemarksField>
+
+                  {showingTranslation && translation && (
+                    <div className="rounded-2xl bg-[#F0F9FF] border border-[#BAE6FD] p-4 space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[11px] font-black uppercase tracking-wider text-[#0369A1]">
+                          Versi Inggris untuk model gambar
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTranslation(null);
+                            document.querySelector<HTMLElement>('[data-field="remarks"]')?.focus();
+                          }}
+                          className="text-[11px] font-semibold text-slate-500 underline cursor-pointer hover:text-[#0369A1]"
+                        >
+                          Ubah deskripsi
+                        </button>
+                      </div>
+                      <textarea
+                        data-field="english-brief"
+                        rows={4}
+                        value={translation.text}
+                        maxLength={MAX_REMARKS_LENGTH}
+                        disabled={generating || translating}
+                        aria-label="Deskripsi dalam bahasa Inggris untuk model gambar"
+                        onChange={(e) => setTranslation((prev) => (prev ? { ...prev, text: e.target.value } : prev))}
+                        className="w-full p-3 rounded-xl bg-white border border-[#7DD3FC] text-xs text-[#0F172A] leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-[#0284C7] transition-all disabled:opacity-60"
+                      />
+                      <div className="flex items-start justify-between gap-3 text-[11px] text-slate-500">
+                        <span>Model gambar membaca teks ini. Tulisan pada poster tetap diambil dari isian di atas.</span>
+                        <span className="font-mono whitespace-nowrap">
+                          {translation.text.length}/{MAX_REMARKS_LENGTH}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
 
@@ -339,12 +404,22 @@ export const StudioGenerator: React.FC = () => {
                 )}
                 <button
                   type="submit"
-                  disabled={!!block || !template}
-                  aria-disabled={!!block || !template}
+                  disabled={!!block || !template || translating}
+                  aria-disabled={!!block || !template || translating}
                   className="w-full py-4 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-blue-500/25 transition-all hover:shadow-2xl hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer disabled:opacity-60 disabled:pointer-events-none"
                 >
-                  {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : failed ? <RotateCcw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
-                  <span>{generating ? 'Sedang Memproses Poster...' : failed ? 'Coba Lagi' : 'Buat Poster Instan'}</span>
+                  {generating || translating ? <Loader2 className="w-4 h-4 animate-spin" /> : failed ? <RotateCcw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+                  <span>
+                    {translating
+                      ? 'Menerjemahkan Deskripsi...'
+                      : generating
+                        ? 'Sedang Memproses Poster...'
+                        : failed
+                          ? 'Coba Lagi'
+                          : showingTranslation
+                            ? 'Buat Poster dengan Deskripsi Ini'
+                            : 'Buat Poster Instan'}
+                  </span>
                 </button>
                 {blockedHint && (
                   <p role="status" className="text-[11px] text-center font-semibold text-slate-500">

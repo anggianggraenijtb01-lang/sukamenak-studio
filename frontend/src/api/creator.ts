@@ -18,6 +18,8 @@ import type {
   HealthResponse,
   ImprovePromptRequest,
   ImprovePromptResponse,
+  TranslateBriefRequest,
+  TranslateBriefResponse,
   LibraryReference,
   LibraryReferencesQuery,
   MeResponse,
@@ -129,6 +131,13 @@ export const analyzePrompt = (body: AnalyzePromptRequest, signal?: AbortSignal) 
 /** `POST /prompts/improve`: rate limited (10/min). Blocked terms answer `CONTENT_POLICY_VIOLATION`. */
 export const improvePrompt = (body: ImprovePromptRequest, signal?: AbortSignal) =>
   apiClient.post<ImprovePromptResponse>('/prompts/improve', body, signal);
+
+/**
+ * `POST /prompts/translate`: the English version of an Indonesian brief, shown to the creator before the studio
+ * spends a generation. Same limiter as `/improve`; `source: 'none'` means keep your own words.
+ */
+export const translateBrief = (body: TranslateBriefRequest, signal?: AbortSignal) =>
+  apiClient.post<TranslateBriefResponse>('/prompts/translate', body, signal);
 
 export const listPrompts = (query?: PageParams, signal?: AbortSignal): Promise<Page<SavedPrompt>> =>
   apiClient.getPage<SavedPrompt>('/prompts', query, signal);

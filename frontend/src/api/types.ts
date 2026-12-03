@@ -392,6 +392,18 @@ export interface ImprovePromptResponse {
   suggestions: string[];
 }
 
+export interface TranslateBriefRequest {
+  /** 5 to 1000 characters, the same ceiling as the studio's description field. */
+  text: string;
+}
+
+/** `source: 'none'` means "keep your own words": no text model answered, or the brief is already English. */
+export interface TranslateBriefResponse {
+  translated: string;
+  source: 'model' | 'none';
+  model_name: string | null;
+}
+
 export interface SavedPrompt {
   id: Uuid;
   title: string;

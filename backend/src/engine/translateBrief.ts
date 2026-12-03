@@ -37,8 +37,27 @@ export interface TranslatedBrief {
   model: string;
 }
 
+/**
+ * Words that mark an English brief. Only used to skip the call: translating English to English costs 20 s
+ * and buys nothing, and the studio already sends the rewritten text after the user confirms it.
+ */
+const ENGLISH_MARKERS = new Set([
+  'the', 'a', 'an', 'of', 'with', 'and', 'or', 'on', 'in', 'at', 'from', 'for', 'to', 'by',
+  'background', 'lighting', 'light', 'view', 'angle', 'shot', 'style', 'colour', 'color', 'warm', 'cool',
+  'table', 'wooden', 'space', 'left', 'right', 'top', 'bottom', 'soft', 'bright', 'empty', 'frame',
+]);
+
+/** True when the brief already reads as English, so the model has nothing to translate. */
+export function looksEnglish(text: string): boolean {
+  const words = text.toLowerCase().match(/[a-z]{2,}/g) ?? [];
+  if (words.length === 0) return false;
+  const hits = words.filter((w) => ENGLISH_MARKERS.has(w)).length;
+  return hits >= 2 && hits / words.length >= 0.1;
+}
+
 /** Rewrites an Indonesian brief in English, or null when no text model answers. Cached per exact text. */
 export async function translateBriefToEnglish(text: string, signal?: AbortSignal): Promise<TranslatedBrief | null> {
+  if (looksEnglish(text)) return null;
   const key = createHash('sha256').update(text).digest('hex');
   const cached = cache.get(key);
   if (cached) return { text: cached, model: 'cache' };

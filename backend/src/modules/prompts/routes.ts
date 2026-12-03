@@ -11,6 +11,7 @@ import {
   idParams,
   improveSchemas,
   listPromptsSchemas,
+  translateSchemas,
   updatePromptSchemas,
   videoPromptSchemas,
 } from './schemas.js';
@@ -31,6 +32,13 @@ promptsRouter.post('/analyze', validate(analyzeSchemas), (req, res) => {
 promptsRouter.post('/improve', improveLimiter, validate(improveSchemas), async (req, res) => {
   const { body } = getValid(req, improveSchemas);
   ok(res, await service.improve(req.user!.id, body.text), 'Prompt diperbaiki');
+});
+
+// The studio translates the creator's description before spending a generation, so the creator can read the
+// English text the image model will be given. Same limiter: it calls a provider and writes nothing.
+promptsRouter.post('/translate', improveLimiter, validate(translateSchemas), async (req, res) => {
+  const { body } = getValid(req, translateSchemas);
+  ok(res, await service.translateBrief(body.text), 'Deskripsi siap dipakai model gambar');
 });
 
 // A video prompt asks the same question as /improve, so it shares that limiter. Nothing is rendered here.

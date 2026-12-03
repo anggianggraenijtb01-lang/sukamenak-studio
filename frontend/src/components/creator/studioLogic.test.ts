@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { TemplateDetail, TemplateSlot } from '../../api/types';
 import {
   buildGenerationRequest,
+  briefForModel,
   buildSlotValues,
   imageSlots,
   initialSlotValues,
+  needsBriefTranslation,
   needsConsent,
   overlaySlots,
   pickDefaultTemplate,
@@ -217,5 +219,31 @@ describe('honest reference badge', () => {
   it('says whether the reference was really used', () => {
     expect(referenceBadge({ used_reference_image: true, reference_count_used: 2 })).toBe('Referensi: Dipakai langsung (2)');
     expect(referenceBadge({ used_reference_image: false, reference_count_used: 0 })).toBe('Teks saja');
+  });
+});
+
+describe('English brief for the image model', () => {
+  const translation = { text: 'chicken satay skewers with peanut sauce', from: 'sate ayam bumbu kacang' };
+
+  it('translates once per description, then reuses the confirmed copy', () => {
+    expect(needsBriefTranslation({ remarks: 'sate ayam bumbu kacang', translation: null })).toBe(true);
+    expect(needsBriefTranslation({ remarks: 'sate ayam bumbu kacang', translation })).toBe(false);
+    expect(briefForModel({ remarks: 'sate ayam bumbu kacang', translation })).toBe('chicken satay skewers with peanut sauce');
+  });
+
+  it('asks again after the creator edits the description', () => {
+    expect(needsBriefTranslation({ remarks: 'sate ayam bumbu kacang, tambah lontong', translation })).toBe(true);
+    expect(briefForModel({ remarks: 'sate ayam bumbu kacang, tambah lontong', translation })).toBe('sate ayam bumbu kacang, tambah lontong');
+  });
+
+  it('does nothing for an empty description, and ignores the copy of another one', () => {
+    expect(needsBriefTranslation({ remarks: '   ', translation: null })).toBe(false);
+    expect(briefForModel({ remarks: '', translation })).toBe('');
+  });
+
+  it('sends the edited English text, capped at the field ceiling', () => {
+    const edited = { text: 'x'.repeat(1200), from: 'sate ayam' };
+    expect(needsBriefTranslation({ remarks: 'sate ayam', translation: edited })).toBe(false);
+    expect(briefForModel({ remarks: 'sate ayam', translation: edited })).toHaveLength(1000);
   });
 });

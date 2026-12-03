@@ -169,3 +169,38 @@ describe('/prompts CRUD', () => {
     expect(blocked.body.error_code).toBe('CONTENT_POLICY_VIOLATION');
   });
 });
+
+describe('POST /prompts/translate', () => {
+  afterEach(() => registerProvider(mockProvider));
+
+  const call = (token: string, body: unknown) => api().post('/api/v1/prompts/translate').set(bearer(token)).send(body as object);
+
+  it('requires authentication and a brief between 5 and 1000 characters', async () => {
+    expect((await api().post('/api/v1/prompts/translate').send({ text: COMPACT })).status).toBe(401);
+    const user = await registerUser();
+    expect((await call(user.accessToken, { text: 'ayam' })).status).toBe(400);
+    expect((await call(user.accessToken, { text: 'sate '.repeat(250) })).status).toBe(400);
+  });
+
+  it('leaves an English brief alone instead of paying for a translation', async () => {
+    const user = await registerUser();
+    const english = 'Chicken satay on a wooden table with warm window light and empty space on the right for the headline';
+    const res = await call(user.accessToken, { text: english });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ translated: english, source: 'none', model_name: null });
+  });
+
+  it('keeps the creator\'s own words when the only text model is the mock', async () => {
+    const user = await registerUser();
+    const res = await call(user.accessToken, { text: COMPACT });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ translated: COMPACT, source: 'none', model_name: null });
+  });
+
+  it('rejects a brief that breaks the content policy', async () => {
+    const user = await registerUser();
+    const res = await call(user.accessToken, { text: 'jual narkoba murah di meja kayu' });
+    expect(res.status).toBe(422);
+    expect(res.body.error_code).toBe('CONTENT_POLICY_VIOLATION');
+  });
+});

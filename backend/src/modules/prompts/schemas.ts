@@ -7,6 +7,11 @@ const promptText = z.string().trim().min(1, 'Teks wajib diisi').max(4000, 'Maksi
 export const analyzeSchemas = { body: z.object({ text: promptText }) };
 export const improveSchemas = { body: z.object({ text: promptText }) };
 
+/** Same ceiling as the studio's description field (`MAX_REMARKS_LENGTH`). */
+export const translateSchemas = {
+  body: z.object({ text: z.string().trim().min(5, 'Ceritakan minimal 5 karakter').max(1000, 'Maksimal 1000 karakter') }),
+};
+
 export const idParams = { params: z.object({ id: z.string().uuid() }) };
 
 export const listPromptsSchemas = {

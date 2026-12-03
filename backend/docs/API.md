@@ -170,6 +170,7 @@ tester without a mail account reads the link.
 |---|---|---|
 | `POST /prompts/analyze` | `{ text (1-4000) }` | Deterministic analysis: `{ score, word_count, char_count, breakdown, filler_words, repeated_terms, covered_aspects, missing_aspects, suggestions }`. |
 | `POST /prompts/improve` | `{ text }` | `{ improved_text, score_before, score_after, source: "model" \| "heuristic", suggestions }`. Falls back to the heuristic when no text model works. Blocked terms: `CONTENT_POLICY_VIOLATION`. |
+| `POST /prompts/translate` | `{ text (5-1000) }` | `{ translated, source: "model" \| "none", model_name }`. Rewrites an Indonesian brief in English for the image model; the studio shows it to the creator before spending a generation. `source: "none"` means keep your own words — no text model answered, or the brief is already English. Same limiter as `/prompts/improve`; nothing is stored. Blocked terms: `CONTENT_POLICY_VIOLATION`. |
 | `GET /prompts?page=&limit=(<=50)` | | Paginated saved prompts `{ id, title, body, source, created_at, updated_at }`. |
 | `POST /prompts` | `{ title, body, source?: "manual" \| "imported" }` | **201** the prompt. Max 200 per user. |
 | `GET /prompts/:id`, `PATCH /prompts/:id` (`{ title?, body? }`), `DELETE /prompts/:id` | | Own prompts only; other users' ids answer 404. |
