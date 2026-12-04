@@ -78,6 +78,10 @@ export async function runCompose(ctx: PipelineContext, analysis: Record<string, 
     blockedTerms: ctx.blockedTerms,
   });
 
+  // Length only: the prompt itself stays in memory. Workers AI rejects more than 2048 characters, so this line
+  // is what tells a "the model refused" report apart from a provider outage.
+  logger.debug({ generation_id: ctx.gen.id, chars: prompt.length }, 'prompt composed');
+
   const enc = encryptWithCoreKey(prompt, finalPromptAad(ctx.gen.id));
   await query(
     'UPDATE generations SET final_prompt_ciphertext = $2, final_prompt_iv = $3, final_prompt_auth_tag = $4 WHERE id = $1',

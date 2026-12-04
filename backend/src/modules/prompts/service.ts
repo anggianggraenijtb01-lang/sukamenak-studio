@@ -5,6 +5,7 @@ import { analyzePrompt, heuristicImprove, type PromptAnalysis } from '../../engi
 import { buildScaffold, userPromptFor, SYSTEM_PROMPT, type PromptGeneratorInput, type PromptKind, type PromptScaffold } from '../../engine/promptKinds.js';
 import { buildVideoPrompt, type VideoPrompt, type VideoPromptInput } from '../../engine/videoPrompt.js';
 import { assertContentPolicy, findBlockedTerms } from '../../engine/policy.js';
+import { MAX_REMARK_LENGTH } from '../../engine/promptComposer.js';
 import { translateBriefToEnglish } from '../../engine/translateBrief.js';
 import { getProvider, listActiveModels } from '../../providers/registry.js';
 import { getActivePolicy } from '../shared/settings.js';
@@ -106,7 +107,10 @@ export async function translateBrief(text: string): Promise<TranslateBriefResult
   const policy = await getActivePolicy();
   assertContentPolicy({ brief: text }, policy.blocked_terms);
   const out = await translateBriefToEnglish(text);
-  return out ? { translated: out.text, source: 'model', model_name: out.model } : { translated: text, source: 'none', model_name: null };
+  // English runs longer than Indonesian (a 980-character brief came back over 1000), and the answer is sent
+  // back as `remarks`, which the generation schema caps at 1000. Cut here so no caller has to remember.
+  if (out) return { translated: out.text.slice(0, MAX_REMARK_LENGTH), source: 'model', model_name: out.model };
+  return { translated: text, source: 'none', model_name: null };
 }
 
 /**

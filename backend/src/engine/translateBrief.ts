@@ -27,8 +27,12 @@ draws the words itself.`;
  */
 const MAX_TOKENS = 2000;
 const CACHE_LIMIT = 200;
-/** The step is optional, so it may not eat a job that has `JOB_TIMEOUT_MS` for everything. */
-const TRANSLATE_TIMEOUT_MS = 20_000;
+/**
+ * The step is optional, so it may not eat a job that has `JOB_TIMEOUT_MS` (120 s) for everything. 20 s was too
+ * tight: a 978-character brief on 9Router DeepSeek V4.1 Flash timed out twice in a row (20 s each, both models
+ * skipped), and the creator's Indonesian text went to the image model untranslated.
+ */
+const TRANSLATE_TIMEOUT_MS = 45_000;
 const cache = new Map<string, string>();
 
 export interface TranslatedBrief {

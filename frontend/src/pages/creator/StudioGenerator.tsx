@@ -110,6 +110,8 @@ export const StudioGenerator: React.FC = () => {
   // description: editing the description makes it stale and asks again instead of sending the wrong text.
   const [translation, setTranslation] = useState<BriefTranslation | null>(null);
   const [translating, setTranslating] = useState(false);
+  // No English copy means the image model reads Indonesian: say so instead of silently sending it.
+  const [translationUnavailable, setTranslationUnavailable] = useState(false);
   const polling = useGenerationPolling(generationId);
   const generation = generationId ? polling.generation : undefined;
   const generating = submitting || (!!generationId && !polling.isFinished && polling.isPolling);
@@ -162,14 +164,18 @@ export const StudioGenerator: React.FC = () => {
     // sending the typed words, which is what the API did before this step existed.
     if (needsBriefTranslation({ remarks, translation })) {
       setTranslating(true);
+      setTranslationUnavailable(false);
       try {
         const brief = await translateBrief({ text: remarks.trim() });
         if (brief.source === 'model') {
           setTranslation({ text: brief.translated.slice(0, MAX_REMARKS_LENGTH), from: remarks.trim() });
           return;
         }
+        // `source: 'none'`: no text model answered, or the brief is already English.
+        setTranslationUnavailable(true);
       } catch {
         // No translation is not an error: the generation still runs on the creator's own words.
+        setTranslationUnavailable(true);
       } finally {
         setTranslating(false);
       }
@@ -338,6 +344,13 @@ export const StudioGenerator: React.FC = () => {
                   >
                     <CompactnessBar state={analysis} />
                   </RemarksField>
+
+                  {translationUnavailable && !showingTranslation && (
+                    <p role="status" className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed">
+                      Terjemahan otomatis tidak tersedia sekarang. Deskripsi dikirim apa adanya, jadi hasil gambar bisa kurang
+                      sesuai. Coba lagi nanti atau tulis deskripsi dalam bahasa Inggris.
+                    </p>
+                  )}
 
                   {showingTranslation && translation && (
                     <div className="rounded-2xl bg-[#F0F9FF] border border-[#BAE6FD] p-4 space-y-2">

@@ -470,6 +470,21 @@ describe('cloudflare adapter', () => {
     expect(result.costUsd).toBe(0.04);
   });
 
+  it('cuts a prompt the model would reject at 2048 characters instead of failing the job', async () => {
+    // Measured: flux-1-schnell answers `5006 Length of '/prompt' must be <= 2048`, which used to surface as
+    // PROVIDER_BAD_REQUEST and killed the generation of a 977-character description.
+    const { fetch, calls } = fakeFetch(ok);
+    const long = 'chicken satay skewers on a woven bamboo plate with peanut sauce '.repeat(60);
+    await createCloudflareProvider({ fetch }).generateImage!(ccfg(), genInput({ mode: 't2i', references: [], prompt: long }));
+
+    const sent = (JSON.parse(String(calls[0]!.init.body)) as { prompt: string }).prompt;
+    expect(sent.length).toBeLessThanOrEqual(2048);
+    expect(sent.startsWith('chicken satay skewers')).toBe(true);
+    // Cut on a word boundary, not mid-word.
+    expect(sent.endsWith(' ')).toBe(false);
+    expect(long.startsWith(sent)).toBe(true);
+  });
+
   it('i2i posts the prompt and one reference image as multipart', async () => {
     const { fetch, calls } = fakeFetch(ok);
     const result = await createCloudflareProvider({ fetch }).generateImage!(

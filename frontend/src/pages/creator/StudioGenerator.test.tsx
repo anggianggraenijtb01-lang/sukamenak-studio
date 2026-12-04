@@ -241,6 +241,8 @@ describe('StudioGenerator', () => {
     await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
     expect(backend.generationBodies[0]).toMatchObject({ remarks: 'sate ayam bumbu kacang' });
     expect(screen.queryByLabelText(/Deskripsi dalam bahasa Inggris/)).toBeNull();
+    // Sending Indonesian silently would hide why the picture ignores the description.
+    expect(screen.getByText(/Terjemahan otomatis tidak tersedia/)).toBeTruthy();
   });
 
   it('has no reference upload control at all', async () => {
