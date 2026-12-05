@@ -51,7 +51,9 @@ export const overlaySlots = (template: Pick<TemplateDetail, 'slots'>) => visible
  */
 export function initialSlotValues(template: Pick<TemplateDetail, 'slots'>): Record<string, string> {
   const values: Record<string, string> = {};
-  for (const slot of visibleSlots(template)) {
+  // The studio shows the text slots only: the image slots (product, lighting, composition ...) are the template's
+  // business, and the server fills them from its own defaults. Nobody has to see "Objek di tengah, ruang lega".
+  for (const slot of overlaySlots(template)) {
     const def = slot.default_value?.trim() ?? '';
     values[slot.key] = slot.type === 'select' && def && slot.options?.some((o) => o.value === def) ? def : '';
   }
@@ -87,7 +89,7 @@ export function validateSlotValues(template: Pick<TemplateDetail, 'slots'>, valu
 /** Only the template's own keys, trimmed, empty ones dropped (the server rejects unknown keys). */
 export function buildSlotValues(template: Pick<TemplateDetail, 'slots'>, values: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const slot of visibleSlots(template)) {
+  for (const slot of overlaySlots(template)) {
     const value = (values[slot.key] ?? '').trim();
     if (value) out[slot.key] = value;
   }

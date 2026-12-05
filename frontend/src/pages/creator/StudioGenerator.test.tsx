@@ -36,12 +36,12 @@ const humanList = {
 const details: Record<string, unknown> = {
   'poster-promo-produk': {
     ...productList,
-    slots: [slot('product', { label: 'Produk', required: true }), slot('remarks', { type: 'textarea' }), slot('title', { label: 'Judul', target: 'overlay', required: true })],
+    slots: [slot('remarks', { type: 'textarea' }), slot('title', { label: 'Judul', target: 'overlay', required: true })],
     text_zones: [], example_references: [], disclaimer: null,
   },
   'model-manusia-studio': {
     ...humanList,
-    slots: [slot('model', { label: 'Model', required: true, reference_role: 'human_model' })],
+    slots: [slot('title', { label: 'Judul', target: 'overlay' })],
     text_zones: [], example_references: [], disclaimer: 'Gambar ini dihasilkan AI dan bukan foto asli.',
   },
 };
@@ -119,7 +119,9 @@ describe('StudioGenerator', () => {
   it('builds the form from the template and offers text-to-image only', async () => {
     stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
-    expect(await screen.findByLabelText(/Produk/)).toBeTruthy();
+    // Only the text slots are shown: the image slots (product, lighting, composition) belong to the template.
+    expect(await screen.findByLabelText(/Judul/)).toBeTruthy();
+    expect(screen.queryByText('Isian Gambar')).toBeNull();
     // Foto ke Gambar is gone, so there is no method to choose any more: one note explains the only path.
     expect(screen.queryByRole('combobox', { name: 'Metode Pembuatan' })).toBeNull();
     expect(screen.getByText(/Metode Teks ke Gambar/)).toBeTruthy();
@@ -133,7 +135,6 @@ describe('StudioGenerator', () => {
     renderStudio('/creator/studio?template=model-manusia-studio');
     // It used to be blocked for wanting a reference photo; now the only gate left is the consent box.
     expect(await screen.findByRole('checkbox', { name: /Persetujuan foto orang/ })).toBeTruthy();
-    await screen.findByLabelText(/Model/);
     await waitFor(() => expect(submitButton().disabled).toBe(true));
     fireEvent.click(screen.getByRole('checkbox', { name: /Persetujuan foto orang/ }));
     // Consent was the only block: the empty slot is caught when the button is pressed, not by disabling it.
@@ -143,14 +144,14 @@ describe('StudioGenerator', () => {
   it('does not show the consent box for an ordinary product template', async () => {
     stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
-    await screen.findByLabelText(/Produk/);
+    await screen.findByLabelText(/Judul/);
     expect(screen.queryByRole('checkbox', { name: /Persetujuan foto orang/ })).toBeNull();
   });
 
   it('blocks the button and explains it when the daily limit is used up', async () => {
     stubBackend({ remaining: 0 });
     renderStudio('/creator/studio?template=poster-promo-produk');
-    await screen.findByLabelText(/Produk/);
+    await screen.findByLabelText(/Judul/);
     await waitFor(() => expect(submitButton().disabled).toBe(true));
     expect(screen.getByText('Batas harian tercapai. Hubungi admin.')).toBeTruthy();
   });
@@ -158,14 +159,13 @@ describe('StudioGenerator', () => {
   it('sends a t2i request without references and starts polling', async () => {
     const backend = stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
-    fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: ' keripik ' } });
-    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Keripik Enak' } });
+    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Keripik Enak' } });
     fireEvent.click(submitButton());
     await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
     expect(backend.generationBodies[0]).toEqual({
       template_slug: 'poster-promo-produk',
       mode: 't2i',
-      slot_values: { product: 'keripik', title: 'Keripik Enak' },
+      slot_values: { title: 'Keripik Enak' },
     });
     await waitFor(() => expect(document.querySelector('[data-step-state="running"]')).toBeTruthy());
   });
@@ -173,8 +173,7 @@ describe('StudioGenerator', () => {
   it('ignores a leftover ?mode= deep link and still sends a text-to-image request', async () => {
     const backend = stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk&mode=i2i');
-    fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'keripik' } });
-    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Hai' } });
+    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Hai' } });
     fireEvent.click(submitButton());
     await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
     expect(backend.generationBodies[0]).toMatchObject({ mode: 't2i' });
@@ -186,13 +185,12 @@ describe('StudioGenerator', () => {
       generationAnswer: () => res(429, { status: 'error', message: 'x', error_code: 'DAILY_LIMIT_REACHED' }),
     });
     renderStudio('/creator/studio?template=poster-promo-produk');
-    const product = (await screen.findByLabelText(/Produk/)) as HTMLInputElement;
-    fireEvent.change(product, { target: { value: 'keripik' } });
-    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Hai' } });
+    const title = (await screen.findByLabelText(/Judul/)) as HTMLInputElement;
+    fireEvent.change(title, { target: { value: 'Hai' } });
     fireEvent.click(submitButton());
     const alert = await screen.findByRole('alert', {}, { timeout: 3000 });
     expect(alert.getAttribute('data-error-code')).toBe('DAILY_LIMIT_REACHED');
-    expect(product.value).toBe('keripik');
+    expect(title.value).toBe('Hai');
   });
 
   it('shows field errors from the server next to the input', async () => {
@@ -201,8 +199,7 @@ describe('StudioGenerator', () => {
         res(400, { status: 'error', message: 'x', error_code: 'VALIDATION_ERROR', errors: [{ field: 'slot_values.title', message: 'Terlalu panjang dari server' }] }),
     });
     renderStudio('/creator/studio?template=poster-promo-produk');
-    fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'keripik' } });
-    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Hai' } });
+    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Hai' } });
     fireEvent.click(submitButton());
     expect(await screen.findByText('Terlalu panjang dari server')).toBeTruthy();
   });
@@ -210,8 +207,7 @@ describe('StudioGenerator', () => {
   it('asks for the English description first, then generates with it', async () => {
     const backend = stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
-    fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'sate ayam' } });
-    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Sate Enak' } });
+    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Sate Enak' } });
     fireEvent.change(screen.getByLabelText(/Deskripsi Visual/), { target: { value: 'sate ayam bumbu kacang, meja kayu' } });
 
     fireEvent.click(submitButton());
@@ -234,8 +230,7 @@ describe('StudioGenerator', () => {
       translateAnswer: () => ok({ translated: 'sate ayam bumbu kacang', source: 'none', model_name: null }),
     });
     renderStudio('/creator/studio?template=poster-promo-produk');
-    fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'sate ayam' } });
-    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Sate Enak' } });
+    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Sate Enak' } });
     fireEvent.change(screen.getByLabelText(/Deskripsi Visual/), { target: { value: 'sate ayam bumbu kacang' } });
     fireEvent.click(submitButton());
     await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
@@ -248,8 +243,7 @@ describe('StudioGenerator', () => {
   it('has no reference upload control at all', async () => {
     const backend = stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
-    fireEvent.change(await screen.findByLabelText(/Produk/), { target: { value: 'keripik' } });
-    fireEvent.change(screen.getByLabelText(/Judul/), { target: { value: 'Hai' } });
+    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Hai' } });
     // No upload control exists, so the request can only ever be a text-to-image one.
     expect(screen.queryByText(/Unggah foto referensi/)).toBeNull();
     fireEvent.click(submitButton());

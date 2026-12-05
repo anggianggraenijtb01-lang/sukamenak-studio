@@ -23,7 +23,6 @@ import {
   SUBMIT_BLOCK_HINTS,
   briefForModel,
   buildGenerationRequest,
-  imageSlots,
   initialSlotValues,
   needsBriefTranslation,
   needsConsent,
@@ -37,6 +36,7 @@ import {
   type BriefTranslation,
 } from '../../components/creator/studioLogic';
 import { TemplatePicker } from '../../components/creator/TemplatePicker';
+import type { TemplateSlot } from '../../api/types';
 
 interface SubmitProblem {
   code: string;
@@ -318,7 +318,6 @@ export const StudioGenerator: React.FC = () => {
                     </div>
                   )}
 
-                  <SlotSection title="Isian Gambar" slots={imageSlots(template)} values={values} errors={fieldErrors} onChange={setValue} disabled={generating} />
                   <SlotSection
                     title="Teks pada Gambar"
                     note="Teks ini ditempel otomatis oleh aplikasi pada area yang sudah disiapkan template, bukan digambar oleh AI."
@@ -529,7 +528,7 @@ export const StudioGenerator: React.FC = () => {
 const SlotSection: React.FC<{
   title: string;
   note?: string;
-  slots: ReturnType<typeof imageSlots>;
+  slots: TemplateSlot[];
   values: Record<string, string>;
   errors: Record<string, string>;
   onChange: (key: string, value: string) => void;

@@ -84,8 +84,8 @@ describe('slots', () => {
     expect(overlaySlots(t).map((s) => s.key)).toEqual(['title', 'cta']);
   });
 
-  it('starts selects on their default and everything else empty', () => {
-    expect(initialSlotValues(template())).toEqual({ product: '', lighting: 'soft', title: '', cta: '' });
+  it('starts only the text slots, so nothing the creator cannot see is prefilled', () => {
+    expect(initialSlotValues(template())).toEqual({ title: '', cta: '' });
   });
 
   it('requires a slot only when it is required and has no default (same rule as the server)', () => {
@@ -100,9 +100,10 @@ describe('slots', () => {
     expect(errors['slot_values.title']).toBeUndefined();
   });
 
-  it('sends only the template keys, trimmed, without empty values', () => {
+  it('sends only the text slots, trimmed, without empty values', () => {
+    // The image slots are not in the form any more: the server fills them from the template's own defaults.
     const values = buildSlotValues(template(), { product: '  keripik ', lighting: 'soft', title: 'Hai', cta: '   ', unknown: 'x', remarks: 'y' });
-    expect(values).toEqual({ product: 'keripik', lighting: 'soft', title: 'Hai' });
+    expect(values).toEqual({ title: 'Hai' });
   });
 
 });
@@ -124,7 +125,7 @@ describe('buildGenerationRequest', () => {
     expect(body).toEqual({
       template_slug: 'poster-promo-produk',
       mode: 't2i',
-      slot_values: { product: 'keripik', lighting: 'warm', title: 'Hai' },
+      slot_values: { title: 'Hai' },
       remarks: 'cahaya pagi',
     });
     expect(body.reference_ids).toBeUndefined();
