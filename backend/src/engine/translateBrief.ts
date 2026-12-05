@@ -21,11 +21,13 @@ Never write words that belong on the image itself (text, lettering, headline, ca
 draws the words itself.`;
 
 /**
- * A brief is at most `MAX_REMARK_LENGTH` (1000) characters, so the English answer needs a few hundred
- * tokens - but a reasoning model spends part of the budget thinking and answers empty when it runs out
- * (`PROVIDER_BAD_RESPONSE`, seen on 9Router DeepSeek at 500). The generator asks for 2000 for the same reason.
+ * A brief is at most `MAX_REMARK_LENGTH` (1000) characters, so the answer itself needs a few hundred tokens -
+ * but a reasoning model spends most of the budget thinking first. Measured on 9Router DeepSeek V4.1 Flash with
+ * a 978-character brief: 1384 reasoning tokens for a 483-character answer, so 2000 left nothing for the answer
+ * and the call came back with empty content (`PROVIDER_BAD_RESPONSE`), which silently sent Indonesian to the
+ * image model. 4000 leaves room for both.
  */
-const MAX_TOKENS = 2000;
+const MAX_TOKENS = 4000;
 const CACHE_LIMIT = 200;
 /**
  * The step is optional, so it may not eat a job that has `JOB_TIMEOUT_MS` (120 s) for everything. 20 s was too

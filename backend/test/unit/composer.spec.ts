@@ -31,13 +31,16 @@ function fixture(slug: string): Pick<ComposeInput, 'coreBody' | 'slots' | 'subje
 const poster = fixture('poster-promo-produk');
 
 describe('composePrompt', () => {
-  it('is valid with zero remarks and zero slot values (defaults fill every blank)', () => {
+  it('is valid with zero remarks and zero slot values, without inventing a subject', () => {
     const out = composePromptDetailed(poster);
     expect(out.prompt).not.toContain('[___]');
     expect(out.prompt).not.toMatch(/\{\{|\}\}/);
     expect(out.prompt).toContain('4:5');
-    expect(out.prompt).toContain('a packaged Indonesian snack product');
-    expect(Object.values(out.sources).every((s) => s === 'default')).toBe(true);
+    // No seeded example product: leaving the field empty used to put a stranger's snack pouch under the
+    // creator's headline (a satay description rendered exactly that on 5 Dec 2026).
+    expect(out.prompt).not.toContain('a packaged Indonesian snack product');
+    expect(out.sources.product).toBe('fallback');
+    expect(Object.entries(out.sources).filter(([key]) => key !== 'product').every(([, source]) => source === 'default')).toBe(true);
     expect(out.droppedRemarks).toBe(false);
   });
 
@@ -177,13 +180,14 @@ describe('composePrompt', () => {
     expect(out.sources.color).toBe('remarks');
     expect(out.sources.lighting).toBe('remarks');
     expect(out.sources.remarks).toBe('remarks');
-    expect(out.sources.product).toBe('default');
+    expect(out.sources.product).toBe('fallback');
   });
 
-  it('never lets remarks replace the product or model subject', () => {
+  it('never invents a product and never lets remarks take the subject blank', () => {
     const out = composePromptDetailed({ ...poster, remarks: 'produk kemasan botol kaca' });
-    expect(out.sources.product).toBe('default');
-    expect(out.prompt).toContain('a packaged Indonesian snack product');
+    expect(out.sources.product).toBe('fallback');
+    expect(out.prompt).not.toContain('a packaged Indonesian snack product');
+    // The description still reaches the model, in its own blank.
     expect(out.prompt).toContain('produk kemasan botol kaca');
   });
 

@@ -64,6 +64,11 @@ describe('seed data invariants', () => {
     expect(core?.subject).toBe(template.subject);
     // Slot defaults never contain glyph words (they end up in the prompt).
     for (const s of blank) expect(containsForbiddenWords(s.default_value ?? ''), `${s.key} default`).toBe(false);
+    // The subject is the creator's, never a seeded example: an empty "product" used to fall back to
+    // "a packaged Indonesian snack product", so a satay description rendered a snack pouch.
+    for (const key of ['product', 'model']) {
+      for (const s of slots.filter((x) => x.key === key)) expect(s.default_value, `${_slug}/${key} default`).toBeFalsy();
+    }
   });
 
   it('seeds tutorials with do / dont / what_to_do sections and six visual breakdowns', () => {

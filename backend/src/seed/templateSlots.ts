@@ -39,7 +39,16 @@ export function resolveSlots(template: SeedTemplate, core: SeedCorePrompt): Reso
   );
   // A slot that fills itself from `default_value` cannot also be mandatory: the form would demand a value
   // the server then ignores. One rule here instead of editing every template.
-  return [...blankSlots, ...overlays].map((slot) =>
+  const usable = [...blankSlots, ...overlays].map((slot) =>
     slot.default_value !== undefined && slot.default_value !== null && slot.default_value !== '' ? { ...slot, required: false } : slot,
   );
+  // The subject belongs to the creator. A seeded default ("a packaged Indonesian snack product", "an
+  // Indonesian woman in her thirties") silently overrode the description: a satay brief produced a poster of a
+  // snack pouch under the headline "sate ayam madura". Nobody who skips the field expects a stranger's product,
+  // so these two slots start empty and the composer takes the subject from the description instead.
+  return usable.map((slot) => (SUBJECT_SLOT_KEYS.has(slot.key) ? { ...slot, default_value: undefined } : slot));
 }
+
+/** Slots whose value is the thing in the picture, not a look. */
+const SUBJECT_SLOT_KEYS = new Set(['product', 'model']);
+
