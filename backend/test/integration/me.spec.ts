@@ -10,12 +10,12 @@ describe('GET /me', () => {
     expect((await api().get('/api/v1/me')).status).toBe(401);
   });
 
-  it('returns the profile and the remaining daily allowance (default limit 10)', async () => {
+  it('returns the profile and the remaining daily allowance (default limit 5)', async () => {
     const user = await registerUser({ name: 'Profil Saya' });
     const res = await api().get('/api/v1/me').set(bearer(user.accessToken));
     expect(res.status).toBe(200);
     expect(res.body.data.user).toMatchObject({ id: user.id, email: user.email, name: 'Profil Saya', role: 'creator' });
-    expect(res.body.data.usage).toMatchObject({ daily_limit: 10, used_today: 0, in_flight: 0, remaining_today: 10 });
+    expect(res.body.data.usage).toMatchObject({ daily_limit: 5, used_today: 0, in_flight: 0, remaining_today: 5 });
     expect(JSON.stringify(res.body)).not.toMatch(/password/i);
   });
 

@@ -47,8 +47,8 @@ export async function createGeneration(userId: string, input: CreateGenerationIn
   if (!template) throw notFound('Template');
 
   const referenceIds = [...new Set(input.reference_ids)];
-  // Visual inspiration can accompany text-to-image. Product/person photos still need image-to-image.
-  const mode = input.mode ?? (template.mode === 'i2i' ? 'i2i' : 't2i');
+  // Keep the existing default for reference uploads. The Studio explicitly selects t2i for design inspiration.
+  const mode = input.mode ?? (referenceIds.length > 0 || template.mode === 'i2i' ? 'i2i' : 't2i');
   if (template.mode !== 'both' && template.mode !== mode) {
     throw invalid('mode', `Template ini tidak mendukung mode ${mode}`);
   }

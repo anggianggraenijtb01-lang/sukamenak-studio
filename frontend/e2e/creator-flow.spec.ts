@@ -70,9 +70,9 @@ test('a new creator registers, generates a poster and downloads it', async ({ pa
 
   await page.goto(`/creator/studio?template=${TEMPLATE}`);
   await expect(page.locator('[data-field^="slot_values."]').first()).toBeVisible({ timeout: 30_000 });
-  // Foto ke Gambar is gone, so there is nothing to choose: no mode control and no upload box, only the note.
+  // The Studio uses the text-to-image path. Design inspiration is an optional upload, not a mode switch.
   await expect(page.locator('#studio-mode')).toHaveCount(0);
-  await expect(page.getByText('Metode Teks ke Gambar')).toBeVisible();
+  await expect(page.getByText(/Gambar dibuat dari isian dan deskripsi Anda/)).toBeVisible();
   await fillTemplateSlots(page);
   await page.locator('#studio-remarks').fill('Pengumuman layanan posyandu, suasana cerah, warna biru muda.');
 

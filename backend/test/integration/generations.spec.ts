@@ -236,6 +236,20 @@ describe('POST /generations: happy paths', () => {
     expect(await successCountToday(user.id)).toBe(1);
   });
 
+  it('uses a style reference as visual direction in t2i without sending image bytes to the renderer', async () => {
+    const spy = spyOnMock();
+    const user = await userWithLimit();
+    const ref = await createReferenceId(user, 'style', '#315a8f');
+    const created = await postGeneration(user, eventBody({ mode: 't2i', reference_ids: [ref] }));
+    expect(created.status).toBe(202);
+    const result = await settle(user, created.body.data.id);
+    expect(result).toMatchObject({ status: 'done', mode: 't2i', used_reference_image: false, reference_count_used: 0 });
+    expect(result.references).toEqual([{ id: ref, role: 'style' }]);
+    expect(spy.analyzeCalls).toEqual([{ role: 'style' }]);
+    expect(spy.generateInputs[0]).toMatchObject({ mode: 't2i', references: [] });
+    expect(await decryptedPrompt(created.body.data.id)).toContain('Visual direction from uploaded reference: style:');
+  });
+
   it('applies the watermark only when app_settings.watermark_enabled is true', async () => {
     const spy = spyOnMock();
     await pool.query("UPDATE app_settings SET value = 'true'::jsonb WHERE key = 'watermark_enabled'");
