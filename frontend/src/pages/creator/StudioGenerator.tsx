@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Loader2, RotateCcw, Sliders, Sparkles, ImageIcon, UserCheck } from 'lucide-react';
 import { useMe } from '../../auth/AuthProvider';
-import { createGeneration, getTemplate, listTemplates, translateBrief } from '../../api/creator';
+import { createGeneration, getTemplate, listTemplates, translateBrief, uploadReference, promptFromImage } from '../../api/creator';
 import { fileUrl } from '../../api/client';
 import { getErrorMessage, isApiError } from '../../api/errors';
 import { queryKeys } from '../../api/queryKeys';
@@ -36,7 +36,7 @@ import {
   type BriefTranslation,
 } from '../../components/creator/studioLogic';
 import { TemplatePicker } from '../../components/creator/TemplatePicker';
-import type { TemplateSlot } from '../../api/types';
+import type { Reference, ReferenceRole, TemplateSlot } from '../../api/types';
 
 interface SubmitProblem {
   code: string;
@@ -84,6 +84,11 @@ export const StudioGenerator: React.FC = () => {
   const [values, setValues] = useState<Record<string, string>>({});
   const [remarks, setRemarks] = useState(() => readStudioHandoff(location.state)?.prompt.slice(0, MAX_REMARKS_LENGTH) ?? '');
   const [consent, setConsent] = useState(false);
+  const [designReference, setDesignReference] = useState<Reference | null>(null);
+  const [designRole, setDesignRole] = useState<ReferenceRole>('style');
+  const [uploadingDesign, setUploadingDesign] = useState(false);
+  const [scanningImage, setScanningImage] = useState(false);
+  const [imageToolError, setImageToolError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitProblem, setSubmitProblem] = useState<SubmitProblem | null>(null);
   const [cooldown, setCooldown] = useState(0);
@@ -94,6 +99,7 @@ export const StudioGenerator: React.FC = () => {
     if (!template) return;
     setValues(initialSlotValues(template));
     setConsent(false);
+    setDesignReference(null);
     setFieldErrors({});
     setSubmitProblem(null);
     // A different template means a different poster: keeping the last generation left its result in the
@@ -146,6 +152,35 @@ export const StudioGenerator: React.FC = () => {
     });
   }, []);
 
+  const handleDesignUpload = async (file: File | undefined) => {
+    if (!file) return;
+    setUploadingDesign(true);
+    setImageToolError('');
+    try {
+      setDesignReference(await uploadReference({ file, role: designRole, label: file.name }));
+    } catch (error) {
+      setImageToolError(getErrorMessage(error));
+    } finally {
+      setUploadingDesign(false);
+    }
+  };
+
+  const handleImageScan = async (file: File | undefined) => {
+    if (!file) return;
+    setScanningImage(true);
+    setImageToolError('');
+    try {
+      const result = await promptFromImage(file);
+      const prompt = result.prompt.slice(0, MAX_REMARKS_LENGTH);
+      setRemarks(prompt);
+      setTranslation({ text: prompt, from: prompt.trim() });
+    } catch (error) {
+      setImageToolError(getErrorMessage(error));
+    } finally {
+      setScanningImage(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submittingRef.current || block || !template) return;
@@ -186,7 +221,7 @@ export const StudioGenerator: React.FC = () => {
     setGenerationId(null);
     try {
       const created = await createGeneration(
-        buildGenerationRequest({ template, values, remarks: briefForModel({ remarks, translation }), consent }),
+        buildGenerationRequest({ template, values, remarks: briefForModel({ remarks, translation }), consent, referenceIds: designReference ? [designReference.id] : [] }),
       );
       setGenerationId(created.id);
       void queryClient.invalidateQueries({ queryKey: queryKeys.me });
@@ -228,13 +263,13 @@ export const StudioGenerator: React.FC = () => {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
-      <div className="bg-gradient-to-r from-blue-50/90 via-[#EFF6FF] to-sky-50/60 rounded-3xl border border-[#BFDBFE] p-6 sm:p-7 shadow-xs">
+      <div className="rounded-2xl border border-[#dce3e9] bg-white p-6 sm:p-7">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
-            Studio <span className="text-[#2563EB]">Generator</span>
+            Buat Gambar
           </h1>
           <p className="text-xs sm:text-sm text-[#475569] mt-1 font-normal">
-            Generator visual promosi komersial mandiri untuk UMKM &amp; kreator pengguna Sukamenak Studio.
+            Pilih tampilan dari katalog, jelaskan produk Anda, lalu periksa deskripsi sebelum membuat gambar.
           </p>
         </div>
       </div>
@@ -245,9 +280,9 @@ export const StudioGenerator: React.FC = () => {
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <h2 className="text-lg font-black text-[#0F172A] tracking-tight flex items-center gap-2">
               <Sliders className="w-5 h-5 text-[#2563EB]" />
-              <span>Pengaturan Desain Poster</span>
+              <span>Pilih desain dari katalog</span>
             </h2>
-            <span className="text-xs text-slate-500 font-medium">Langkah Praktis</span>
+            <Link to="/creator/gallery" className="text-xs font-semibold text-[#2756a5] hover:underline">Lihat katalog lengkap</Link>
           </div>
 
           {templatesQuery.isLoading ? (
@@ -265,7 +300,7 @@ export const StudioGenerator: React.FC = () => {
               )}
 
               <div>
-                <span className="block text-xs font-bold text-[#0F172A] mb-2">Pilih Template</span>
+                <span className="block text-xs font-bold text-[#0F172A] mb-2">Desain yang ingin digunakan</span>
                 <TemplatePicker templates={templates} selectedSlug={slug} onSelect={setSlug} disabled={generating} />
               </div>
 
@@ -278,12 +313,12 @@ export const StudioGenerator: React.FC = () => {
                   {template.description && <p className="text-xs text-slate-500 leading-relaxed">{template.description}</p>}
 
                   <div className="flex items-center justify-between rounded-2xl bg-[#F8FAFC] border border-slate-200 px-4 py-2.5">
-                    <span className="text-xs font-bold text-[#0F172A]">Ukuran &amp; Rasio Desain</span>
+                    <span className="text-xs font-bold text-[#0F172A]">Aspect ratio desain</span>
                     <span className="text-[11px] font-mono text-[#2563EB] font-bold">Rasio {ratio} (mengikuti template)</span>
                   </div>
 
                   <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 px-4 py-3 text-[11px] text-slate-500 leading-relaxed">
-                    Metode Teks ke Gambar: desain dibuat dari isian dan deskripsi di bawah, tanpa foto referensi.
+                    Gambar dibuat dari isian dan deskripsi Anda. Periksa nama produk dan ciri fisiknya sebelum menekan Buat Gambar.
                   </div>
 
                   {consentNeeded && (
@@ -327,6 +362,27 @@ export const StudioGenerator: React.FC = () => {
                     onChange={setValue}
                     disabled={generating}
                   />
+
+                  <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <h3 className="text-sm font-bold text-slate-900">Referensi tampilan</h3>
+                    <p className="text-xs text-slate-600">Unggah contoh desain untuk meniru gaya, warna, pencahayaan, latar, atau font. Foto ini dibaca sebagai arahan visual.</p>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <select value={designRole} onChange={(event) => setDesignRole(event.target.value as ReferenceRole)} disabled={uploadingDesign || generating} aria-label="Bagian desain yang ditiru" className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+                        <option value="style">Gaya keseluruhan</option><option value="color">Palet warna</option><option value="lighting">Pencahayaan</option><option value="background">Latar</option><option value="font">Gaya font</option>
+                      </select>
+                      <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Unggah referensi tampilan" disabled={uploadingDesign || generating} onChange={(event) => void handleDesignUpload(event.target.files?.[0])} className="min-w-0 flex-1 text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-blue-700" />
+                    </div>
+                    {uploadingDesign && <p role="status" className="text-xs text-slate-600">Mengunggah referensi...</p>}
+                    {designReference && <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-2"><img src={fileUrl(designReference.url)} alt="Referensi desain terpilih" className="h-12 w-12 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate text-xs text-slate-700">{designReference.label ?? 'Referensi siap dipakai'}</span><button type="button" onClick={() => setDesignReference(null)} className="text-xs font-semibold text-blue-700">Lepas</button></div>}
+                  </div>
+
+                  <div className="rounded-2xl border border-slate-200 p-4 space-y-2">
+                    <h3 className="text-sm font-bold text-slate-900">Punya foto untuk dijelaskan?</h3>
+                    <p className="text-xs text-slate-600">Unggah foto produk atau contoh gambar. AI akan mengisi deskripsi yang bisa Anda periksa dan ubah.</p>
+                    <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Pindai foto menjadi deskripsi" disabled={scanningImage || generating} onChange={(event) => void handleImageScan(event.target.files?.[0])} className="max-w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-blue-700" />
+                    {scanningImage && <p role="status" className="text-xs text-slate-600">Membaca gambar...</p>}
+                  </div>
+                  {imageToolError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{imageToolError}</p>}
 
                   <RemarksField
                     value={remarks}
@@ -397,7 +453,7 @@ export const StudioGenerator: React.FC = () => {
               )}
               {pollError && (
                 <div role="alert" className="p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs text-[#EA580C] font-semibold flex items-center justify-between gap-3">
-                  <span>Status desain tidak dapat dipantau: {getErrorMessage(pollError)} Cek halaman Riwayat.</span>
+                  <span>Status gambar tidak dapat dipantau: {getErrorMessage(pollError)} Cek My Assets.</span>
                   <button type="button" onClick={() => void polling.refetch()} className="underline font-black cursor-pointer">
                     Muat ulang
                   </button>

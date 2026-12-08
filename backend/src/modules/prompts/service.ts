@@ -7,6 +7,9 @@ import { buildVideoPrompt, type VideoPrompt, type VideoPromptInput } from '../..
 import { assertContentPolicy, findBlockedTerms } from '../../engine/policy.js';
 import { MAX_REMARK_LENGTH } from '../../engine/promptComposer.js';
 import { translateBriefToEnglish } from '../../engine/translateBrief.js';
+import { processUploadedImage } from '../../storage/image.js';
+import { sanitizeRemark } from '../../engine/sanitizeRemark.js';
+export { researchSubject } from './knowledge.js';
 import { getProvider, listActiveModels } from '../../providers/registry.js';
 import { getActivePolicy } from '../shared/settings.js';
 
@@ -111,6 +114,29 @@ export async function translateBrief(text: string): Promise<TranslateBriefResult
   // back as `remarks`, which the generation schema caps at 1000. Cut here so no caller has to remember.
   if (out) return { translated: out.text.slice(0, MAX_REMARK_LENGTH), source: 'model', model_name: out.model };
   return { translated: text, source: 'none', model_name: null };
+}
+
+/** Describe an uploaded image without saving it. The creator can edit the answer before using it. */
+export async function promptFromImage(buffer: Buffer): Promise<{ prompt: string; source: 'vision' }> {
+  const image = await processUploadedImage(buffer);
+  const policy = await getActivePolicy();
+  for (const model of await listActiveModels('vision')) {
+    if (model.provider === 'mock') continue;
+    const adapter = getProvider(model.provider);
+    if (!adapter?.analyzeReference) continue;
+    try {
+      const result = await withTimeout(adapter.analyzeReference(model, {
+        image: { data: image.buffer, mime: image.mime },
+        role: 'prompt',
+        instruction: 'Describe the visible subject, its distinctive shape and colours, setting, lighting, camera angle, and visual style as a useful image prompt in plain English. Identify uncertain objects cautiously. Do not invent brands, claims, or text.',
+      }), model.timeout_ms);
+      const prompt = sanitizeRemark(result.description, { blockedTerms: policy.blocked_terms, maxLength: MAX_REMARK_LENGTH });
+      if (prompt) return { prompt, source: 'vision' };
+    } catch {
+      // Try the next active vision model.
+    }
+  }
+  throw new AppError('NO_MODEL_AVAILABLE', 'Pemindaian gambar belum tersedia. Aktifkan model vision untuk menggunakan fitur ini.');
 }
 
 /**

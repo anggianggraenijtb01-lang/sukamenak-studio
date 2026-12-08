@@ -220,6 +220,7 @@ describe('honest reference badge', () => {
   it('says whether the reference was really used', () => {
     expect(referenceBadge({ used_reference_image: true, reference_count_used: 2 })).toBe('Referensi: Dipakai langsung (2)');
     expect(referenceBadge({ used_reference_image: false, reference_count_used: 0 })).toBe('Teks saja');
+    expect(referenceBadge({ used_reference_image: false, reference_count_used: 0, references: [{ id: 'ref-1', role: 'style' }] })).toBe('Referensi: Arahan visual');
   });
 });
 

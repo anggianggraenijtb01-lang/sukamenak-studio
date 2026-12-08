@@ -47,15 +47,13 @@ export async function createGeneration(userId: string, input: CreateGenerationIn
   if (!template) throw notFound('Template');
 
   const referenceIds = [...new Set(input.reference_ids)];
-  const mode = input.mode ?? (referenceIds.length > 0 || template.mode === 'i2i' ? 'i2i' : 't2i');
+  // Visual inspiration can accompany text-to-image. Product/person photos still need image-to-image.
+  const mode = input.mode ?? (template.mode === 'i2i' ? 'i2i' : 't2i');
   if (template.mode !== 'both' && template.mode !== mode) {
     throw invalid('mode', `Template ini tidak mendukung mode ${mode}`);
   }
   if (mode === 'i2i' && referenceIds.length === 0) {
     throw invalid('reference_ids', 'Template ini membutuhkan minimal 1 gambar referensi');
-  }
-  if (mode === 't2i' && referenceIds.length > 0) {
-    throw invalid('reference_ids', 'Mode t2i tidak memakai gambar referensi');
   }
 
   const slots = await query<SlotDef>(
@@ -97,6 +95,9 @@ export async function createGeneration(userId: string, input: CreateGenerationIn
         ).rows
       : [];
     if (refs.length !== referenceIds.length) throw notFound('Referensi');
+    if (mode === 't2i' && refs.some((r) => r.role === 'product' || r.role === 'human_model' || r.role === 'pose')) {
+      throw invalid('reference_ids', 'Foto produk, model, dan pose membutuhkan mode foto ke gambar');
+    }
     const byId = new Map(refs.map((r) => [r.id, r]));
 
     const needsConsent = template.subject === 'human_model' || refs.some((r) => r.role === 'human_model');

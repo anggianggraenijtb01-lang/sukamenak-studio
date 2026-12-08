@@ -10,7 +10,7 @@ export const createGenerationSchemas = {
     .object({
       template_id: z.string().uuid().optional(),
       template_slug: slug.optional(),
-      /** Omitted: i2i when references are given, otherwise t2i (or i2i for an i2i-only template). */
+      /** Omitted: t2i unless the selected template is i2i-only. Design references work in t2i. */
       mode: z.enum(['i2i', 't2i']).optional(),
       slot_values: z.record(z.string().regex(/^[a-z][a-z0-9_]*$/).max(60), z.string().max(1000)).default({}),
       remarks: z.string().max(1000).optional(),

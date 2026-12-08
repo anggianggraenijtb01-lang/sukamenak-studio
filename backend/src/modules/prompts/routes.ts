@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { env } from '../../config/env.js';
+import { AppError } from '../../lib/errors.js';
 import { created, ok, pageMeta } from '../../lib/response.js';
 import { requireAuth } from '../../middleware/auth.js';
+import { receiveFile } from '../../middleware/upload.js';
 import { createRateLimiter } from '../../middleware/rateLimit.js';
 import { getValid, validate } from '../../middleware/validate.js';
 import {
@@ -10,6 +12,7 @@ import {
   generatePromptSchemas,
   idParams,
   improveSchemas,
+  researchSchemas,
   listPromptsSchemas,
   translateSchemas,
   updatePromptSchemas,
@@ -39,6 +42,19 @@ promptsRouter.post('/improve', improveLimiter, validate(improveSchemas), async (
 promptsRouter.post('/translate', improveLimiter, validate(translateSchemas), async (req, res) => {
   const { body } = getValid(req, translateSchemas);
   ok(res, await service.translateBrief(body.text), 'Deskripsi siap dipakai model gambar');
+});
+
+// A temporary scan: the uploaded image is processed in memory and is never saved as an asset.
+promptsRouter.post('/from-image', improveLimiter, receiveFile, async (req, res) => {
+  if (!req.file) {
+    throw new AppError('VALIDATION_ERROR', 'Pilih gambar pada field "file"');
+  }
+  ok(res, await service.promptFromImage(req.file.buffer), 'Deskripsi gambar siap digunakan');
+});
+
+promptsRouter.post('/research', improveLimiter, validate(researchSchemas), async (req, res) => {
+  const { body } = getValid(req, researchSchemas);
+  ok(res, await service.researchSubject(body.query), 'Pengetahuan terkait ditemukan');
 });
 
 // A video prompt asks the same question as /improve, so it shares that limiter. Nothing is rendered here.

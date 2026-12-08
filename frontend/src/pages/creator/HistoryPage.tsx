@@ -121,11 +121,11 @@ export const HistoryPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      <div className="bg-gradient-to-r from-blue-50/90 via-[#EFF6FF] to-sky-50/60 rounded-3xl border border-[#BFDBFE] p-6 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl border border-[#dce3e9] bg-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">Riwayat &amp; Unduhan</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">My Assets</h1>
           <p className="text-xs sm:text-sm text-[#475569] mt-1 font-normal">
-            Daftar seluruh materi promosi yang telah Anda buat dan siap diunduh kembali. Tautan gambar bersifat sementara; unduh hasil yang ingin disimpan.
+            Semua gambar yang pernah Anda buat. Buka detailnya, unduh hasil, atau pindahkan ke arsip.
           </p>
         </div>
         <div className="text-xs font-bold text-slate-500">
@@ -176,7 +176,7 @@ export const HistoryPage: React.FC = () => {
       {list.isLoading ? (
         <LoadingBlock label="Memuat riwayat..." />
       ) : list.isError && !list.data ? (
-        <ErrorBlock error={list.error} onRetry={() => void list.refetch()} title="Riwayat tidak dapat dimuat" />
+        <ErrorBlock error={list.error} onRetry={() => void list.refetch()} title="Aset tidak dapat dimuat" />
       ) : items.length === 0 ? (
         <EmptyBlock
           title={status !== 'all' || archived !== 'false' ? 'Tidak ada desain dengan filter ini' : 'Belum ada desain'}

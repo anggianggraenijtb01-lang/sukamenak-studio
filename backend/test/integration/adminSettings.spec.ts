@@ -34,11 +34,11 @@ describe('admin settings', () => {
     const user = await registerUser();
     const before = await as(admin).get('/settings');
     expect(before.status).toBe(200);
-    expect(before.body.data.settings).toMatchObject({ language: 'id', default_daily_limit: 10, watermark_enabled: false, max_references: 4 });
+    expect(before.body.data.settings).toMatchObject({ language: 'id', default_daily_limit: 5, watermark_enabled: false, max_references: 4 });
     expect(before.body.data.schema.language.values).toEqual(['id', 'en']);
 
     // The creator's own view reflects the new limit immediately (no stale cache).
-    expect((await api().get('/api/v1/me').set(bearer(user.accessToken))).body.data.usage.daily_limit).toBe(10);
+    expect((await api().get('/api/v1/me').set(bearer(user.accessToken))).body.data.usage.daily_limit).toBe(5);
     const patched = await as(admin).patch('/settings', { default_daily_limit: 1, language: 'en', watermark_enabled: true });
     expect(patched.status).toBe(200);
     expect(patched.body.data.settings).toMatchObject({ default_daily_limit: 1, language: 'en', watermark_enabled: true });
@@ -52,14 +52,14 @@ describe('admin settings', () => {
     const second = await postGeneration(user, { template_slug: 'poster-kegiatan-organisasi', slot_values: { title: 'Bazar', date_venue: 'Balai Desa' } });
     expect(second.status).toBe(429);
     expect(second.body.error_code).toBe('DAILY_LIMIT_REACHED');
-    await as(admin).patch('/settings', { default_daily_limit: 10, language: 'id', watermark_enabled: false });
+    await as(admin).patch('/settings', { default_daily_limit: 5, language: 'id', watermark_enabled: false });
     const third = await postGeneration(user, { template_slug: 'poster-kegiatan-organisasi', slot_values: { title: 'Bazar', date_venue: 'Balai Desa' } });
     expect(third.status).toBe(202);
 
     const audit = await auditFor(null, 'settings.update');
     expect(audit.length).toBeGreaterThanOrEqual(2);
     const changed = audit.map((a) => (a.diff.changed as Record<string, { from: unknown; to: unknown }>).default_daily_limit).find(Boolean);
-    expect(changed).toEqual({ from: 10, to: 1 });
+    expect(changed).toEqual({ from: 5, to: 1 });
     expectNoSecretsInAudit(audit);
   });
 

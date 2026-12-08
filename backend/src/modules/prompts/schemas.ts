@@ -6,6 +6,7 @@ const promptText = z.string().trim().min(1, 'Teks wajib diisi').max(4000, 'Maksi
 
 export const analyzeSchemas = { body: z.object({ text: promptText }) };
 export const improveSchemas = { body: z.object({ text: promptText }) };
+export const researchSchemas = { body: z.object({ query: z.string().trim().min(2).max(120) }).strict() };
 
 /** Same ceiling as the studio's description field (`MAX_REMARKS_LENGTH`). */
 export const translateSchemas = {

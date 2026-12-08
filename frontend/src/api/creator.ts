@@ -139,6 +139,22 @@ export const improvePrompt = (body: ImprovePromptRequest, signal?: AbortSignal) 
 export const translateBrief = (body: TranslateBriefRequest, signal?: AbortSignal) =>
   apiClient.post<TranslateBriefResponse>('/prompts/translate', body, signal);
 
+/** Scan a photo into an editable image prompt. The server does not retain the uploaded file. */
+export function promptFromImage(file: File, signal?: AbortSignal): Promise<{ prompt: string; source: 'vision' }> {
+  const form = new FormData();
+  form.append('file', file);
+  return apiClient.upload('/prompts/from-image', form, { signal });
+}
+
+export interface KnowledgeResult {
+  answer: string;
+  sources: Array<{ title: string; url: string; summary: string }>;
+  source: 'model' | 'encyclopedia';
+}
+
+export const researchSubject = (query: string, signal?: AbortSignal) =>
+  apiClient.post<KnowledgeResult>('/prompts/research', { query }, signal);
+
 export const listPrompts = (query?: PageParams, signal?: AbortSignal): Promise<Page<SavedPrompt>> =>
   apiClient.getPage<SavedPrompt>('/prompts', query, signal);
 

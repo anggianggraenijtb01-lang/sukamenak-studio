@@ -134,11 +134,11 @@ export interface GenerationRequestInput {
   values: Record<string, string>;
   remarks: string;
   consent: boolean;
+  referenceIds?: string[];
 }
 
 /**
- * The `POST /generations` body. There is one path now (Teks ke Gambar), so the mode is always `t2i` and no
- * reference ids are sent; the consent flag goes out only when the template shows people (and then it is always
+ * The `POST /generations` body. Design references are interpreted by vision in text-to-image mode. The consent flag goes out only when the template shows people (and then it is always
  * `true`, because the submit button stays disabled until the box is ticked).
  */
 export function buildGenerationRequest(input: GenerationRequestInput): CreateGenerationRequest {
@@ -149,6 +149,7 @@ export function buildGenerationRequest(input: GenerationRequestInput): CreateGen
   };
   const remarks = input.remarks.trim().slice(0, MAX_REMARKS_LENGTH);
   if (remarks) body.remarks = remarks;
+  if (input.referenceIds?.length) body.reference_ids = input.referenceIds;
   if (needsConsent(input.template)) body.consent_confirmed = input.consent;
   return body;
 }
@@ -248,6 +249,8 @@ export function stepperStates(generation: Pick<Generation, 'status' | 'progress_
 // ---- result badge ----------------------------------------------------------------------------------------
 
 /** Honest badge of PRD section 5: was the reference image really used? */
-export function referenceBadge(generation: Pick<Generation, 'used_reference_image' | 'reference_count_used'>): string {
-  return generation.used_reference_image ? `Referensi: Dipakai langsung (${generation.reference_count_used})` : 'Teks saja';
+export function referenceBadge(generation: Pick<Generation, 'used_reference_image' | 'reference_count_used'> & Partial<Pick<Generation, 'references' | 'degraded'>>): string {
+  if (generation.used_reference_image) return `Referensi: Dipakai langsung (${generation.reference_count_used})`;
+  if (generation.references?.length) return generation.degraded ? 'Referensi: Tidak terbaca sepenuhnya' : 'Referensi: Arahan visual';
+  return 'Teks saja';
 }

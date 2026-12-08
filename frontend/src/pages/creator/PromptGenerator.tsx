@@ -87,13 +87,13 @@ const DURATIONS = [5, 8, 10, 15, 30];
 
 /** Ratio list, described by what people actually call them instead of the numbers alone. */
 const ASPECTS: { value: Aspect; label: string }[] = [
-  { value: '9:16', label: '9:16 · vertikal penuh' },
-  { value: '4:5', label: '4:5 · potret feed' },
-  { value: '1:1', label: '1:1 · kotak' },
-  { value: '16:9', label: '16:9 · lebar' },
-  { value: '3:4', label: '3:4 · potret' },
-  { value: '2:3', label: '2:3 · potret jangkung' },
-  { value: '4:3', label: '4:3 · foto biasa' },
+  { value: '9:16', label: '9:16 · portrait video' },
+  { value: '4:5', label: '4:5 · portrait feed' },
+  { value: '1:1', label: '1:1 · square' },
+  { value: '16:9', label: '16:9 · landscape' },
+  { value: '3:4', label: '3:4 · portrait' },
+  { value: '2:3', label: '2:3 · tall portrait' },
+  { value: '4:3', label: '4:3 · landscape foto' },
 ];
 
 /**
@@ -192,7 +192,7 @@ export const PromptGenerator: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-[#CBD5E1] bg-gradient-to-br from-[#1800ad] via-[#1d2fbd] to-[#2563EB] p-6 sm:p-8 text-white shadow-sm">
+      <div className="rounded-2xl bg-[#203b5d] p-6 sm:p-8 text-white">
         <div className="flex items-center gap-3">
           <span className="grid place-items-center w-11 h-11 rounded-2xl bg-white/15 border border-white/25">
             <Wand2 className="w-5 h-5" aria-hidden="true" />
@@ -200,7 +200,7 @@ export const PromptGenerator: React.FC = () => {
           <div>
             <h1 className="text-xl sm:text-2xl font-black tracking-tight">Prompt Generator</h1>
             <p className="text-[13px] text-blue-100 leading-relaxed">
-              Tulis singkat produk atau acaranya, pilih mau jadi apa, lalu salin prompt siap tempel — video, gambar, caption, atau teks iklan.
+              Jelaskan produk atau acara Anda, lalu pilih jenis prompt. Hasilnya berupa teks yang bisa disalin ke alat AI lain.
             </p>
           </div>
         </div>
@@ -209,7 +209,7 @@ export const PromptGenerator: React.FC = () => {
       <form onSubmit={submit} className="rounded-3xl border border-[#CBD5E1] bg-white p-6 sm:p-8 shadow-sm space-y-6">
         {/* 1 — what to make. Four chips, plain words, no jargon. */}
         <fieldset>
-          <legend className="text-xs font-bold text-[#0F172A] mb-2">1. Mau dibuatkan apa?</legend>
+          <legend className="text-xs font-bold text-[#0F172A] mb-2">1. Prompt ini akan dipakai untuk membuat apa?</legend>
           <div className="flex flex-wrap gap-2">
             {KINDS.map((k) => {
               const Icon = k.icon;
@@ -229,7 +229,7 @@ export const PromptGenerator: React.FC = () => {
         {/* 2 — the only field a beginner must fill. */}
         <div>
           <label htmlFor="pg-brief" className="block text-xs font-bold text-[#0F172A] mb-2">
-            2. Ceritakan produk atau acaranya
+            2. Produk atau acara apa yang ingin ditampilkan?
           </label>
           <textarea
             id="pg-brief"
@@ -241,14 +241,14 @@ export const PromptGenerator: React.FC = () => {
             className="w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus-visible:border-[#2563EB] focus-visible:ring-4 focus-visible:ring-blue-200"
           />
           <div className="flex items-center justify-between mt-1.5">
-            <p className="text-[11px] text-slate-500">Sebutkan bahan, ukuran, dan siapa pembelinya bila perlu.</p>
+            <p className="text-[11px] text-slate-500">Tuliskan nama objek dengan tepat, ciri fisik, dan detail yang tidak boleh berubah.</p>
             <span className="text-[11px] font-mono text-slate-400">{brief.length}/600</span>
           </div>
         </div>
 
         {/* 3 — where it goes. One tap fills the two choices under it. */}
         <fieldset className="space-y-3">
-          <legend className="text-xs font-bold text-[#0F172A] mb-2">3. Mau dipakai di mana?</legend>
+          <legend className="text-xs font-bold text-[#0F172A] mb-2">3. Di platform mana hasilnya akan digunakan?</legend>
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map((p) => (
               <button
@@ -269,7 +269,7 @@ export const PromptGenerator: React.FC = () => {
 
           <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-3.5 space-y-3">
             <div>
-              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Bentuk kontennya</span>
+              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Format konten</span>
               <div className="flex flex-wrap gap-2">
                 {CONTENT_TYPES.map((c) => (
                   <button key={c.value} type="button" onClick={() => setContentType(c.value)} className={chip(contentType === c.value)} aria-pressed={contentType === c.value}>
@@ -280,7 +280,7 @@ export const PromptGenerator: React.FC = () => {
               </div>
             </div>
             <div>
-              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Ukuran gambar / video</span>
+              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Aspect ratio gambar atau video</span>
               <div className="flex flex-wrap gap-2">
                 {ASPECTS.map((a) => (
                   <button key={a.value} type="button" onClick={() => setAspect(a.value)} className={chip(aspect === a.value)} aria-pressed={aspect === a.value}>
@@ -380,7 +380,7 @@ export const PromptGenerator: React.FC = () => {
           <button
             type="submit"
             disabled={briefTooShort || mutation.isPending}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-br from-[#1800ad] to-[#2563EB] text-white text-sm font-extrabold shadow-md shadow-blue-500/25 hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed transition"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2756a5] hover:bg-[#17468c] text-white text-sm font-bold disabled:opacity-60 disabled:cursor-not-allowed transition"
           >
             {mutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Sparkles className="w-4 h-4" aria-hidden="true" />}
             <span>{mutation.isPending ? 'Menyusun prompt...' : 'Buat Prompt'}</span>

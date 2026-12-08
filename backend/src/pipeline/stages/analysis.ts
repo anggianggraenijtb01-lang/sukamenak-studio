@@ -26,6 +26,9 @@ const ROLE_FOCUS: Record<string, string> = {
   style: 'overall visual style and mood',
 };
 
+const DESIGN_ROLES = new Set(['font', 'color', 'lighting', 'background', 'style']);
+export const DESIGN_REFERENCE_KEY = '__design_reference';
+
 /** Vision prompt: "extract ONLY <role>, ignore the rest", asking for a short, glyph-free description. */
 export function analysisInstruction(role: string): string {
   const focus = ROLE_FOCUS[role] ?? role;
@@ -90,17 +93,15 @@ function markDegraded(outcome: AnalysisOutcome, code: string): void {
 }
 
 /**
- * One vision call per reference (skipped when no slot listens to the reference's role: the answer
- * would be discarded). Any vision failure leaves the slot on its default, flags the generation as
+ * One vision call per reference that feeds a template slot or t2i visual direction. Any vision failure leaves the slot on its default, flags the generation as
  * degraded and lets the pipeline continue: a vision failure never fails a generation.
  */
 export async function runAnalysis(ctx: PipelineContext, references: LoadedReference[]): Promise<AnalysisOutcome> {
   const outcome: AnalysisOutcome = { analysis: {}, costUsd: 0, modelConfigId: null, degraded: false, failureCode: null };
   if (references.length === 0) return outcome;
-  // Skipping analysis is only a degradation when the template actually reads it. A template with no
-  // `vision_role` slot discards the answer anyway, so flagging it made every I2I generation look degraded.
+  // A design reference also feeds the final prompt directly when the template has no matching vision slot.
   const listensToVision = references.some((ref) =>
-    ctx.template.slots.some((slot) => slot.vision_role === ref.role && slot.blank_index !== null),
+    (ctx.gen.mode === 't2i' && DESIGN_ROLES.has(ref.role)) || ctx.template.slots.some((slot) => slot.vision_role === ref.role && slot.blank_index !== null),
   );
   if (!listensToVision) return outcome;
   // The mock vision adapter invents colour words from the image. Harmless while the mock renderer draws the
@@ -112,7 +113,8 @@ export async function runAnalysis(ctx: PipelineContext, references: LoadedRefere
 
   for (const ref of references) {
     const slot = ctx.template.slots.find((s) => s.vision_role === ref.role && s.blank_index !== null);
-    if (!slot) continue;
+    const designReference = ctx.gen.mode === 't2i' && DESIGN_ROLES.has(ref.role);
+    if (!slot && !designReference) continue;
     if (ctx.signal.aborted) break;
     try {
       const { value, config } = await callWithFallback('vision', ctx.signal, (adapter, cfg) =>
@@ -126,8 +128,13 @@ export async function runAnalysis(ctx: PipelineContext, references: LoadedRefere
       outcome.modelConfigId ??= config.id;
       // The description comes from a model that has looked at an untrusted image: treat it like a remark.
       const cleaned = sanitizeRemark(value.description, { blockedTerms: ctx.blockedTerms, maxLength: 200 });
-      if (cleaned) outcome.analysis[slot.key] = outcome.analysis[slot.key] ? `${outcome.analysis[slot.key]}; ${cleaned}` : cleaned;
-      else markDegraded(outcome, 'VISION_EMPTY');
+      if (cleaned) {
+        if (slot) outcome.analysis[slot.key] = outcome.analysis[slot.key] ? `${outcome.analysis[slot.key]}; ${cleaned}` : cleaned;
+        if (designReference) {
+          const note = `${ref.role}: ${cleaned}`;
+          outcome.analysis[DESIGN_REFERENCE_KEY] = [outcome.analysis[DESIGN_REFERENCE_KEY], note].filter(Boolean).join('; ').slice(0, 600);
+        }
+      } else markDegraded(outcome, 'VISION_EMPTY');
     } catch (err) {
       if (ctx.signal.aborted) throw err;
       if (isProviderError(err)) markDegraded(outcome, err.code);

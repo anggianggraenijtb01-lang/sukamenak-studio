@@ -9,7 +9,7 @@ export interface AppSettings {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   language: 'id',
-  default_daily_limit: 10,
+  default_daily_limit: 5,
   watermark_enabled: false,
   max_references: 4,
 };

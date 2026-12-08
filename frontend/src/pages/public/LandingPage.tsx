@@ -107,7 +107,7 @@ const FAQS = [
   {
     id: 'f5',
     q: 'Apakah ada batasan pemakaian harian?',
-    a: 'Menjelajahi galeri bebas tanpa batas, sedangkan pembuatan poster baru dibatasi hingga 15 desain per hari per akun.',
+    a: 'Anda bebas melihat katalog. Jumlah pembuatan gambar per hari mengikuti kuota yang ditampilkan di akun Anda.',
   },
 ];
 
@@ -131,7 +131,7 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A] selection:bg-[#1E40AF] selection:text-white">
+    <div className="landing-page bg-[#F8FAFC] text-[#0F172A] selection:bg-[#1E40AF] selection:text-white">
 
       {/* ═══════════════════════════════════════════════════════════════════
           SECTION 1 — HERO SECTION
@@ -139,44 +139,29 @@ export const LandingPage: React.FC = () => {
       ═══════════════════════════════════════════════════════════════════ */}
       <section
         id="beranda"
-        className="relative bg-gradient-to-b from-[#EFF6FF] via-[#F8FAFC] to-[#F8FAFC] pt-24 sm:pt-28 pb-48 sm:pb-56 overflow-hidden min-h-[76vh] flex flex-col justify-center"
+        className="relative bg-[#f3f6fa] py-20 sm:py-28 overflow-hidden min-h-[65vh] flex flex-col justify-center"
       >
-        {/* Subtle grid pattern background */}
-        <div
-          className="absolute inset-0 opacity-[0.035] pointer-events-none"
-          style={{
-            backgroundImage:
-              'linear-gradient(#1E40AF 1px, transparent 1px), linear-gradient(90deg, #1E40AF 1px, transparent 1px)',
-            backgroundSize: '40px 40px',
-          }}
-        />
-
-        {/* ── Moving Frosted Glass Glow Orbs (Kaya glass yang bergerak-gerak di background) ── */}
-        <div className="absolute top-10 left-10 w-96 h-96 rounded-full bg-gradient-to-br from-[#0284C7]/20 to-[#1E40AF]/15 blur-3xl animate-pulse-glow pointer-events-none" />
-        <div className="absolute top-28 right-10 w-[420px] h-[420px] rounded-full bg-gradient-to-bl from-[#60A5FA]/20 to-[#1E40AF]/10 blur-3xl animate-float-slow pointer-events-none" />
-        <div className="absolute bottom-20 left-1/3 w-80 h-80 rounded-full bg-gradient-to-tr from-[#38BDF8]/15 to-[#0F172A]/5 blur-3xl animate-float-reverse pointer-events-none" />
-
         {/* ── Main Hero Content ── */}
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
           {/* Top Capsule Badge with Glass Border */}
           <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full glass-panel shadow-sm text-xs font-extrabold text-[#1E40AF] mb-8 border border-white/80 hover:border-[#BFDBFE] transition-colors">
             <span className="w-2 h-2 rounded-full bg-[#1E40AF] animate-ping" />
-            <span>Platform Kreatif Digital Desa Sukamenak</span>
+            <span>Studio visual untuk usaha Sukamenak</span>
           </div>
 
           {/* Headline Utama */}
           <h1 className="text-[#0F172A] leading-[1.08] mb-6 tracking-tight">
             <span className="block text-4xl sm:text-5xl lg:text-6xl font-black">
-              Generator Konten AI Instan
+              Buat materi promosi
             </span>
             <span className="block text-4xl sm:text-5xl lg:text-6xl font-black text-[#1E40AF] mt-2">
-              Sukamenak Studio
+              yang mudah dipahami
             </span>
           </h1>
 
           {/* Sub-headline Deskriptif (Inklusif untuk UMKM, komunitas, & masyarakat) */}
           <p className="text-base sm:text-lg text-[#475569] max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
-            Solusi cepat bagi masyarakat dan pelaku usaha Desa Sukamenak untuk membuat poster digital yang menarik.
+            Pilih desain, tulis detail produk Anda, lalu buat gambar promosi dengan langkah yang mudah diikuti.
           </p>
 
           {/* Tombol Aksi CTA Ganda */}
@@ -185,7 +170,7 @@ export const LandingPage: React.FC = () => {
               to="/creator/studio"
               className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#1E40AF] hover:bg-[#1E3A8A] text-white font-extrabold text-base shadow-xl shadow-blue-500/25 transition-all hover:shadow-2xl hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0"
             >
-              <span>Mulai Buat Poster</span>
+              <span>Mulai Buat Gambar</span>
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
             </Link>
 
@@ -217,7 +202,7 @@ export const LandingPage: React.FC = () => {
             </h2>
 
             <p className="text-base text-[#475569] leading-relaxed">
-              Dirancang khusus untuk pelaku UMKM dan kreator yang awam desain grafis. Tidak perlu belajar Photoshop atau aplikasi rumit, cukup foto dan ketik keterangan, AI yang bekerja merapikannya.
+              Dirancang khusus untuk pelaku UMKM dan kreator yang awam desain grafis. Tidak perlu menguasai aplikasi desain. Pilih contoh yang cocok, isi informasi produk, dan tulis gambaran hasil yang Anda inginkan.
             </p>
           </div>
 

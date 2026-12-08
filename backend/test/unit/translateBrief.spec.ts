@@ -70,6 +70,12 @@ describe('translateBriefToEnglish', () => {
     await expect(translateBriefToEnglish('sate ayam tanpa model')).resolves.toBeNull();
   });
 
+  it('keeps the correct species when no text model is installed', async () => {
+    resolveModels.mockRejectedValue(Object.assign(new Error('no model'), { code: 'NO_MODEL_AVAILABLE' }));
+    const result = await translateBriefToEnglish('foto kangkung segar');
+    expect(result?.text).toContain('water spinach (Ipomoea aquatica');
+  });
+
   it('answers the same brief from the cache instead of paying twice', async () => {
     const adapter = textAdapter(async () => ({ text: 'a bowl of fried tempeh chips', source: 'model', costUsd: 0 }));
     getProvider.mockReturnValue(adapter);
@@ -91,5 +97,17 @@ describe('translateBriefToEnglish', () => {
 
     await expect(translateBriefToEnglish('sate ayam', controller.signal)).resolves.toBeNull();
     expect(adapter.improveText).not.toHaveBeenCalled();
+  });
+
+  it('grounds kangkung as water spinach and refuses a bok choy translation', async () => {
+    const bad = textAdapter(async () => ({ text: 'bok choy in a basket', source: 'model', costUsd: 0 }));
+    const good = textAdapter(async () => ({ text: 'water spinach with long narrow leaves and hollow stems in a basket', source: 'model', costUsd: 0 }));
+    getProvider.mockReturnValueOnce(bad).mockReturnValueOnce(good);
+    resolveModels.mockResolvedValue([model('openai_compat', 'Bad'), model('gemini', 'Good')]);
+
+    const out = await translateBriefToEnglish('seikat kangkung di keranjang');
+    expect(out?.text).toContain('water spinach');
+    expect(out?.text).not.toMatch(/bok choy/i);
+    expect((bad.improveText as ReturnType<typeof vi.fn>).mock.calls[0]?.[1]?.text).toContain('Ipomoea aquatica');
   });
 });

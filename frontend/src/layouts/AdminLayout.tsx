@@ -162,7 +162,7 @@ export const AdminLayout: React.FC = () => {
         </aside>
 
         {/* Main Content Area (Scaled down 10% for high density) */}
-        <main className="flex-1 min-w-0 p-6 lg:p-8 bg-[#F8FAFC]" style={{ zoom: 0.9 }}>
+        <main className="flex-1 min-w-0 p-6 lg:p-8 bg-[#F8FAFC]" >
           <div className="max-w-7xl mx-auto">
             <Outlet />
           </div>
@@ -175,7 +175,7 @@ export const AdminLayout: React.FC = () => {
           - 3-column micro layout (Brand, Navigasi Admin, Bantuan Teknis)
           - Bottom copyright divider
       ───────────────────────────────────────────────────────────── */}
-      <footer className="mt-auto bg-[#0F172A] text-white rounded-t-[2.25rem] border-t border-slate-800 pt-12 pb-8 px-6 lg:px-12 shadow-2xl">
+      <footer className="mt-auto bg-[#17243A] text-white border-t border-slate-800 pt-8 pb-6 px-6 lg:px-12">
         <div className="max-w-7xl mx-auto space-y-10">
           
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-800">

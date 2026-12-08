@@ -37,6 +37,11 @@ const CACHE_LIMIT = 200;
 const TRANSLATE_TIMEOUT_MS = 45_000;
 const cache = new Map<string, string>();
 
+/** Small, explicit disambiguations for names whose literal translation changes the pictured species. */
+export function groundKnownSubjects(text: string): string {
+  return text.replace(/\bkangkung\b/gi, 'water spinach (Ipomoea aquatica, long narrow leaves and hollow stems)');
+}
+
 export interface TranslatedBrief {
   text: string;
   /** Model that answered, or `cache`. For logs only. */
@@ -63,7 +68,8 @@ export function looksEnglish(text: string): boolean {
 
 /** Rewrites an Indonesian brief in English, or null when no text model answers. Cached per exact text. */
 export async function translateBriefToEnglish(text: string, signal?: AbortSignal): Promise<TranslatedBrief | null> {
-  if (looksEnglish(text)) return null;
+  const grounded = groundKnownSubjects(text);
+  if (looksEnglish(text)) return grounded !== text ? { text: grounded, model: 'subject-dictionary' } : null;
   const key = createHash('sha256').update(text).digest('hex');
   const cached = cache.get(key);
   if (cached) return { text: cached, model: 'cache' };
@@ -73,7 +79,7 @@ export async function translateBriefToEnglish(text: string, signal?: AbortSignal
     models = await resolveModels('text');
   } catch {
     // NO_MODEL_AVAILABLE: the installation runs without a text model, which is a supported state.
-    return null;
+    return grounded !== text ? { text: grounded, model: 'subject-dictionary' } : null;
   }
 
   for (const model of models) {
@@ -86,11 +92,13 @@ export async function translateBriefToEnglish(text: string, signal?: AbortSignal
       const deadline = AbortSignal.timeout(TRANSLATE_TIMEOUT_MS);
       const result = await adapter.improveText(
         model,
-        { text, system: SYSTEM, maxTokens: MAX_TOKENS },
+        { text: grounded, system: SYSTEM, maxTokens: MAX_TOKENS },
         { signal: signal ? AbortSignal.any([signal, deadline]) : deadline },
       );
       const translated = result.text.trim();
       if (!translated) continue;
+      // A wrong vegetable is worse than leaving the creator's word untranslated.
+      if (grounded !== text && (!/water spinach/i.test(translated) || /\b(bok choy|pak ?choy|pakcoy)\b/i.test(translated))) continue;
       if (cache.size >= CACHE_LIMIT) {
         const oldest = cache.keys().next().value;
         if (oldest !== undefined) cache.delete(oldest);
@@ -104,5 +112,5 @@ export async function translateBriefToEnglish(text: string, signal?: AbortSignal
       );
     }
   }
-  return null;
+  return grounded !== text ? { text: grounded, model: 'subject-dictionary' } : null;
 }

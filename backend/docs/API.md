@@ -171,6 +171,8 @@ tester without a mail account reads the link.
 | `POST /prompts/analyze` | `{ text (1-4000) }` | Deterministic analysis: `{ score, word_count, char_count, breakdown, filler_words, repeated_terms, covered_aspects, missing_aspects, suggestions }`. |
 | `POST /prompts/improve` | `{ text }` | `{ improved_text, score_before, score_after, source: "model" \| "heuristic", suggestions }`. Falls back to the heuristic when no text model works. Blocked terms: `CONTENT_POLICY_VIOLATION`. |
 | `POST /prompts/translate` | `{ text (5-1000) }` | `{ translated, source: "model" \| "none", model_name }`. Rewrites an Indonesian brief in English for the image model; the studio shows it to the creator before spending a generation. `source: "none"` means keep your own words — no text model answered, or the brief is already English. Same limiter as `/prompts/improve`; nothing is stored. Blocked terms: `CONTENT_POLICY_VIOLATION`. |
+| `POST /prompts/from-image` | multipart: `file` (jpeg/png/webp, max 8 MB) | `{ prompt, source: "vision" }`. Describes the uploaded photo in English as an editable prompt. The image is processed in memory and not saved. Requires an active real vision model; otherwise `NO_MODEL_AVAILABLE`. Same rate limiter as `/prompts/improve`. |
+| `POST /prompts/research` | `{ query (2-120) }` | `{ answer, sources: [{ title, url, summary }], source: "model" \| "encyclopedia" }`. Looks up encyclopedia entries in Indonesian, then English if needed. A text model can summarize the supplied excerpts; otherwise the first excerpt is returned. `KNOWLEDGE_UNAVAILABLE` when the external source cannot be reached. Same rate limiter as `/prompts/improve`. |
 | `GET /prompts?page=&limit=(<=50)` | | Paginated saved prompts `{ id, title, body, source, created_at, updated_at }`. |
 | `POST /prompts` | `{ title, body, source?: "manual" \| "imported" }` | **201** the prompt. Max 200 per user. |
 | `GET /prompts/:id`, `PATCH /prompts/:id` (`{ title?, body? }`), `DELETE /prompts/:id` | | Own prompts only; other users' ids answer 404. |
@@ -190,6 +192,7 @@ tester without a mail account reads the link.
 until `status` is `done` or `failed`.
 
 Body: `{ template_slug | template_id (exactly one), mode?: "i2i" | "t2i", slot_values?: { [slotKey]: string }, remarks?: string (<=1000), reference_ids?: uuid[] (<=12), consent_confirmed?: boolean }`.
+The default daily limit is five generations per account (an admin can adjust account or site limits). In `t2i`, references with roles `font`, `color`, `lighting`, `background`, or `style` are read by the vision model and added as visual direction to the prompt; `product`, `human_model`, and `pose` require `i2i`.
 Checks, in order: schema, template published and mode allowed, slot values (required, `max_length`, select options),
 content policy, daily limit, reference rules, consent (subject `human_model` or a `human_model` reference), per-minute
 rate. Errors: `VALIDATION_ERROR`, `CONTENT_POLICY_VIOLATION`, `DAILY_LIMIT_REACHED`, `TOO_MANY_REFERENCES`,

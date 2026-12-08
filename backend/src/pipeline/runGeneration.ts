@@ -112,7 +112,7 @@ export async function runGeneration(generationId: string, opts: RunOptions = {})
 
     let references: LoadedReference[] = [];
     const analysis = await stage(ctx, () => timedOut, 'analysis', async () => {
-      references = gen.mode === 'i2i' ? await loadReferences(gen.user_id, gen.reference_inputs) : [];
+      references = gen.reference_inputs.length ? await loadReferences(gen.user_id, gen.reference_inputs) : [];
       if (references.length === 0) return { value: {} as Record<string, string> };
       const out = await runAnalysis(ctx, references);
       ctx.modelVisionId = out.modelConfigId;
@@ -125,7 +125,7 @@ export async function runGeneration(generationId: string, opts: RunOptions = {})
         costUsd: out.costUsd,
         modelConfigId: out.modelConfigId,
         errorCode: out.failureCode,
-        errorMessage: out.degraded ? 'Analisis referensi gagal sebagian; nilai bawaan slot dipakai' : null,
+        errorMessage: out.degraded ? 'Sebagian referensi visual tidak dapat dibaca' : null,
       };
     });
 

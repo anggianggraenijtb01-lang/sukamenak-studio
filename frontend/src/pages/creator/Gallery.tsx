@@ -73,7 +73,11 @@ export const Gallery: React.FC = () => {
   const copyButtonLabel = (key: string, idle: string) => (copiedKey === key ? 'Tersalin' : failedKey === key ? 'Salin manual' : idle);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="catalog-page space-y-6 max-w-7xl mx-auto pb-12">
+      <header className="catalog-intro">
+        <h1>Katalog Desain</h1>
+        <p>Lihat contoh tampilan, baca detailnya, lalu pilih yang sesuai dengan produk Anda.</p>
+      </header>
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
           <div className="relative max-w-xl flex-1">
@@ -111,7 +115,7 @@ export const Gallery: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="Filter kategori">
+        <div className="catalog-filter flex items-center gap-2 pt-1" role="group" aria-label="Filter kategori">
           {(['all', ...CATEGORY_ORDER] as CategoryFilter[]).map((cat) => (
             <button
               key={cat}
@@ -336,10 +340,18 @@ const TemplateDetailModal: React.FC<{ template: TemplateListItem; onClose: () =>
   const slots = detail.data ? visibleSlots(detail.data) : [];
   return (
     <Modal title={template.name} eyebrow={categoryLabel(template.category)} onClose={onClose}>
-      <p className="text-sm text-slate-600 leading-relaxed">{template.description}</p>
-      <p className="text-[11px] text-slate-500 font-semibold">
-        Teks ke Gambar &bull; Rasio {template.aspect_ratio}
-      </p>
+      <div className="catalog-detail">
+        {template.preview_url && <img src={fileUrl(template.preview_url)} alt={`Contoh desain ${template.name}`} />}
+        <div>
+          <h3>Tentang desain ini</h3>
+          <p>{template.description}</p>
+          <dl>
+            <div><dt>Kategori</dt><dd>{categoryLabel(template.category)}</dd></div>
+            <div><dt>Aspect ratio</dt><dd>{template.aspect_ratio}</dd></div>
+            <div><dt>Cara membuat</dt><dd>Tulis deskripsi produk, lalu isi teks yang tersedia.</dd></div>
+          </dl>
+        </div>
+      </div>
       {template.requires_consent && (
         <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold flex items-start gap-2">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -347,7 +359,7 @@ const TemplateDetailModal: React.FC<{ template: TemplateListItem; onClose: () =>
         </div>
       )}
       <div>
-        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-1.5">Isian yang tersedia</span>
+        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-1.5">Teks dan detail yang bisa diisi</span>
         {detail.isLoading ? (
           <LoadingBlock label="Memuat isian..." className="py-4" />
         ) : detail.isError ? (

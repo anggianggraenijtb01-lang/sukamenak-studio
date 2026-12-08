@@ -51,7 +51,7 @@ export const Register: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[82vh] flex items-center justify-center px-4 sm:px-6 py-10 bg-[#F8FAFC]">
+    <div className="auth-page min-h-[72vh] flex items-center justify-center px-4 sm:px-6 py-10 bg-[#f6f7f8]">
       {/* 2-Column Split Card Container (Kompak & Serasi dengan Halaman Login) */}
       <div className="w-full max-w-3xl bg-white rounded-3xl border border-[#E2E8F0] shadow-xl shadow-slate-900/10 overflow-hidden grid grid-cols-1 md:grid-cols-2">
         

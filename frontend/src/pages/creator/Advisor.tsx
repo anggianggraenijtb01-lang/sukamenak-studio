@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import {
   Sparkles,
@@ -21,7 +21,7 @@ import {
   BookmarkPlus,
   Loader2,
 } from 'lucide-react';
-import { improvePrompt } from '../../api/creator';
+import { improvePrompt, researchSubject } from '../../api/creator';
 import { getErrorMessage } from '../../api/errors';
 import type { ImprovePromptResponse } from '../../api/types';
 import { useCopy } from '../../components/creator/clipboard';
@@ -170,6 +170,8 @@ const QUICK_KEYWORDS = [
 
 export const Advisor: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') === 'saved' ? 'saved' : 'edit';
   const [selectedCase, setSelectedCase] = useState<string>('kuliner');
   const [activeFormulaTab, setActiveFormulaTab] = useState<number>(0);
   const { copiedKey, failedKey, copy } = useCopy();
@@ -178,6 +180,8 @@ export const Advisor: React.FC = () => {
 
   // Workbench state
   const [rawPrompt, setRawPrompt] = useState<string>('');
+  const [researchQuery, setResearchQuery] = useState('');
+  const research = useMutation({ mutationFn: (query: string) => researchSubject(query) });
 
   // Real-time compactness: `POST /prompts/analyze`, debounced (an estimate fills the gap while it loads or fails).
   const analysis = usePromptAnalysis(rawPrompt);
@@ -217,7 +221,8 @@ export const Advisor: React.FC = () => {
   const useInStudio = (text: string) => navigate('/creator/studio', { state: studioHandoff(text) });
   const loadIntoWorkbench = (text: string) => {
     setRawPrompt(text);
-    document.getElementById('workbench-section')?.scrollIntoView({ behavior: 'smooth' });
+    setSearchParams({ tab: 'edit' });
+    window.setTimeout(() => document.getElementById('workbench-section')?.scrollIntoView({ behavior: 'smooth' }), 0);
   };
 
   const formulaComponents = [
@@ -270,25 +275,32 @@ export const Advisor: React.FC = () => {
       <div className="bg-gradient-to-r from-blue-50/90 via-[#EFF6FF] to-sky-50/60 rounded-3xl border border-[#BFDBFE] p-6 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
-            Panduan &amp; Optimasi <span className="text-[#2563EB]">Prompt</span>
+            Perapi Prompt
           </h1>
           <p className="text-xs sm:text-sm text-[#475569] mt-1 font-normal">
-            Sederhanakan teks ide menjadi instruksi visual yang ringkas, tajam, dan efisien.
+            Tulis ide Anda seperti biasa. Kami bantu membuatnya lebih jelas sebelum dipakai untuk membuat gambar.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => {
-            document.getElementById('workbench-section')?.scrollIntoView({ behavior: 'smooth' });
+            setSearchParams({ tab: 'edit' });
+            window.setTimeout(() => document.getElementById('workbench-section')?.scrollIntoView({ behavior: 'smooth' }), 0);
           }}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-black shadow-md shadow-blue-500/25 transition-all cursor-pointer self-start sm:self-center hover:scale-105"
         >
           <Wand2 className="w-4 h-4" />
-          <span>Uji Prompt &darr;</span>
+          <span>Mulai merapikan</span>
         </button>
       </div>
 
+      <nav className="advisor-tabs" aria-label="Bagian Perapi Prompt">
+        <button type="button" aria-current={activeTab === 'edit' ? 'page' : undefined} onClick={() => setSearchParams({ tab: 'edit' })}>Rapikan prompt</button>
+        <button type="button" aria-current={activeTab === 'saved' ? 'page' : undefined} onClick={() => setSearchParams({ tab: 'saved' })}>Prompt tersimpan</button>
+      </nav>
+      <div hidden={activeTab !== 'edit'} className="advisor-edit-content">
+      <details className="advisor-guide"><summary>Pelajari cara menulis prompt yang jelas</summary>
       {/* ── SECTION 1: ANATOMI RUMUS BAKU (4 KOMPONEN ARSITEKTUR) ── */}
       <section className="bg-white rounded-3xl border border-[#BFDBFE] p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -548,19 +560,17 @@ export const Advisor: React.FC = () => {
         </div>
       </section>
 
+      </details>
       {/* ── SECTION 4: DUAL-BOX OPTIMIZER WORKBENCH ── */}
       <section id="workbench-section" className="space-y-4">
         <div className="border-b border-slate-200 pb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#2563EB] text-white text-[10px] font-black uppercase">
-              AREA UJI SIMULATOR
-            </span>
             <h2 className="text-lg sm:text-xl font-black text-[#0F172A]">
-              Perapi <span className="text-[#2563EB]">Prompt</span>
+              Tulis ide Anda
             </h2>
           </div>
           <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-            Tempel prompt dari AI lain, lalu jadikan lebih ringkas &amp; terarah
+            Tambahkan detail penting agar gambar lebih sesuai dengan keinginan Anda
           </span>
         </div>
 
@@ -570,9 +580,9 @@ export const Advisor: React.FC = () => {
           <div className="bg-white rounded-3xl border border-[#CBD5E1] p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label htmlFor="advisor-raw-prompt" className="text-xs font-black uppercase tracking-wider text-[#1E40AF] flex items-center gap-1.5">
+                <label htmlFor="advisor-raw-prompt" className="text-sm font-semibold text-[#17243a] flex items-center gap-1.5">
                   <Sliders className="w-3.5 h-3.5 text-[#2563EB]" />
-                  Prompt Mentah / Ide Awal Anda
+                  Ide atau prompt Anda
                 </label>
                 <span className="text-[11px] font-mono text-slate-500">
                   {rawPrompt.length} Karakter &bull; {rawPrompt.split(/\s+/).filter(Boolean).length} Kata
@@ -585,9 +595,32 @@ export const Advisor: React.FC = () => {
                 value={rawPrompt}
                 maxLength={ANALYZE_MAX_CHARS}
                 onChange={(e) => setRawPrompt(e.target.value)}
-                placeholder="Tempelkan kalimat prompt mentah dari AI lain atau medsos di sini..."
+                placeholder="Contoh: foto kangkung segar dalam keranjang bambu, cahaya pagi, latar dapur sederhana"
                 className="w-full p-4 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] transition-all leading-relaxed resize-none font-sans"
               />
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                <label htmlFor="advisor-research" className="block text-xs font-bold text-slate-800">Cari tahu tentang subjek</label>
+                <p className="text-xs text-slate-600">Periksa nama, bentuk, atau ciri khas bahan dan produk sebelum menulis prompt. Hasil dilengkapi sumber.</p>
+                <div className="flex gap-2">
+                  <input id="advisor-research" value={researchQuery} onChange={(event) => setResearchQuery(event.target.value)} maxLength={120} placeholder="Contoh: kangkung" className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+                  <button type="button" onClick={() => research.mutate(researchQuery.trim())} disabled={researchQuery.trim().length < 2 || research.isPending} className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{research.isPending ? 'Mencari...' : 'Cari'}</button>
+                </div>
+                {research.isError && <p role="alert" className="text-xs text-red-700">{getErrorMessage(research.error)}</p>}
+                {research.data && <div className="space-y-2 text-xs text-slate-700"><p>{research.data.answer}</p><div className="flex flex-wrap gap-2">{research.data.sources.map((item) => <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline">{item.title}</a>)}</div><button type="button" onClick={() => handleInsertKeyword(research.data.answer)} className="font-semibold text-blue-700">+ Tambahkan ke prompt</button></div>}
+              </div>
+
+              <div className="advisor-context">
+                <p>Konteks gambar <span>(opsional)</span></p>
+                <div>
+                  {[
+                    ['Foto produk', 'foto produk untuk katalog'],
+                    ['Poster promosi', 'poster promosi untuk usaha kecil'],
+                    ['Makanan & minuman', 'makanan atau minuman dengan bahan yang jelas'],
+                    ['Media sosial', 'konten untuk media sosial'],
+                  ].map(([label, detail]) => <button key={label} type="button" onClick={() => handleInsertKeyword(detail)}>+ {label}</button>)}
+                </div>
+              </div>
 
               <CompactnessMeter state={analysis} />
 
@@ -659,7 +692,7 @@ export const Advisor: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black uppercase tracking-wider text-[#2563EB] flex items-center gap-1.5">
                   <Wand2 className="w-3.5 h-3.5 text-[#2563EB]" />
-                  <span className="bg-gradient-to-r from-[#2563EB] to-[#0284C7] bg-clip-text text-transparent">Hasil Prompt Ringkas &amp; Teroptimasi</span>
+                  <span>Hasil yang lebih jelas</span>
                 </span>
 
                 {upToDate && (
@@ -771,8 +804,10 @@ export const Advisor: React.FC = () => {
         </div>
       </section>
 
-      {/* ── SECTION 5: PERSONAL PROMPT LIBRARY ── */}
-      <SavedPrompts onUseInStudio={useInStudio} onLoad={loadIntoWorkbench} />
+      </div>
+      <div hidden={activeTab !== 'saved'}>
+        <SavedPrompts onUseInStudio={useInStudio} onLoad={loadIntoWorkbench} />
+      </div>
 
       {saveOpen && upToDate && (
         <SavePromptDialog

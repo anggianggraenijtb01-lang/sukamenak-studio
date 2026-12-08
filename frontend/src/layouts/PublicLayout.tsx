@@ -96,7 +96,7 @@ export const PublicLayout: React.FC = () => {
           - Deep Slate Navy (#0F172A) with prominent curved top border (rounded-t-[2.25rem])
           - Balanced 3-column micro layout
       ───────────────────────────────────────────────────────────── */}
-      <footer id="faq-footer" className="mt-16 bg-[#0F172A] text-white rounded-t-[2.25rem] border-t border-slate-800 pt-14 pb-10 px-6 sm:px-8 lg:px-12 shadow-2xl">
+      <footer id="faq-footer" className="mt-0 bg-[#17243A] text-white border-t border-slate-800 pt-8 pb-6 px-6 sm:px-8 lg:px-12">
         <div className="max-w-7xl mx-auto space-y-10">
           
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-slate-800">

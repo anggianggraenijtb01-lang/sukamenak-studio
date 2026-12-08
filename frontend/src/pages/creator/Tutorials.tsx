@@ -90,9 +90,9 @@ const Banner: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
   <div className="bg-gradient-to-r from-blue-50/90 via-[#EFF6FF] to-sky-50/60 rounded-3xl border border-[#BFDBFE] p-6 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
       <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
-        Edukasi <span className="text-[#2563EB]">Visual</span>
+        Panduan Visual
       </h1>
-      <p className="text-xs sm:text-sm text-[#475569] mt-1 font-normal">Panduan praktis pencahayaan studio dan fotografi produk UMKM.</p>
+      <p className="text-xs sm:text-sm text-[#475569] mt-1 font-normal">Baca panduan singkat untuk menyiapkan foto produk dan materi promosi yang lebih jelas.</p>
     </div>
     {children}
   </div>
@@ -118,7 +118,7 @@ const TutorialListView: React.FC = () => {
   const availableLevels = LEVELS.filter((l) => l === 'all' || (list.data ?? []).some((t) => t.level === l));
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="education-page space-y-6 max-w-7xl mx-auto pb-16">
       <Banner>
         <div className="inline-flex p-1.5 rounded-2xl bg-white/80 border border-[#BFDBFE] self-start sm:self-center shadow-xs" role="tablist">
           {(
@@ -145,7 +145,7 @@ const TutorialListView: React.FC = () => {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
             <h2 className="text-lg font-black text-[#0F172A]">
-              Tutorial <span className="text-[#2563EB]">Langkah demi Langkah</span>
+              Bacaan untuk memulai
             </h2>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter tingkat">
               {availableLevels.map((l) => (
@@ -171,13 +171,13 @@ const TutorialListView: React.FC = () => {
           ) : tutorials.length === 0 ? (
             <EmptyBlock title="Belum ada tutorial" hint={level === 'all' ? 'Tutorial akan muncul di sini setelah dipublikasikan.' : 'Tidak ada tutorial di tingkat ini. Coba tingkat lain.'} />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="education-list">
               {tutorials.map((t) => (
                 <Link
                   key={t.id}
                   to={`/creator/tutorials/${encodeURIComponent(t.slug)}`}
                   data-testid="tutorial-card"
-                  className="group bg-white rounded-3xl border border-[#CBD5E1] p-6 shadow-sm hover:shadow-md hover:border-[#2563EB] transition-all flex flex-col justify-between gap-4"
+                  className="education-list-item"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
@@ -190,7 +190,7 @@ const TutorialListView: React.FC = () => {
                     <p className="text-xs text-slate-600 leading-relaxed font-normal">{t.summary}</p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB]">
-                    <span>Baca Tutorial</span>
+                    <span>Baca artikel</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </span>
                 </Link>
@@ -204,14 +204,14 @@ const TutorialListView: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between border-b border-slate-200 pb-2">
             <h2 className="text-lg font-black text-[#0F172A]">
-              Trik Fotografi Smartphone <span className="text-[#2563EB]">Tanpa Alat Mahal</span>
+              Catatan fotografi dengan ponsel
             </h2>
             <span className="text-xs text-slate-500 font-medium">{SMARTPHONE_HACKS.length} Tips Khusus Kamera HP</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="education-hacks">
             {SMARTPHONE_HACKS.map((hack) => (
-              <div key={hack.number} className="bg-white rounded-3xl border border-blue-200/80 p-6 shadow-xs flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow relative overflow-hidden">
+              <div key={hack.number} className="education-hack">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="w-8 h-8 rounded-xl bg-[#2563EB] text-white text-xs font-black flex items-center justify-center shadow-xs">{hack.number}</span>
@@ -247,7 +247,7 @@ const SectionCard: React.FC<{ section: TutorialSection }> = ({ section }) => {
   const style = SECTION_STYLE[section.kind] ?? SECTION_STYLE.tip;
   const Icon = style.icon;
   return (
-    <div data-kind={section.kind} className={`p-4 sm:p-5 rounded-2xl border flex items-start gap-3.5 ${style.box}`}>
+    <div data-kind={section.kind} className="education-section">
       <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 shadow-2xs ${style.iconBox}`}>
         <Icon className="w-3.5 h-3.5" />
       </div>
@@ -311,10 +311,10 @@ const TutorialDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const tutorial = query.data;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="education-article space-y-6 max-w-7xl mx-auto pb-16">
       <Link to="/creator/tutorials" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline">
         <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Semua Tutorial</span>
+        <span>Semua artikel</span>
       </Link>
 
       {query.isLoading ? (
@@ -334,7 +334,7 @@ const TutorialDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           ) : null}
 
           {tutorial.sections.length > 0 && (
-            <div className="space-y-3.5">
+            <div className="education-body">
               {tutorial.sections.map((section) => (
                 <SectionCard key={section.id} section={section} />
               ))}
@@ -345,7 +345,7 @@ const TutorialDetailView: React.FC<{ slug: string }> = ({ slug }) => {
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <h2 className="text-lg font-black text-[#0F172A]">
-                  Bedah Gaya Visual &amp; <span className="text-[#2563EB]">Snippet Prompt Siap Pakai</span>
+                  Contoh gaya visual dan prompt
                 </h2>
                 <span className="text-xs text-slate-500 font-medium">{tutorial.visual_breakdowns.length} Parameter</span>
               </div>

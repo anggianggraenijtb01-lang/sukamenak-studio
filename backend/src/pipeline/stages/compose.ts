@@ -6,6 +6,8 @@ import { translateBriefToEnglish } from '../../engine/translateBrief.js';
 import { corePromptAad, decryptWithCoreKey, encryptWithCoreKey, finalPromptAad } from '../../lib/coreCipher.js';
 import { AppError } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
+import { DESIGN_REFERENCE_KEY } from './analysis.js';
+import { sanitizeRemark } from '../../engine/sanitizeRemark.js';
 import { stringValues, type PipelineContext } from '../context.js';
 
 interface CorePromptRow {
@@ -57,7 +59,7 @@ export async function runCompose(ctx: PipelineContext, analysis: Record<string, 
   // any failure keeps the creator's own words (the composer handles both).
   const remarks = await englishBrief(ctx);
 
-  const { prompt } = composePromptDetailed({
+  const { prompt: composed } = composePromptDetailed({
     coreBody,
     slots: ctx.template.slots.map((s) => ({
       key: s.key,
@@ -77,6 +79,11 @@ export async function runCompose(ctx: PipelineContext, analysis: Record<string, 
     textZones: ctx.template.zones.map((z) => ({ slot_key: z.slot_key, x: Number(z.x), y: Number(z.y), w: Number(z.w), h: Number(z.h) })),
     blockedTerms: ctx.blockedTerms,
   });
+  const designNote = analysis[DESIGN_REFERENCE_KEY]
+    ? sanitizeRemark(analysis[DESIGN_REFERENCE_KEY], { blockedTerms: ctx.blockedTerms, maxLength: 320 })
+    : '';
+  // Put this near the start: providers with short prompt limits trim the tail.
+  const prompt = designNote ? `Visual direction from uploaded reference: ${designNote}.\n${composed}` : composed;
 
   // Length only: the prompt itself stays in memory. Workers AI rejects more than 2048 characters, so this line
   // is what tells a "the model refused" report apart from a provider outage.

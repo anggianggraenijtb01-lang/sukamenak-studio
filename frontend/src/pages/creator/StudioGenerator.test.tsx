@@ -124,9 +124,9 @@ describe('StudioGenerator', () => {
     expect(screen.queryByText('Isian Gambar')).toBeNull();
     // Foto ke Gambar is gone, so there is no method to choose any more: one note explains the only path.
     expect(screen.queryByRole('combobox', { name: 'Metode Pembuatan' })).toBeNull();
-    expect(screen.getByText(/Metode Teks ke Gambar/)).toBeTruthy();
+    expect(screen.getByText(/Gambar dibuat dari isian dan deskripsi Anda/)).toBeTruthy();
     // The remarks slot is fed by the free remarks field, not shown twice.
-    expect(screen.getAllByLabelText(/Deskripsi Visual/)).toHaveLength(1);
+    expect(screen.getAllByLabelText(/Jelaskan produk dan tampilan gambar/)).toHaveLength(1);
     expect(screen.queryByLabelText('remarks')).toBeNull();
   });
 
@@ -208,7 +208,7 @@ describe('StudioGenerator', () => {
     const backend = stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
     fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Sate Enak' } });
-    fireEvent.change(screen.getByLabelText(/Deskripsi Visual/), { target: { value: 'sate ayam bumbu kacang, meja kayu' } });
+    fireEvent.change(screen.getByLabelText(/Jelaskan produk dan tampilan gambar/), { target: { value: 'sate ayam bumbu kacang, meja kayu' } });
 
     fireEvent.click(submitButton());
 
@@ -231,7 +231,7 @@ describe('StudioGenerator', () => {
     });
     renderStudio('/creator/studio?template=poster-promo-produk');
     fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Sate Enak' } });
-    fireEvent.change(screen.getByLabelText(/Deskripsi Visual/), { target: { value: 'sate ayam bumbu kacang' } });
+    fireEvent.change(screen.getByLabelText(/Jelaskan produk dan tampilan gambar/), { target: { value: 'sate ayam bumbu kacang' } });
     fireEvent.click(submitButton());
     await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
     expect(backend.generationBodies[0]).toMatchObject({ remarks: 'sate ayam bumbu kacang' });

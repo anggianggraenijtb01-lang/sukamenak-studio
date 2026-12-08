@@ -61,7 +61,7 @@ afterEach(() => {
 
 /** The noisy choices live behind one toggle; a beginner never has to open it. */
 const openAdvanced = () => fireEvent.click(screen.getByRole('button', { name: /Pengaturan lanjutan/ }));
-const briefField = () => screen.getByLabelText(/Ceritakan produk atau acaranya/);
+const briefField = () => screen.getByLabelText(/Produk atau acara apa yang ingin ditampilkan/);
 
 describe('PromptGenerator', () => {
   it('keeps the button disabled until the brief has something in it', () => {

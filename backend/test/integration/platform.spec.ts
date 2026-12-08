@@ -106,7 +106,7 @@ describe('seed', () => {
       { email: 'demo@sukamenak.studio', role: 'creator' },
     ]);
     const settings = Object.fromEntries((await pool.query('SELECT key, value FROM app_settings')).rows.map((r) => [r.key, r.value]));
-    expect(settings).toMatchObject({ language: 'id', default_daily_limit: 10, watermark_enabled: false, max_references: 4 });
+    expect(settings).toMatchObject({ language: 'id', default_daily_limit: 5, watermark_enabled: false, max_references: 4 });
 
     const policy = await pool.query('SELECT blocked_terms, disclaimers FROM content_policies WHERE is_active');
     expect(policy.rows[0].blocked_terms.length).toBeGreaterThan(5);
