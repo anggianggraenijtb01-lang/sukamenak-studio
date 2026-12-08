@@ -53,6 +53,10 @@ export function createApp(): Express {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      // The Google sign-in popup (accounts.google.com/gsi/transform) answers through `window.opener`.
+      // Helmet's default `same-origin` severs the opener, so the popup opens blank and the button never
+      // returns a credential; `same-origin-allow-popups` keeps the opener for popups we open ourselves.
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
       contentSecurityPolicy: {
         directives: {
           'script-src': ["'self'", 'https://accounts.google.com'],

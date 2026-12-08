@@ -133,3 +133,10 @@ describe('POST /auth/google', () => {
     expect(csp).toMatch(/img-src[^;]*googleusercontent\.com/);
   });
 });
+
+describe('Google popup headers', () => {
+  it('keeps window.opener for the Google popup', async () => {
+    const res = await api().get('/api/v1/health');
+    expect(String(res.headers['cross-origin-opener-policy'])).toBe('same-origin-allow-popups');
+  });
+});
