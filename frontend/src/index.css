@@ -335,7 +335,7 @@ input::-ms-clear {
 .template-picker-option.is-active { border-color: #2756a5; background: #f0f5fb; }
 .template-picker-option:disabled { opacity: .6; cursor: not-allowed; }
 .template-picker-preview { width: 44px; height: 55px; display: grid; flex-shrink: 0; place-items: center; overflow: hidden; border-radius: 6px; background: #edf1f4; color: #6a7989; }
-.template-picker-preview img { width: 100%; height: 100%; object-fit: cover; }
+.template-picker-preview img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
 .template-picker-description { min-width: 0; display: grid; flex: 1; gap: 4px; }
 .template-picker-description strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #17243a; font-size: 13px; }
 .template-picker-description small { color: #627487; font-size: 11px; }
@@ -350,14 +350,14 @@ input::-ms-clear {
 .catalog-page [data-testid="template-card"]:hover { transform: none; border-color: #8eacd1; box-shadow: 0 7px 20px rgba(23, 36, 58, .08); }
 .catalog-detail { display: block; }
 .catalog-detail.has-preview { display: grid; grid-template-columns: 155px minmax(0, 1fr); align-items: start; gap: 20px; }
-.catalog-detail > img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 10px; background: #edf1f4; }
+.catalog-detail > img { display: block; width: 100%; min-width: 0; max-width: 100%; aspect-ratio: 4/5; object-fit: contain; border-radius: 10px; background: #edf1f4; }
 .catalog-detail h3 { margin: 0 0 6px; color: #17243a; font-size: 15px; font-weight: 700; }
 .catalog-detail p { margin: 0 0 14px; color: #526478; font-size: 13px; line-height: 1.6; }
 .catalog-detail dl { display: grid; gap: 8px; margin: 0; }
 .catalog-detail dl > div { display: grid; grid-template-columns: 100px 1fr; gap: 8px; border-top: 1px solid #e8edf1; padding-top: 8px; font-size: 12px; }
 .catalog-detail dt { color: #66788a; }
 .catalog-detail dd { margin: 0; color: #17243a; font-weight: 600; }
-@media (max-width: 640px) { .catalog-detail.has-preview { grid-template-columns: 90px minmax(0, 1fr); gap: 12px; } .catalog-detail dl > div { grid-template-columns: 1fr; gap: 2px; } }
+@media (max-width: 640px) { .catalog-detail.has-preview { grid-template-columns: minmax(0, 1fr); gap: 16px; } .catalog-detail > img { width: min(100%, 240px); max-height: 280px; margin-inline: auto; } .catalog-detail dl > div { grid-template-columns: 1fr; gap: 2px; } }
 
 .education-page, .education-article { max-width: 900px; }
 .education-page > div:first-child, .education-article > div:first-of-type { background: #fff; border: 1px solid #dce3e9; box-shadow: none; border-radius: 14px; }
@@ -417,7 +417,7 @@ input::-ms-clear {
 .prompt-advice-inline { display: flex; align-items: flex-start; gap: 7px; margin-top: 9px; color: #526478; font-size: 12px; line-height: 1.5; }
 .prompt-advice-inline svg { flex-shrink: 0; margin-top: 2px; color: #2756a5; }
 
-.auth-page > div { border-radius: 16px; box-shadow: 0 12px 26px rgba(23, 36, 58, .09); }
+.auth-page > .auth-card { border-radius: 16px; box-shadow: 0 12px 26px rgba(23, 36, 58, .09); }
 /* Panel kiri login distyle penuh oleh komponen Login.tsx (bg putih + ilustrasi dalam bingkai navy).
    Override navy + sembunyikan-isi lama dihapus agar ilustrasi tampil. */
 .auth-page .font-black { font-weight: 700; }
@@ -425,9 +425,9 @@ input::-ms-clear {
 .auth-page input { font-size: 16px; }
 @media (max-width: 767px) {
   .auth-page { min-height: auto; align-items: flex-start; padding-top: 24px; padding-bottom: 48px; }
-  .auth-page > div { max-width: 480px; grid-template-columns: 1fr; }
-  .auth-page > div > div:first-child { display: none; }
-  .auth-page > div > div:last-child { padding: 25px 22px; }
+  .auth-page > .auth-card { max-width: 480px; grid-template-columns: 1fr; }
+  .auth-page > .auth-card > div:first-child { display: none; }
+  .auth-page > .auth-card > div:last-child { padding: 25px 22px; }
 }
 
 /* Studio workspace: three reading steps, with independent scrolling navigation. */
@@ -527,7 +527,8 @@ input::-ms-clear {
 /* Smaller catalog previews make four choices visible without turning each card into a poster. */
 .catalog-card { min-width: 0; overflow: hidden; border-radius: 14px; }
 .catalog-card:hover { border-color: #8eacd1; }
-.catalog-card-image { height: 176px; margin: 10px 10px 0; border-radius: 10px; }
+.catalog-card-image { width: calc(100% - 20px); min-width: 0; height: 176px; flex: none; margin: 10px 10px 0; border-radius: 10px; }
+.catalog-card-image img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
 .catalog-card-body { padding: 14px; }
 .catalog-card-body h3 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; }
 .catalog-card-body p { line-height: 1.5; }

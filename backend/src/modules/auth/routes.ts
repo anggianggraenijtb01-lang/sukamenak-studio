@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { env } from '../../config/env.js';
 import { created, ok } from '../../lib/response.js';
-import { unauthorized } from '../../lib/errors.js';
+import { AppError, unauthorized } from '../../lib/errors.js';
 import { createRateLimiter } from '../../middleware/rateLimit.js';
 import { getValid, validate } from '../../middleware/validate.js';
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from './cookies.js';
@@ -35,6 +35,9 @@ authRouter.post('/google', authLimiter, validate(googleLoginSchemas), async (req
 
 // Always the same answer, whether or not the email belongs to an account.
 authRouter.post('/forgot-password', authLimiter, validate(forgotPasswordSchemas), async (req, res) => {
+  if (env.isProduction && !env.RESEND_API_KEY) {
+    throw new AppError('MAIL_UNAVAILABLE', 'Pengiriman email belum tersedia. Hubungi pengelola akun.');
+  }
   const { body } = getValid(req, forgotPasswordSchemas);
   await service.requestPasswordReset(body.email, req.ip);
   ok(res, { sent: true }, 'Jika email terdaftar, tautan atur ulang kata sandi sudah dikirim');

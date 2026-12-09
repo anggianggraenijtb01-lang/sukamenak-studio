@@ -88,7 +88,7 @@ export const ResetPassword: React.FC = () => {
 
   return (
     <div className="auth-page min-h-[72vh] flex items-center justify-center px-4 sm:px-6 py-10 bg-[#f6f7f8]">
-      <div className="w-full max-w-3xl bg-white rounded-3xl border border-[#E2E8F0] shadow-xl shadow-slate-900/10 overflow-hidden grid grid-cols-1 md:grid-cols-2">
+      <div className="auth-card w-full max-w-3xl bg-white rounded-3xl border border-[#E2E8F0] shadow-xl shadow-slate-900/10 overflow-hidden grid grid-cols-1 md:grid-cols-2">
         {/* Left: banner */}
         <div className="relative bg-gradient-to-br from-[#1E40AF] via-[#1E3A8A] to-[#0F172A] p-6 sm:p-8 text-white flex flex-col justify-center overflow-hidden min-h-[220px] md:min-h-[420px]">
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
