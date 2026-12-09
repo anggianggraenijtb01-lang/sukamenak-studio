@@ -203,6 +203,7 @@ describe('prompt-leak: every GET endpoint (public, creator, admin)', () => {
     const plan: Record<string, Plan> = {
       '/health': { urls: ['/health'] },
       '/meta/version': { urls: ['/meta/version'] },
+      '/auth/password-reset-availability': { urls: ['/auth/password-reset-availability'] },
       '/me': { urls: ['/me'], auth: userAuth },
       '/me/export': { urls: ['/me/export'], auth: userAuth },
       '/templates': { urls: ['/templates', '/templates?category=poster&search=poster'] },
