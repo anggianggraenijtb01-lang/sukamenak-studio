@@ -61,7 +61,7 @@ export const CreatorLayout: React.FC = () => {
     <div className="creator-shell">
       <header className="creator-header">
         <Link to="/creator/dashboard" className="creator-brand" aria-label="Sukamenak Studio, buka dashboard">
-          <LogoIcon className="h-8 w-8" color="#203B5D" />
+          <LogoIcon className="h-8 w-8" />
           <span>Sukamenak <strong>Studio</strong></span>
         </Link>
         <div className="creator-header-actions">
@@ -95,13 +95,12 @@ export const CreatorLayout: React.FC = () => {
         </aside>
         <main className="creator-main" id="main-content">
           <div className="creator-content"><Outlet /></div>
+          <footer className="creator-footer">
+            <span>© 2026 Sukamenak Studio</span>
+            <nav aria-label="Informasi hukum"><Link to="/privasi">Privasi</Link><Link to="/syarat">Syarat layanan</Link></nav>
+          </footer>
         </main>
       </div>
-
-      <footer className="creator-footer">
-        <span>© 2026 Sukamenak Studio</span>
-        <nav aria-label="Informasi hukum"><Link to="/privasi">Privasi</Link><Link to="/syarat">Syarat layanan</Link></nav>
-      </footer>
 
       <nav className="creator-mobile-nav" aria-label="Navigasi utama">
         {primary.map((item) => navItem(item, true))}

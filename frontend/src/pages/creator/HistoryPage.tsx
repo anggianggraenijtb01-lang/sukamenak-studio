@@ -190,7 +190,7 @@ export const HistoryPage: React.FC = () => {
           }
         />
       ) : (
-        <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 ${list.isPlaceholderData ? 'opacity-60' : ''}`}>
+        <div className={`content-card-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 ${list.isPlaceholderData ? 'opacity-60' : ''}`}>
           {items.map((item) => (
             <HistoryCard
               key={item.id}

@@ -483,3 +483,29 @@ input::-ms-clear {
 .studio-extra-references { border-top: 1px solid #e4e9ee; padding-top: 12px; }
 .studio-extra-references summary { color: #203B5D; font-size: 13px; font-weight: 650; cursor: pointer; }
 .studio-extra-references > div { display: grid; gap: 12px; padding-top: 12px; }
+
+/* Consistent outer cards while allowing long forms to grow with their content. */
+.creator-main { display: flex; flex-direction: column; }
+.creator-content { width: 100%; flex: 1; }
+.creator-main .creator-footer { min-height: 0; margin-top: 28px; padding: 18px 0 0; background: transparent; border-top: 1px solid #dce3e9; }
+.content-card-grid { align-items: stretch; }
+.content-card-grid > * { min-width: 0; height: 100%; }
+.admin-main [class~="rounded-3xl"] { border-radius: 16px; }
+.admin-metric-grid, .admin-stat-grid, .admin-card-grid { align-items: stretch; }
+.admin-metric-grid > *, .admin-stat-grid > *, .admin-card-grid > * { min-width: 0; height: 100%; }
+.admin-metric-grid > * { min-height: 170px; display: flex; flex-direction: column; }
+.admin-metric-grid > * > :last-child { margin-top: auto; }
+.admin-stat-grid > * { min-height: 96px; }
+.admin-card-grid > * { min-height: 190px; }
+.dashboard-lower { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
+.dashboard-lower > .dashboard-section { grid-column: 1 / -1; }
+.dashboard-side { display: contents; }
+.dashboard-section { display: flex; flex-direction: column; min-height: 220px; }
+.dashboard-lower > .dashboard-section { min-height: 0; }
+.dashboard-section-head { min-height: 44px; }
+.dashboard-actions > a { min-height: 112px; }
+@media (max-width: 780px) {
+  .dashboard-lower { grid-template-columns: 1fr; }
+  .dashboard-lower > .dashboard-section { grid-column: auto; }
+  .dashboard-section { min-height: 0; }
+}

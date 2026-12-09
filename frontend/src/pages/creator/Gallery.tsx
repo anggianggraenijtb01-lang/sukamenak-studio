@@ -145,7 +145,7 @@ export const Gallery: React.FC = () => {
             hint={search || category !== 'all' ? 'Coba kata kunci lain atau pilih kategori "Semua".' : 'Template akan muncul di sini setelah admin mempublikasikannya.'}
           />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="content-card-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {templates.map((tpl) => (
               <div
                 key={tpl.slug}
@@ -229,7 +229,7 @@ export const Gallery: React.FC = () => {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="content-card-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {galleryItems.map((item) => (
               <div
                 key={item.id}

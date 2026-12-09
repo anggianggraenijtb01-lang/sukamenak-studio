@@ -129,14 +129,13 @@ const sections: LegalSection[] = [
   },
   {
     id: 'perubahan',
-    title: 'Perubahan syarat, hukum yang berlaku, dan kontak',
+    title: 'Perubahan syarat dan hukum yang berlaku',
     body: (
       <>
         <p>
           Syarat ini dapat diperbarui; tanggal di bagian atas halaman menunjukkan versi terbaru, dan perubahan penting akan diberitahukan di dalam aplikasi. Syarat ini tunduk pada hukum Republik Indonesia.{' '}
           <Todo>pilihan penyelesaian sengketa dan pengadilan yang berwenang</Todo>
         </p>
-        <p>Pertanyaan: kontak@sukamenak.org.</p>
       </>
     ),
   },

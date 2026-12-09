@@ -14,7 +14,6 @@ import {
   FileCheck,
   Sliders,
   LogOut,
-  Mail,
   ChevronDown,
   User,
   ScrollText,
@@ -67,7 +66,7 @@ export const AdminLayout: React.FC = () => {
         {/* Left: Crisp 'Sukamenak Studio' wordmark */}
         <div className="flex items-center gap-3">
           <Link to="/" className="flex items-center gap-2.5 select-none group">
-            <LogoIcon className="w-9 h-9 group-hover:scale-105 transition-transform" color="#203B5D" />
+            <LogoIcon className="w-9 h-9 group-hover:scale-105 transition-transform" />
             <div className="leading-tight">
               <span className="font-black text-base sm:text-xl tracking-tight text-[#0F172A]">
                 Sukamenak <span className="text-[#203B5D]">Studio</span>
@@ -162,89 +161,19 @@ export const AdminLayout: React.FC = () => {
         </aside>
 
         {/* Main Content Area (Scaled down 10% for high density) */}
-        <main className="flex-1 min-w-0 p-6 lg:p-8 bg-[#F8FAFC]" >
+        <main className="admin-main flex-1 min-w-0 p-6 lg:p-8 bg-[#F8FAFC]" >
           <div className="max-w-7xl mx-auto">
             <Outlet />
           </div>
         </main>
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          4. FOOTER RESMI PANEL ADMIN (Deep Slate Navy #0F172A)
-          - Prominent curved top border (rounded-t-[2.25rem])
-          - 3-column micro layout (Brand, Navigasi Admin, Bantuan Teknis)
-          - Bottom copyright divider
-      ───────────────────────────────────────────────────────────── */}
-      <footer className="mt-auto bg-[#17243A] text-white border-t border-slate-800 pt-8 pb-6 px-6 lg:px-12">
-        <div className="max-w-7xl mx-auto space-y-10">
-          
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-800">
-            {/* Column 1: Branding & Identity */}
-            <div className="md:col-span-6 space-y-3">
-              <div className="flex items-center gap-2.5">
-                <LogoIcon className="w-8 h-8" color="#203B5D" />
-                <span className="text-xl font-black text-white tracking-tight">
-                  Sukamenak <span className="text-[#203B5D]">Studio</span>
-                </span>
-                <span className="ml-1 px-2.5 py-0.5 rounded-full bg-blue-900/50 border border-blue-500/30 text-blue-300 text-[10px] font-mono font-bold">
-                  ADMIN CONSOLE
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md font-normal">
-                Panel kendali operasional, manajemen model AI, dan enkripsi core prompt terproteksi Sukamenak Studio.
-              </p>
-              <div className="text-xs text-slate-400 font-medium">
-                Sukamenak, Kec. Margahayu, Kab. Bandung
-              </div>
-            </div>
-
-            {/* Column 2: Quick Navigation */}
-            <div className="md:col-span-3 space-y-3">
-              <h2 className="text-xs font-black uppercase tracking-wider text-[#60A5FA]">
-                NAVIGASI ADMIN
-              </h2>
-              <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
-                <li>
-                  <Link to="/admin/dashboard" className="hover:text-white transition-colors">
-                    Dashboard Analitik
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/admin/core-prompt" className="hover:text-white transition-colors">
-                    Core Prompt Engine
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/admin/models" className="hover:text-white transition-colors">
-                    Model LLM &amp; Kuota
-                  </Link>
-                </li>
-                
-              </ul>
-            </div>
-
-            {/* Column 3: Technical Help */}
-            <div className="md:col-span-3 space-y-3">
-              <h2 className="text-xs font-black uppercase tracking-wider text-[#60A5FA]">
-                BANTUAN TEKNIS
-              </h2>
-              <div className="flex flex-col gap-2 text-xs text-slate-300">
-                <a
-                  href="mailto:kontak@sukamenak.org"
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-slate-700 transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5 text-[#203B5D]" />
-                  <span>Email (kontak@sukamenak.org)</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Copyright Divider */}
-          <div className="text-center text-xs text-slate-400 font-normal">
-            &copy; 2026 Sukamenak Studio. Platform Desain Visual Promosi Mandiri UMKM.
-          </div>
-        </div>
+      <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#dce3e9] bg-white px-6 lg:px-8 py-4 text-xs text-[#526478]">
+        <span>© 2026 Sukamenak Studio · Panel Admin</span>
+        <nav aria-label="Informasi hukum" className="flex gap-5">
+          <Link to="/privasi" className="hover:text-[#203B5D]">Privasi</Link>
+          <Link to="/syarat" className="hover:text-[#203B5D]">Syarat layanan</Link>
+        </nav>
       </footer>
 
     </div>

@@ -171,7 +171,7 @@ export const AdminDashboard: React.FC = () => {
           <StandInPromptBanner keys={data.core_prompts.placeholder_active_keys} showLink />
 
           {/* 2. DASHBOARD MONITORING: 3 METRIC CARDS */}
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-5" aria-label="Ringkasan utama">
+          <section className="admin-metric-grid grid grid-cols-1 md:grid-cols-3 gap-5" aria-label="Ringkasan utama">
             {/* Card 1: Aktivitas Pengguna */}
             <div className="bg-[#0F172A] text-white backdrop-blur-md rounded-3xl border border-slate-700/80 p-5 shadow-lg hover:shadow-xl transition-all relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-[#203B5D]/10 rounded-full blur-2xl pointer-events-none" />
@@ -242,7 +242,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </section>
 
-          <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" aria-label="Metrik tambahan">
+          <section className="admin-stat-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" aria-label="Metrik tambahan">
             <Stat label="Rata-rata durasi" value={formatDuration(data.totals.avg_duration_ms)} />
             <Stat label="Pakai foto referensi" value={formatPercent(data.totals.used_reference_image_rate)} hint="dari generasi selesai" />
             <Stat label="Terdegradasi" value={formatPercent(data.totals.degraded_rate)} hint="dari semua generasi" />
@@ -293,7 +293,7 @@ export const AdminDashboard: React.FC = () => {
           </div>
 
           <SectionCard title={<>Status Model <span className="text-[#203B5D]">per Kemampuan</span></>} subtitle="Model default yang dipakai generasi berikutnya dan hasil uji koneksi terakhir">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="admin-card-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {data.models.map((m) => (
                 <div key={m.capability} className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-2">
                   <div className="text-[10px] font-black uppercase tracking-wider text-[#0369A1]">{CAPABILITY_LABELS[m.capability]}</div>
@@ -357,7 +357,7 @@ export const AdminDashboard: React.FC = () => {
           <span className="text-xs text-slate-500 font-medium hidden sm:inline">Pintasan konfigurasi modul admin</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="admin-card-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Core Prompt Engine */}
           <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#BFDBFE] p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4">
             <div className="space-y-3">

@@ -349,7 +349,7 @@ const TutorialDetailView: React.FC<{ slug: string }> = ({ slug }) => {
                 </h2>
                 <span className="text-xs text-slate-500 font-medium">{tutorial.visual_breakdowns.length} Parameter</span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="content-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
                 {tutorial.visual_breakdowns.map((item) => (
                   <BreakdownCard key={item.id} item={item} copied={copiedKey === item.id} failed={failedKey === item.id} onCopy={() => void copy(item.id, item.prompt_fragment)} />
                 ))}

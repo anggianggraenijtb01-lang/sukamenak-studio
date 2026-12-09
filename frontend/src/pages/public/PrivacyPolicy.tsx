@@ -179,14 +179,14 @@ const sections: LegalSection[] = [
             <strong>Akses dan salin data:</strong> menu <Link to="/creator/profile">Profil Saya</Link>, tombol &quot;Unduh Data Saya (JSON)&quot;.
           </li>
           <li>
-            <strong>Perbaiki data:</strong> ubah nama dan kata sandi di <Link to="/creator/profile">Profil Saya</Link>. Untuk mengganti email, hubungi kami.{' '}
+            <strong>Perbaiki data:</strong> ubah nama dan kata sandi di <Link to="/creator/profile">Profil Saya</Link>. Fitur mengganti email belum tersedia.{' '}
             <Todo>fitur ganti email belum tersedia</Todo>
           </li>
           <li>
             <strong>Hapus data:</strong> hapus tiap desain di <Link to="/creator/history">Riwayat</Link>, hapus foto unggahan di Studio, atau hapus seluruh akun lewat tombol &quot;Hapus Akun Saya&quot; di Profil Saya.
           </li>
           <li>
-            <strong>Tarik persetujuan foto orang, atau ajukan keberatan dan pertanyaan lain:</strong> hubungi kami di kontak@sukamenak.org.{' '}
+            <strong>Tarik persetujuan foto orang, atau ajukan keberatan dan pertanyaan lain:</strong> kanal permintaan resmi akan diumumkan oleh pengelola layanan.{' '}
             <Todo>batas waktu tanggapan atas permintaan hak subjek data</Todo>
           </li>
         </ul>
@@ -204,11 +204,11 @@ const sections: LegalSection[] = [
   },
   {
     id: 'perubahan',
-    title: 'Perubahan kebijakan dan kontak',
+    title: 'Perubahan kebijakan',
     body: (
       <>
         <p>
-          Bila kebijakan ini berubah secara berarti, kami akan memperbarui tanggal di bagian atas halaman dan, bila perlu, memberi tahu Anda di dalam aplikasi. Pertanyaan: kontak@sukamenak.org. Lihat juga{' '}
+          Bila kebijakan ini berubah secara berarti, kami akan memperbarui tanggal di bagian atas halaman dan, bila perlu, memberi tahu Anda di dalam aplikasi. Lihat juga{' '}
           <Link to="/syarat">Syarat Layanan</Link>.
         </p>
       </>
