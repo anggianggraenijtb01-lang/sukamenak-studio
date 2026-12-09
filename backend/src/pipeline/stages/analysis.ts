@@ -131,8 +131,9 @@ export async function runAnalysis(ctx: PipelineContext, references: LoadedRefere
       if (cleaned) {
         if (slot) outcome.analysis[slot.key] = outcome.analysis[slot.key] ? `${outcome.analysis[slot.key]}; ${cleaned}` : cleaned;
         if (designReference) {
-          const note = `${ref.role}: ${cleaned}`;
-          outcome.analysis[DESIGN_REFERENCE_KEY] = [outcome.analysis[DESIGN_REFERENCE_KEY], note].filter(Boolean).join('; ').slice(0, 600);
+          const focused = sanitizeRemark(cleaned, { blockedTerms: ctx.blockedTerms, maxLength: 65 });
+          const note = `${ref.role}: ${focused}`;
+          outcome.analysis[DESIGN_REFERENCE_KEY] = [outcome.analysis[DESIGN_REFERENCE_KEY], note].filter(Boolean).join('; ').slice(0, 320);
         }
       } else markDegraded(outcome, 'VISION_EMPTY');
     } catch (err) {

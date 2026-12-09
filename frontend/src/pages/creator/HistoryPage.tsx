@@ -120,7 +120,7 @@ export const HistoryPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 pb-12">
       <div className="rounded-2xl border border-[#dce3e9] bg-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">My Assets</h1>

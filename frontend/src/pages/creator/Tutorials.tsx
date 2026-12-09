@@ -118,7 +118,7 @@ const TutorialListView: React.FC = () => {
   const availableLevels = LEVELS.filter((l) => l === 'all' || (list.data ?? []).some((t) => t.level === l));
 
   return (
-    <div className="education-page space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="education-page space-y-6 pb-16">
       <Banner>
         <div className="inline-flex p-1.5 rounded-2xl bg-white/80 border border-[#BFDBFE] self-start sm:self-center shadow-xs" role="tablist">
           {(
@@ -311,7 +311,7 @@ const TutorialDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const tutorial = query.data;
 
   return (
-    <div className="education-article space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="education-article space-y-6 pb-16">
       <Link to="/creator/tutorials" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline">
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>Semua artikel</span>

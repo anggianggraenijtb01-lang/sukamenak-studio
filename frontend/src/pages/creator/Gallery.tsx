@@ -73,7 +73,7 @@ export const Gallery: React.FC = () => {
   const copyButtonLabel = (key: string, idle: string) => (copiedKey === key ? 'Tersalin' : failedKey === key ? 'Salin manual' : idle);
 
   return (
-    <div className="catalog-page space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="catalog-page space-y-6 pb-12">
       <header className="catalog-intro">
         <h1>Katalog Desain</h1>
         <p>Lihat contoh tampilan, baca detailnya, lalu pilih yang sesuai dengan produk Anda.</p>

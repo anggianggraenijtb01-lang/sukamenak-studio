@@ -428,3 +428,58 @@ input::-ms-clear {
   .auth-page > div > div:first-child { display: none; }
   .auth-page > div > div:last-child { padding: 25px 22px; }
 }
+
+/* Studio workspace: three reading steps, with independent scrolling navigation. */
+@media (min-width: 1024px) {
+  .creator-sidebar { position: sticky; top: 68px; align-self: flex-start; height: calc(100vh - 68px); overflow-y: auto; overscroll-behavior: contain; }
+}
+.creator-main { padding: clamp(16px, 1.8vw, 28px); }
+.creator-content { max-width: none; margin: 0; }
+.studio-page { display: grid; gap: 16px; width: 100%; }
+.studio-workflow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.studio-editor { min-width: 0; }
+.studio-editor > div:first-child { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.studio-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.studio-brief, .studio-reference-panel, .studio-result { min-width: 0; padding: clamp(18px, 1.5vw, 26px); background: #fff; border: 1px solid #dce3e9; border-radius: 16px; }
+.studio-brief { display: grid; gap: 20px; }
+.studio-reference-panel { display: grid; gap: 18px; }
+.studio-result { display: grid; gap: 18px; }
+.studio-submit { grid-column: 1 / -1; display: grid; gap: 12px; padding: 18px; background: #fff; border: 1px solid #dce3e9; border-radius: 16px; }
+.studio-step-heading { display: flex; align-items: flex-start; gap: 11px; padding-bottom: 16px; border-bottom: 1px solid #e4e9ee; }
+.studio-step-heading > span { display: grid; place-items: center; flex: 0 0 25px; height: 25px; border-radius: 50%; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 700; }
+.studio-step-heading h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; color: #17243a; }
+.studio-step-heading p { margin: 3px 0 0; font-size: 12px; color: #526478; }
+.studio-reference-list { display: grid; gap: 12px; }
+.studio-reference-row { display: grid; gap: 9px; padding: 14px; border: 1px solid #dce3e9; border-radius: 12px; }
+.studio-reference-copy { display: grid; gap: 2px; }
+.studio-reference-copy strong { font-size: 13px; color: #17243a; }
+.studio-reference-copy span { font-size: 12px; color: #526478; }
+.studio-reference-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.studio-reference-actions select, .studio-upload-action { min-height: 40px; padding: 8px 10px; border: 1px solid #ccd6e0; border-radius: 9px; background: #fff; color: #294361; font-size: 12px; }
+.studio-reference-actions select { flex: 1 1 170px; min-width: 0; }
+.studio-upload-action { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font-weight: 600; }
+.studio-upload-action:hover { border-color: #2756a5; background: #f0f5fc; }
+.studio-upload-action.is-disabled { opacity: .6; cursor: not-allowed; }
+.studio-upload-action input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: inherit; }
+.studio-selected-reference { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 6px; border-radius: 9px; background: #f2f6fa; }
+.studio-selected-reference img { width: 42px; height: 42px; flex: none; border-radius: 6px; object-fit: cover; }
+.studio-selected-reference span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.studio-selected-reference button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 7px; background: transparent; color: #294361; cursor: pointer; }
+.studio-selected-reference button:hover { background: #e1eaf4; }
+.studio-reference-count { margin: 0; font-size: 12px; color: #526478; }
+.studio-reference-error { margin: 0; font-size: 12px; color: #9a3412; }
+@media (min-width: 780px) {
+  .studio-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1500px) {
+  .studio-workflow { grid-template-columns: minmax(0, 2fr) minmax(300px, .95fr); }
+  .studio-result { position: sticky; top: 84px; }
+}
+@media (max-width: 779px) {
+  .studio-editor > div:first-child { align-items: flex-start; }
+  .studio-reference-actions { display: grid; }
+}
+.studio-catalog-link { width: fit-content; color: #2756a5; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.studio-extra-references { border-top: 1px solid #e4e9ee; padding-top: 12px; }
+.studio-extra-references summary { color: #2756a5; font-size: 13px; font-weight: 650; cursor: pointer; }
+.studio-extra-references > div { display: grid; gap: 12px; padding-top: 12px; }

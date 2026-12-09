@@ -221,7 +221,7 @@ export const ProfilePage: React.FC = () => {
   const roleLabel = isAdmin ? 'Admin Sukamenak' : 'Kreator & Pelaku UMKM';
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 pb-12">
       <div className="bg-gradient-to-r from-blue-50/90 via-[#EFF6FF] to-sky-50/60 rounded-3xl border border-[#BFDBFE] p-6 sm:p-7 shadow-xs">
         <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">Profil Saya</h1>
         <p className="text-xs sm:text-sm text-[#475569] mt-1 font-normal">Kelola nama, kata sandi, dan data pribadi Anda di Sukamenak Studio.</p>

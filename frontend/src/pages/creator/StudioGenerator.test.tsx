@@ -56,6 +56,7 @@ const finishedPoster = (id: string, title: string, over: Record<string, unknown>
 interface Backend {
   remaining: number;
   generationBodies: unknown[];
+  uploadedRoles: string[];
   translateBodies: unknown[];
   translateAnswer: () => Response;
   generationAnswer: () => Response;
@@ -65,6 +66,7 @@ function stubBackend(over: Partial<Backend> = {}) {
   const state: Backend = {
     remaining: 5,
     generationBodies: [],
+    uploadedRoles: [],
     translateBodies: [],
     translateAnswer: () => ok({ translated: 'chicken satay skewers with peanut sauce', source: 'model', model_name: 'stub' }),
     generationAnswer: () => res(202, { status: 'success', message: 'ok', data: { id: 'g1', status: 'queued' } }),
@@ -78,6 +80,16 @@ function stubBackend(over: Partial<Backend> = {}) {
     if (path === '/auth/refresh') return ok({ user, access_token: 'tok', token_type: 'Bearer', expires_in: 3600 });
     if (path === '/me') return ok({ user, usage: { date: '2026-11-14', daily_limit: 10, used_today: 10 - state.remaining, in_flight: 0, remaining_today: state.remaining } });
     if (path === '/templates') return ok([productList, humanList]);
+    if (path === '/references/library') return ok([
+      { id: '00000000-0000-4000-8000-000000000001', role: 'color', label: 'Warna hangat', url: '/ref/color.jpg', width: 100, height: 100, template_slug: null },
+      { id: '00000000-0000-4000-8000-000000000002', role: 'lighting', label: 'Cahaya pagi', url: '/ref/light.jpg', width: 100, height: 100, template_slug: null },
+    ]);
+    if (path === '/references/mine') return ok200Page([]);
+    if (path === '/references' && method === 'POST') {
+      const role = String((init?.body as FormData).get('role'));
+      state.uploadedRoles.push(role);
+      return ok({ id: '00000000-0000-4000-8000-000000000003', role, label: 'acuan.png', url: '/ref/upload.jpg', width: 100, height: 100, expires_at: null, created_at: '2026-12-09T00:00:00Z' });
+    }
     if (path.startsWith('/templates/')) return ok(details[decodeURIComponent(path.slice('/templates/'.length))]);
     if (path === '/prompts/analyze') return ok({ score: 70, word_count: 5, char_count: 30, breakdown: {}, filler_words: [], repeated_terms: [], covered_aspects: [], missing_aspects: [], suggestions: [] });
     if (path === '/prompts/translate' && method === 'POST') {
@@ -240,15 +252,33 @@ describe('StudioGenerator', () => {
     expect(screen.getByText(/Terjemahan otomatis tidak tersedia/)).toBeTruthy();
   });
 
-  it('has no reference upload control at all', async () => {
+  it('uploads a color reference with its role and uses it for generation', async () => {
     const backend = stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');
-    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Hai' } });
-    // No upload control exists, so the request can only ever be a text-to-image one.
-    expect(screen.queryByText(/Unggah foto referensi/)).toBeNull();
+    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Kangkung Segar' } });
+    fireEvent.change(screen.getByLabelText('Unggah referensi Warna'), { target: { files: [new File(['image'], 'acuan.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(backend.uploadedRoles).toEqual(['color']));
+    await screen.findByText('acuan.png');
     fireEvent.click(submitButton());
     await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
-    expect(backend.generationBodies[0]).toMatchObject({ mode: 't2i' });
+    expect(backend.generationBodies[0]).toMatchObject({ mode: 't2i', reference_ids: ['00000000-0000-4000-8000-000000000003'] });
+  });
+
+  it('sends selected design references by role in a text-to-image request', async () => {
+    const backend = stubBackend();
+    renderStudio('/creator/studio?template=poster-promo-produk');
+    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Kangkung Segar' } });
+    const color = await screen.findByRole('combobox', { name: /Pilih referensi Warna/ });
+    const lighting = screen.getByRole('combobox', { name: /Pilih referensi Pencahayaan/ });
+    await waitFor(() => expect(color.querySelectorAll('option')).toHaveLength(2));
+    fireEvent.change(color, { target: { value: '00000000-0000-4000-8000-000000000001' } });
+    fireEvent.change(lighting, { target: { value: '00000000-0000-4000-8000-000000000002' } });
+    expect(screen.getByText('2 dari maksimal 4 referensi dipilih')).toBeTruthy();
+    fireEvent.click(submitButton());
+    await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
+    expect(backend.generationBodies[0]).toMatchObject({ mode: 't2i', reference_ids: [
+      '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002',
+    ] });
   });
 
 });
