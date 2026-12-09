@@ -5,9 +5,13 @@
  */
 import { apiClient } from './client';
 import type {
+  ForgotPasswordResponse,
   LoginRequest,
   LogoutResponse,
+  PasswordResetAvailability,
   RegisterRequest,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
   Session,
 } from './types';
 
@@ -49,6 +53,15 @@ export async function loginWithGoogle(credential: string): Promise<Session> {
 export function restoreSession(): Promise<Session | null> {
   return apiClient.restoreSession();
 }
+
+export const passwordResetAvailability = () =>
+  apiClient.request<PasswordResetAvailability>('/auth/password-reset-availability', { auth: false });
+
+export const forgotPassword = (email: string) =>
+  apiClient.request<ForgotPasswordResponse>('/auth/forgot-password', { method: 'POST', body: { email }, auth: false });
+
+export const resetPassword = (body: ResetPasswordRequest) =>
+  apiClient.request<ResetPasswordResponse>('/auth/reset-password', { method: 'POST', body, auth: false });
 
 /** `POST /auth/logout`: revokes the token family and clears the cookie. The local session is cleared even if the call fails. */
 export async function logout(): Promise<void> {

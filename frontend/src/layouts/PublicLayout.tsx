@@ -8,7 +8,7 @@ export const PublicLayout: React.FC = () => {
   const { user, status } = useAuth();
   const signedIn = status === 'authenticated' && user !== null;
   const { pathname } = useLocation();
-  const isAuthPage = pathname === '/login' || pathname === '/register';
+  const isAuthPage = pathname === '/login' || pathname === '/register' || pathname === '/forgot-password' || pathname === '/reset-password';
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (window.location.pathname === '/') {

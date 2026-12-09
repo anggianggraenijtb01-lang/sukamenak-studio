@@ -19,6 +19,15 @@ export const registerSchemas = {
   }),
 };
 
+export const forgotPasswordSchemas = { body: z.object({ email }) };
+
+export const resetPasswordSchemas = {
+  body: z.object({
+    token: z.string().trim().min(32, 'Token tidak valid').max(128, 'Token tidak valid'),
+    new_password: newPassword,
+  }),
+};
+
 export const loginSchemas = {
   body: z.object({
     email,

@@ -150,6 +150,23 @@ export interface ForgotPasswordRequest {
   email: string;
 }
 
+export interface PasswordResetAvailability {
+  enabled: boolean;
+}
+
+export interface ForgotPasswordResponse {
+  sent: true;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  new_password: string;
+}
+
+export interface ResetPasswordResponse {
+  reset: true;
+}
+
 /** Answer of `PUT /me/avatar` and `DELETE /me/avatar`. */
 export interface AvatarResponse {
   user: User;

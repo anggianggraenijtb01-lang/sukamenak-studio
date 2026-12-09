@@ -426,8 +426,8 @@ input::-ms-clear {
 @media (max-width: 767px) {
   .auth-page { min-height: auto; align-items: flex-start; padding-top: 24px; padding-bottom: 48px; }
   .auth-page > .auth-card { max-width: 480px; grid-template-columns: 1fr; }
-  .auth-page > .auth-card > div:first-child { display: none; }
-  .auth-page > .auth-card > div:last-child { padding: 25px 22px; }
+  .auth-page > .auth-split > div:first-child { display: none; }
+  .auth-page > .auth-split > div:last-child { padding: 25px 22px; }
 }
 
 /* Studio workspace: three reading steps, with independent scrolling navigation. */

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Lock, ArrowRight, Eye, EyeOff, User, Loader2 } from 'lucide-react';
 import { useAuth, homePathForRole } from '../../auth/AuthProvider';
-import { loginWithGoogle } from '../../api/auth';
+import { loginWithGoogle, passwordResetAvailability } from '../../api/auth';
 import { GoogleSignInButton } from '../../components/auth/GoogleSignInButton';
 import { getErrorMessage, isApiError } from '../../api/errors';
 import type { Role } from '../../api/types';
@@ -41,6 +42,7 @@ export const Login: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const resetAvailability = useQuery({ queryKey: ['password-reset-availability'], queryFn: passwordResetAvailability, retry: false, staleTime: 60_000 });
 
   // Already signed in (or just signed in): go to the page asked for, or to the role's home.
   if (status === 'authenticated' && user) {
@@ -87,7 +89,7 @@ export const Login: React.FC = () => {
   return (
     <div className="auth-page min-h-[72vh] flex items-center justify-center px-4 sm:px-6 py-10 bg-[#f6f7f8]">
       {/* 2-Column Split Card Container (Kompak, Proporsional, dan Bersih) */}
-      <div className="auth-card w-full max-w-3xl bg-white rounded-3xl border border-[#E2E8F0] shadow-xl shadow-slate-900/10 overflow-hidden grid grid-cols-1 md:grid-cols-2">
+      <div className="auth-card auth-split w-full max-w-3xl bg-white rounded-3xl border border-[#E2E8F0] shadow-xl shadow-slate-900/10 overflow-hidden grid grid-cols-1 md:grid-cols-2">
         
         {/* ═══════════════════════════════════════════════════════════════════
             KOLOM KIRI: WELCOME + ILUSTRASI (PANEL PUTIH, FRAME NAVY)
@@ -185,6 +187,12 @@ export const Login: React.FC = () => {
               </div>
               {fieldErrors.password && <p className="mt-1 text-[11px] font-semibold text-[#EA580C]">{fieldErrors.password}</p>}
             </div>
+
+            {resetAvailability.data?.enabled && (
+              <div className="flex justify-end">
+                <Link to="/forgot-password" state={{ email: email.trim() }} className="text-sm font-semibold text-[#203B5D] hover:underline">Lupa kata sandi?</Link>
+              </div>
+            )}
 
             {/* Pesan Kesalahan jika ada */}
             {(errorMsg || sessionNotice) && (

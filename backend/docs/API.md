@@ -58,6 +58,7 @@ List endpoints take `page` (from 1) and `limit` (per-endpoint default and maximu
 | `EMAIL_EXISTS` | 409 | Email is already registered. |
 | `INVALID_CREDENTIALS` | 401 | Wrong email or password (also wrong current password). |
 | `INVALID_RESET_TOKEN` | 400 | The password reset link is unknown, expired or already used. |
+| `MAIL_UNAVAILABLE` | 503 | Password reset mail is disabled or Gmail SMTP did not accept the message. |
 | `UNAUTHORIZED` | 401 | Missing, malformed, expired or revoked token / session. |
 | `FORBIDDEN` | 403 | Authenticated, but the role is not allowed (for example a creator calling `/admin/*`). |
 | `ACCOUNT_INACTIVE` | 403 | The account is deactivated. Takes effect immediately for existing tokens. |
@@ -136,11 +137,16 @@ Legend for **Auth**: none = public, creator = any logged in user (admins include
 | `POST /auth/login` | `{ email, password }` | 200 same `data`. Errors: `INVALID_CREDENTIALS`, `ACCOUNT_INACTIVE`. |
 | `POST /auth/refresh` | none (cookie) | 200 new session `data`, rotated cookie. `UNAUTHORIZED` clears the cookie. |
 | `POST /auth/logout` | none (cookie) | 200 `{ logged_out: true }`. Always succeeds. |
+| `GET /auth/password-reset-availability` | none | 200 `data: { enabled }`. The login page shows the reset link only when enabled. |
+| `POST /auth/forgot-password` | `{ email }` | 200 `data: { sent: true }` for both unknown and registered addresses. For a registered active account, Gmail SMTP must accept the one-time link before the response; SMTP failure returns `MAIL_UNAVAILABLE`. A new request supersedes older links. Limited to 3 requests per 15 minutes per IP by default. |
+| `POST /auth/reset-password` | `{ token, new_password (8-72 bytes) }` | 200 `data: { reset: true }`. The link expires after `PASSWORD_RESET_TTL_MINUTES` (default 60), works once, and revokes all current sessions. Errors: `INVALID_RESET_TOKEN`, `VALIDATION_ERROR`, `MAIL_UNAVAILABLE`. |
 
 `user`: `{ id, email, name, role: "creator" | "admin", last_login_at, created_at }`.
 
-Public email password reset is unavailable. An administrator can reset a user's password through
-`POST /admin/users/:id/reset-password` and pass the temporary password to the user through a trusted channel.
+Public email password reset is enabled only when `PASSWORD_RESET_ENABLED=true`, `SMTP_USER`, and
+`SMTP_APP_PASSWORD` are set. The sender is the Gmail account in `SMTP_USER`; use a dedicated account
+with 2-Step Verification and a Google App Password. Verify SMTP and real inbox delivery before enabling.
+An administrator can also reset a user's password through `POST /admin/users/:id/reset-password`.
 
 ### 2.3 Profile (creator)
 

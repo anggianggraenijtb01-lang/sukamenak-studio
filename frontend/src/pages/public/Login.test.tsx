@@ -13,11 +13,12 @@ const ok = (data: unknown) => res(200, { status: 'success', message: 'ok', data 
 const pathOf = (input: RequestInfo | URL) => String(input).replace(/^.*\/api\/v1/, '').split('?')[0];
 
 /** Anonymous visitor (no refresh cookie). */
-function stubBackend() {
+function stubBackend(resetEnabled = false) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
     const path = pathOf(input);
     if (path === '/auth/refresh') return res(401, { status: 'error', message: 'x', error_code: 'UNAUTHORIZED' });
     if (path === '/auth/login') return ok({ user, access_token: 'tok', token_type: 'Bearer', expires_in: 3600 });
+    if (path === '/auth/password-reset-availability') return ok({ enabled: resetEnabled });
     if (path === '/me') return ok({ user, usage: { date: '2026-11-14', daily_limit: 10, used_today: 0, in_flight: 0, remaining_today: 10 } });
     return res(404, { status: 'error', message: 'x', error_code: 'NOT_FOUND' });
   });
@@ -62,6 +63,13 @@ describe('Login', () => {
     stubBackend();
     renderLogin();
     expect(screen.queryByRole('button', { name: 'Lupa kata sandi?' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Lupa kata sandi?' })).toBeNull();
+  });
+
+  it('shows the reset page link when mail is enabled', async () => {
+    stubBackend(true);
+    renderLogin();
+    expect((await screen.findByRole('link', { name: 'Lupa kata sandi?' })).getAttribute('href')).toBe('/forgot-password');
   });
 });
 

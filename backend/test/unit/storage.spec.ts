@@ -25,7 +25,7 @@ describe('signed file tokens', () => {
     expect(verifyFileToken('a/c.png', token, now, SECRET)).toBe(false);
     const [exp, sig] = token.split('.') as [string, string];
     expect(verifyFileToken('a/b.png', `${Number(exp) + 1000}.${sig}`, now, SECRET)).toBe(false);
-    expect(verifyFileToken('a/b.png', `${exp}.${sig.slice(0, -2)}xx`, now, SECRET)).toBe(false);
+    expect(verifyFileToken('a/b.png', `${exp}.${sig[0] === 'A' ? 'B' : 'A'}${sig.slice(1)}`, now, SECRET)).toBe(false);
     expect(verifyFileToken('a/b.png', 'nonsense', now, SECRET)).toBe(false);
     expect(verifyFileToken('a/b.png', undefined, now, SECRET)).toBe(false);
     expect(verifyFileToken('a/b.png', token, now, 'another-secret-another-secret-another')).toBe(false);

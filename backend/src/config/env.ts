@@ -58,6 +58,12 @@ const schema = z
     BCRYPT_COST: intFromString(12, 4),
     COOKIE_SECURE: boolish.optional(),
     AUTH_USER_CACHE_TTL_MS: intFromString(5000),
+    PASSWORD_RESET_TTL_MINUTES: intFromString(60, 1),
+    PASSWORD_RESET_RATE_LIMIT: intFromString(3, 1),
+    APP_PUBLIC_URL: optionalString.transform((v) => (v ?? 'http://localhost:5173').replace(/\/+$/, '')),
+    PASSWORD_RESET_ENABLED: boolishDefault(false),
+    SMTP_USER: optionalString,
+    SMTP_APP_PASSWORD: optionalString,
 
     /**
      * Google OAuth web client ID (Google Identity Services). Unset: `POST /auth/google` answers
