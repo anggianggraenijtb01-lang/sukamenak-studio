@@ -129,7 +129,7 @@ export const HistoryPage: React.FC = () => {
           </p>
         </div>
         <div className="text-xs font-bold text-slate-500">
-          Total tersimpan: <strong className="text-[#2563EB] font-black">{meta ? `${meta.total} Desain` : '-'}</strong>
+          Total tersimpan: <strong className="text-[#203B5D] font-black">{meta ? `${meta.total} Desain` : '-'}</strong>
         </div>
       </div>
 
@@ -142,7 +142,7 @@ export const HistoryPage: React.FC = () => {
               aria-pressed={status === id}
               onClick={() => changeStatus(id)}
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer shadow-2xs ${
-                status === id ? 'bg-[#2563EB] text-white border border-[#2563EB] shadow-md shadow-blue-500/25' : 'bg-white border border-[#CBD5E1] text-[#475569] hover:border-[#2563EB] hover:text-[#2563EB]'
+                status === id ? 'bg-[#203B5D] text-white border border-[#203B5D] shadow-md shadow-blue-500/25' : 'bg-white border border-[#CBD5E1] text-[#475569] hover:border-[#203B5D] hover:text-[#203B5D]'
               }`}
             >
               {label}
@@ -156,7 +156,7 @@ export const HistoryPage: React.FC = () => {
               type="button"
               aria-pressed={archived === id}
               onClick={() => changeArchived(id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${archived === id ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${archived === id ? 'bg-[#203B5D] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`}
             >
               {label}
             </button>
@@ -167,7 +167,7 @@ export const HistoryPage: React.FC = () => {
       {notice && (
         <div
           role={notice.tone === 'error' ? 'alert' : 'status'}
-          className={`p-3 rounded-xl text-xs font-semibold border ${notice.tone === 'error' ? 'bg-orange-50 border-orange-200 text-[#EA580C]' : 'bg-blue-50 border-blue-200 text-[#2563EB]'}`}
+          className={`p-3 rounded-xl text-xs font-semibold border ${notice.tone === 'error' ? 'bg-orange-50 border-orange-200 text-[#EA580C]' : 'bg-blue-50 border-blue-200 text-[#203B5D]'}`}
         >
           {notice.text}
         </div>
@@ -183,7 +183,7 @@ export const HistoryPage: React.FC = () => {
           hint={status !== 'all' || archived !== 'false' ? 'Ubah filter untuk melihat desain lain.' : 'Desain yang Anda buat di Studio akan tersimpan di sini.'}
           action={
             status === 'all' && archived === 'false' ? (
-              <Link to="/creator/studio" className="inline-flex px-5 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black transition-colors">
+              <Link to="/creator/studio" className="inline-flex px-5 py-2 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-black transition-colors">
                 Buat Desain Pertama
               </Link>
             ) : undefined
@@ -216,7 +216,7 @@ export const HistoryPage: React.FC = () => {
             type="button"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page <= 1}
-            className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-white border border-[#CBD5E1] text-xs font-bold text-[#475569] hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+            className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-white border border-[#CBD5E1] text-xs font-bold text-[#475569] hover:border-[#203B5D] hover:text-[#203B5D] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span>Sebelumnya</span>
@@ -228,7 +228,7 @@ export const HistoryPage: React.FC = () => {
             type="button"
             onClick={() => setPage((p) => Math.min(meta.total_pages, p + 1))}
             disabled={page >= meta.total_pages}
-            className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-white border border-[#CBD5E1] text-xs font-bold text-[#475569] hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+            className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-white border border-[#CBD5E1] text-xs font-bold text-[#475569] hover:border-[#203B5D] hover:text-[#203B5D] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
           >
             <span>Berikutnya</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -312,7 +312,7 @@ const HistoryCard: React.FC<{
           <div className="absolute top-2.5 right-2.5 flex flex-col items-end gap-1">
             <span
               className={`px-2.5 py-1 rounded-full backdrop-blur-md text-[10px] font-mono font-bold text-white border border-white/20 ${
-                item.status === 'failed' ? 'bg-red-600/90' : 'bg-[#2563EB]/90'
+                item.status === 'failed' ? 'bg-red-600/90' : 'bg-[#203B5D]/90'
               }`}
             >
               {done ? (dimensionsLabel(item) ?? 'HD') : STATUS_LABELS[item.status]}
@@ -359,7 +359,7 @@ const HistoryCard: React.FC<{
           disabled={item.status !== 'failed' && !done}
           aria-label={`Lihat ${title}`}
           title="Lihat hasil"
-          className="py-2 px-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:pointer-events-none"
+          className="py-2 px-2.5 rounded-xl bg-[#203B5D] hover:bg-[#16304F] text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:pointer-events-none"
         >
           <Eye className="w-3.5 h-3.5" />
         </button>
@@ -382,7 +382,7 @@ const HistoryCard: React.FC<{
             disabled={busy}
             aria-label={`Kembalikan ${title} dari arsip`}
             title="Kembalikan dari arsip"
-            className="py-2 px-2.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+            className="py-2 px-2.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#16304F] border border-[#BFDBFE] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
           >
             {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Undo2 className="w-3.5 h-3.5" />}
           </button>
@@ -418,7 +418,7 @@ const ViewModal: React.FC<{ item: Generation; onClose: () => void; onDownload: (
       )}
       {done && (
         <div className="space-y-2">
-          <span className="inline-block px-3 py-1 rounded-full text-[11px] font-black border bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]">{referenceBadge(item)}</span>
+          <span className="inline-block px-3 py-1 rounded-full text-[11px] font-black border bg-[#EFF6FF] text-[#16304F] border-[#BFDBFE]">{referenceBadge(item)}</span>
           {item.degraded && <DegradedNotice />}
         </div>
       )}
@@ -428,7 +428,7 @@ const ViewModal: React.FC<{ item: Generation; onClose: () => void; onDownload: (
             type="button"
             onClick={onDownload}
             disabled={downloading}
-            className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer disabled:opacity-60"
+            className="px-5 py-2.5 rounded-xl bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer disabled:opacity-60"
           >
             {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
             <span>Unduh Gambar</span>

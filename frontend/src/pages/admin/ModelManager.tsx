@@ -117,7 +117,7 @@ const ModelCard: React.FC<{
     <div
       data-testid={`model-card-${m.id}`}
       className={`rounded-3xl p-6 transition-all flex flex-col justify-between space-y-5 shadow-xs ${
-        m.is_default ? 'bg-white/95 border-2 border-[#2563EB] shadow-md shadow-blue-500/10' : 'bg-white/85 backdrop-blur-md border border-slate-200/90 hover:border-[#2563EB]'
+        m.is_default ? 'bg-white/95 border-2 border-[#203B5D] shadow-md shadow-blue-500/10' : 'bg-white/85 backdrop-blur-md border border-slate-200/90 hover:border-[#203B5D]'
       }`}
     >
       <div className="space-y-4">
@@ -125,7 +125,7 @@ const ModelCard: React.FC<{
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-mono text-slate-500 font-bold uppercase tracking-wider">{m.provider}</span>
           {m.is_default ? (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#2563EB] text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#203B5D] text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
               <CheckCircle2 className="w-3 h-3" aria-hidden="true" /> DEFAULT AKTIF
             </span>
           ) : (
@@ -163,7 +163,7 @@ const ModelCard: React.FC<{
         <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-2 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-slate-500">Biaya per panggilan:</span>
-            <span className="font-mono font-bold text-[#2563EB]">{formatUsd(m.cost_per_call_usd)}</span>
+            <span className="font-mono font-bold text-[#203B5D]">{formatUsd(m.cost_per_call_usd)}</span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-slate-500">Timeout / prioritas:</span>
@@ -209,13 +209,13 @@ const ModelCard: React.FC<{
             disabled={working || !m.is_active}
             onClick={onSetDefault}
             title={m.is_active ? undefined : 'Aktifkan model terlebih dahulu'}
-            className="w-full py-2.5 px-4 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-2.5 px-4 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy === `${m.id}:default` ? <Spinner className="w-3.5 h-3.5" /> : <Check className="w-3.5 h-3.5" aria-hidden="true" />}
             <span>Jadikan Default</span>
           </button>
         ) : (
-          <div className="w-full py-2.5 px-4 rounded-full bg-blue-50 text-[#2563EB] text-xs font-bold text-center border border-blue-200">Engine Utama Berjalan</div>
+          <div className="w-full py-2.5 px-4 rounded-full bg-blue-50 text-[#203B5D] text-xs font-bold text-center border border-blue-200">Engine Utama Berjalan</div>
         )}
 
         <div className="grid grid-cols-2 gap-2">
@@ -233,7 +233,7 @@ const ModelCard: React.FC<{
             disabled={working}
             onClick={onToggleActive}
             className={`py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 disabled:opacity-60 disabled:cursor-not-allowed ${
-              !m.is_active ? 'bg-blue-50 text-[#2563EB] hover:bg-blue-100' : 'bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600'
+              !m.is_active ? 'bg-blue-50 text-[#203B5D] hover:bg-blue-100' : 'bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600'
             }`}
           >
             {busy === `${m.id}:toggle` ? <Spinner className="w-3 h-3" /> : <Power className="w-3 h-3" aria-hidden="true" />}
@@ -244,7 +244,7 @@ const ModelCard: React.FC<{
             onClick={onEdit}
             disabled={working}
             aria-label={`Edit ${m.name}`}
-            className="py-2 px-3 rounded-full bg-white border border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] text-slate-600 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 disabled:opacity-60"
+            className="py-2 px-3 rounded-full bg-white border border-slate-200 hover:border-[#203B5D] hover:text-[#203B5D] text-slate-600 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 disabled:opacity-60"
           >
             <Pencil className="w-3 h-3" aria-hidden="true" />
             <span>Edit</span>
@@ -328,7 +328,7 @@ export const ModelManager: React.FC = () => {
         icon={<Cpu className="w-6 h-6" />}
         title={
           <>
-            Manajemen Model <span className="text-[#2563EB]">LLM</span> &amp; Vision Engine
+            Manajemen Model <span className="text-[#203B5D]">LLM</span> &amp; Vision Engine
           </>
         }
         description="Atur model per kemampuan, uji koneksi, dan tetapkan default secara langsung tanpa redeploy. API key tidak pernah ditampilkan: hanya nama variabel dan statusnya."
@@ -358,7 +358,7 @@ export const ModelManager: React.FC = () => {
                 <h2 className="text-sm sm:text-base font-black text-[#0F172A]">
                   {CAPABILITY_LABELS[cap]} <span className="text-xs font-semibold text-slate-500">({items.length} model)</span>
                 </h2>
-                <button type="button" onClick={() => setDialog({ type: 'create', capability: cap })} className="text-xs font-bold text-[#2563EB] hover:underline cursor-pointer">
+                <button type="button" onClick={() => setDialog({ type: 'create', capability: cap })} className="text-xs font-bold text-[#203B5D] hover:underline cursor-pointer">
                   + Tambah model {cap}
                 </button>
               </div>

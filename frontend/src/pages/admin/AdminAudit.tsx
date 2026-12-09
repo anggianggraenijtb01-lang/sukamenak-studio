@@ -160,7 +160,7 @@ export const AdminAudit: React.FC = () => {
         icon={<ScrollText className="w-6 h-6" />}
         title={
           <>
-            Audit <span className="text-[#2563EB]">Log Admin</span>
+            Audit <span className="text-[#203B5D]">Log Admin</span>
           </>
         }
         description="Catatan baca-saja semua perubahan yang dilakukan admin. Tidak dapat diubah atau dihapus; perbedaan nilai tidak memuat rahasia."

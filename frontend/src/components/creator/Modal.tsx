@@ -73,7 +73,7 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, busy = f
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            {eyebrow && <span className="text-[10px] font-black uppercase tracking-wider text-[#2563EB] block">{eyebrow}</span>}
+            {eyebrow && <span className="text-[10px] font-black uppercase tracking-wider text-[#203B5D] block">{eyebrow}</span>}
             <h3 id={titleId} className="text-lg font-black text-[#0F172A] leading-snug">
               {title}
             </h3>
@@ -134,7 +134,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         type="button"
         onClick={onCancel}
         disabled={busy}
-        className="px-4 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB] transition-colors cursor-pointer disabled:opacity-60"
+        className="px-4 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-slate-700 hover:border-[#203B5D] hover:text-[#203B5D] transition-colors cursor-pointer disabled:opacity-60"
       >
         {cancelLabel}
       </button>
@@ -143,7 +143,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         onClick={onConfirm}
         disabled={busy}
         className={`px-5 py-2.5 rounded-xl text-white text-xs font-black flex items-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-60 ${
-          danger ? 'bg-red-600 hover:bg-red-700 shadow-red-500/25' : 'bg-[#2563EB] hover:bg-[#1D4ED8] shadow-blue-500/25'
+          danger ? 'bg-red-600 hover:bg-red-700 shadow-red-500/25' : 'bg-[#203B5D] hover:bg-[#16304F] shadow-blue-500/25'
         }`}
       >
         {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

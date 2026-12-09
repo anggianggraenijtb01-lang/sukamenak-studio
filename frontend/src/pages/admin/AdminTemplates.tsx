@@ -254,7 +254,7 @@ const TemplateEditor: React.FC<{
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-[#2563EB] text-xs font-bold text-[#0F172A] hover:text-[#2563EB] transition-colors shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-[#203B5D] text-xs font-bold text-[#0F172A] hover:text-[#203B5D] transition-colors shadow-xs cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Kembali ke Daftar Template</span>
@@ -324,7 +324,7 @@ const TemplateEditor: React.FC<{
                     onClick={() => setAspect(r.id)}
                     disabled={saving}
                     className={`py-2 px-3 rounded-xl border text-center transition-all cursor-pointer ${
-                      aspect === r.id ? 'bg-[#EFF6FF] border-[#2563EB] text-[#2563EB] shadow-xs ring-1 ring-blue-500/20' : 'bg-[#F8FAFC] border-slate-200 text-slate-600 hover:border-slate-300'
+                      aspect === r.id ? 'bg-[#EFF6FF] border-[#203B5D] text-[#203B5D] shadow-xs ring-1 ring-[#203B5D]/20' : 'bg-[#F8FAFC] border-slate-200 text-slate-600 hover:border-slate-300'
                     }`}
                   >
                     <div className="text-xs font-black">{r.label}</div>
@@ -390,7 +390,7 @@ const TemplateEditor: React.FC<{
           {/* RIGHT: PREVIEW, STATUS, READINESS */}
           <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
             <span className="text-xs font-black uppercase tracking-wider text-slate-500 block">
-              Live Preview <span className="text-[#2563EB]">Tampilan Template</span>
+              Live Preview <span className="text-[#203B5D]">Tampilan Template</span>
             </span>
             <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-md space-y-4">
               <div className={`relative ${ratioClass(aspect)} rounded-2xl overflow-hidden bg-slate-900 border border-slate-100 shadow-inner flex items-center justify-center`}>
@@ -402,7 +402,7 @@ const TemplateEditor: React.FC<{
                     <div>{id ? 'Belum ada gambar preview' : 'Simpan template untuk mengunggah gambar preview'}</div>
                   </div>
                 )}
-                <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-[10px] font-black text-[#2563EB] shadow-xs">{CATEGORY_LABELS[category]}</span>
+                <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-[10px] font-black text-[#203B5D] shadow-xs">{CATEGORY_LABELS[category]}</span>
                 {t && (
                   <span className="absolute top-3 right-3">
                     <Badge tone={STATUS_BADGE[t.status].tone}>{STATUS_BADGE[t.status].label}</Badge>
@@ -418,7 +418,7 @@ const TemplateEditor: React.FC<{
                     type="button"
                     onClick={() => fileRef.current?.click()}
                     disabled={uploading}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border border-[#BFDBFE] text-xs font-bold transition-all cursor-pointer disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#203B5D] border border-[#BFDBFE] text-xs font-bold transition-all cursor-pointer disabled:opacity-60"
                   >
                     {uploading ? <Spinner className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" aria-hidden="true" />}
                     <span>{preview ? 'Ganti Gambar Preview' : 'Unggah Gambar Preview'}</span>
@@ -598,7 +598,7 @@ export const AdminTemplates: React.FC = () => {
         icon={<Layers className="w-6 h-6" />}
         title={
           <>
-            Manajemen Template <span className="text-[#2563EB]">&amp; Slot Studio</span>
+            Manajemen Template <span className="text-[#203B5D]">&amp; Slot Studio</span>
           </>
         }
         description="Kelola template poster, slot isian, zona teks, dan status terbit. Perubahan langsung berlaku tanpa deploy."
@@ -657,7 +657,7 @@ export const AdminTemplates: React.FC = () => {
                 <div>
                   <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-slate-100 border border-slate-100 mb-3 shadow-inner flex items-center justify-center">
                     {img ? <img src={img} alt={tpl.name} className="w-full h-full object-cover" /> : <ImageIcon className="w-8 h-8 text-slate-300" aria-hidden="true" />}
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-black text-[#2563EB] shadow-xs">{CATEGORY_LABELS[tpl.category]}</span>
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-black text-[#203B5D] shadow-xs">{CATEGORY_LABELS[tpl.category]}</span>
                   </div>
                   <h3 className="text-sm font-bold text-[#0F172A] line-clamp-1">{tpl.name}</h3>
                   <p className="text-[11px] font-mono text-slate-500 line-clamp-1">{tpl.slug}</p>
@@ -668,7 +668,7 @@ export const AdminTemplates: React.FC = () => {
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
                   <Badge tone={STATUS_BADGE[tpl.status].tone}>{STATUS_BADGE[tpl.status].label}</Badge>
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => setView({ mode: 'edit', id: tpl.id })} className="p-2 rounded-full hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] transition-colors cursor-pointer" title="Edit Template" aria-label={`Edit template ${tpl.name}`}>
+                    <button type="button" onClick={() => setView({ mode: 'edit', id: tpl.id })} className="p-2 rounded-full hover:bg-blue-50 text-slate-600 hover:text-[#203B5D] transition-colors cursor-pointer" title="Edit Template" aria-label={`Edit template ${tpl.name}`}>
                       <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                     <button

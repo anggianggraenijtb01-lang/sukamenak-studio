@@ -87,10 +87,10 @@ export const AdminProfile: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader
         darkIcon
-        icon={<ShieldCheck className="w-6 h-6 text-[#2563EB]" />}
+        icon={<ShieldCheck className="w-6 h-6 text-[#203B5D]" />}
         title={
           <>
-            Profil Admin &amp; <span className="text-[#2563EB]">Kredensial Operator</span>
+            Profil Admin &amp; <span className="text-[#203B5D]">Kredensial Operator</span>
           </>
         }
         description="Kelola nama operator dan kata sandi akses panel admin."
@@ -111,28 +111,28 @@ export const AdminProfile: React.FC = () => {
 
           <div>
             <h2 className="font-black text-xl text-[#0F172A]">{displayName}</h2>
-            <p className="text-xs text-[#2563EB] font-bold mt-0.5">Administrator &bull; Sukamenak Studio</p>
+            <p className="text-xs text-[#203B5D] font-bold mt-0.5">Administrator &bull; Sukamenak Studio</p>
           </div>
 
           <div className="pt-4 border-t border-slate-100 text-left space-y-3 text-xs">
             <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-1">
               <span className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1">
-                <Mail className="w-3 h-3 text-[#2563EB]" aria-hidden="true" />
+                <Mail className="w-3 h-3 text-[#203B5D]" aria-hidden="true" />
                 Email Administrator
               </span>
               <span className="font-semibold text-[#0F172A] block break-all">{user?.email}</span>
             </div>
             <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-1">
               <span className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-[#2563EB]" aria-hidden="true" />
+                <Calendar className="w-3 h-3 text-[#203B5D]" aria-hidden="true" />
                 Aktivitas Akun
               </span>
               <span className="font-semibold text-[#0F172A] block">Login terakhir: {user?.last_login_at ? formatDateTime(user.last_login_at) : '-'}</span>
               <span className="text-slate-500 block">Terdaftar: {user?.created_at ? formatDateTime(user.created_at) : '-'}</span>
             </div>
             <div className="p-3 rounded-2xl bg-blue-50/60 border border-blue-200 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-blue-600 flex items-center gap-1">
-                <Lock className="w-3 h-3 text-[#2563EB]" aria-hidden="true" />
+              <span className="text-[10px] uppercase font-bold text-[#203B5D] flex items-center gap-1">
+                <Lock className="w-3 h-3 text-[#203B5D]" aria-hidden="true" />
                 Tingkat Otoritas Sistem
               </span>
               <span className="font-bold text-[#0F172A] block">Hak penuh panel admin (peran: {user?.role})</span>
@@ -144,7 +144,7 @@ export const AdminProfile: React.FC = () => {
         <div className="lg:col-span-8 bg-white rounded-3xl border border-[#CBD5E1] p-6 sm:p-8 shadow-xs space-y-6">
           <div className="border-b border-slate-100 pb-3">
             <h3 className="text-base font-black text-[#0F172A]">
-              Informasi Akun <span className="text-[#2563EB]">Operator Administrator</span>
+              Informasi Akun <span className="text-[#203B5D]">Operator Administrator</span>
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">Nama ini tercatat pada log audit. Email hanya dapat diubah melalui admin lain.</p>
           </div>
@@ -154,7 +154,7 @@ export const AdminProfile: React.FC = () => {
 
             <Field label="Nama Operator Admin" htmlFor="profile-name" error={fe('name')}>
               <div className="relative">
-                <User className="w-3.5 h-3.5 text-[#2563EB] absolute left-4 top-3.5" aria-hidden="true" />
+                <User className="w-3.5 h-3.5 text-[#203B5D] absolute left-4 top-3.5" aria-hidden="true" />
                 <input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} disabled={pending} placeholder="Admin Operasional" className={`${inputCls} !pl-10`} />
               </div>
             </Field>
@@ -169,7 +169,7 @@ export const AdminProfile: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Kata Sandi Saat Ini" htmlFor="profile-current" error={fe('current_password')}>
                   <div className="relative">
-                    <KeyRound className="w-3.5 h-3.5 text-[#2563EB] absolute left-4 top-3.5" aria-hidden="true" />
+                    <KeyRound className="w-3.5 h-3.5 text-[#203B5D] absolute left-4 top-3.5" aria-hidden="true" />
                     <input id="profile-current" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} disabled={pending} placeholder="Kata sandi saat ini" className={`${inputCls} !pl-10`} />
                   </div>
                 </Field>

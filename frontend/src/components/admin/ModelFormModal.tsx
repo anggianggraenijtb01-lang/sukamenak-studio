@@ -224,7 +224,7 @@ export const ModelFormModal: React.FC<{
                 type="button"
                 onClick={() => setApiKeyEnv(n)}
                 disabled={pending}
-                className="px-2 py-0.5 rounded-md bg-[#F8FAFC] border border-slate-200 hover:border-[#2563EB] text-[10px] font-mono font-bold text-slate-600 cursor-pointer disabled:opacity-60"
+                className="px-2 py-0.5 rounded-md bg-[#F8FAFC] border border-slate-200 hover:border-[#203B5D] text-[10px] font-mono font-bold text-slate-600 cursor-pointer disabled:opacity-60"
               >
                 {n}
               </button>
@@ -251,7 +251,7 @@ export const ModelFormModal: React.FC<{
 
         {!editing && (
           <label className="flex items-start gap-2.5 text-xs font-bold text-[#0F172A] cursor-pointer">
-            <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} disabled={pending} className="w-4 h-4 mt-0.5 accent-[#2563EB]" />
+            <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} disabled={pending} className="w-4 h-4 mt-0.5 accent-[#203B5D]" />
             <span>
               Langsung aktifkan
               <span className="block text-[11px] font-normal text-slate-500">Hanya berhasil jika variabel API key sudah terpasang di server. Model baru tidak otomatis menjadi default.</span>

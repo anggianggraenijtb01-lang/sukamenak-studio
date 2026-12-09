@@ -12,7 +12,7 @@ interface SlotFieldProps {
 }
 
 const inputClass =
-  'w-full px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] transition-all disabled:opacity-60';
+  'w-full px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#203B5D] focus:border-[#203B5D] transition-all disabled:opacity-60';
 
 const HEX = /#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/i;
 
@@ -73,7 +73,7 @@ export const SlotField: React.FC<SlotFieldProps> = ({ slot, value, onChange, err
           maxLength={max ?? undefined}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs text-[#0F172A] leading-relaxed resize-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] transition-all disabled:opacity-60"
+          className="w-full p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs text-[#0F172A] leading-relaxed resize-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#203B5D] focus:border-[#203B5D] transition-all disabled:opacity-60"
         />
       ) : slot.type === 'color' ? (
         <div className="flex items-center gap-2">
@@ -83,14 +83,14 @@ export const SlotField: React.FC<SlotFieldProps> = ({ slot, value, onChange, err
             value={value}
             maxLength={max ?? undefined}
             onChange={(e) => onChange(e.target.value)}
-            placeholder={placeholder || 'Contoh: biru royal atau #2563EB'}
+            placeholder={placeholder || 'Contoh: biru royal atau #203B5D'}
             className={inputClass}
           />
           <input
             type="color"
             aria-label={`Pilih warna untuk ${slot.label}`}
             disabled={disabled}
-            value={hexOf(value) ?? '#2563eb'}
+            value={hexOf(value) ?? '#203B5D'}
             onChange={(e) => onChange(e.target.value.toUpperCase())}
             className="w-10 h-10 shrink-0 rounded-full border border-[#CBD5E1] bg-white p-0.5 cursor-pointer disabled:opacity-60"
           />

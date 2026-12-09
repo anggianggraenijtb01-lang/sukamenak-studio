@@ -80,7 +80,7 @@ export const TextZoneVisualizer: React.FC<TextZoneVisualizerProps> = ({ aspectRa
         data-testid="zone-canvas"
         role="img"
         aria-label={`Kanvas ${aspectRatio} dengan ${zones.length} zona teks`}
-        className={`relative mx-auto rounded-xl bg-[#090D16] border-2 border-[#2563EB] overflow-hidden select-none ${onDraw ? 'cursor-crosshair touch-none' : ''}`}
+        className={`relative mx-auto rounded-xl bg-[#090D16] border-2 border-[#203B5D] overflow-hidden select-none ${onDraw ? 'cursor-crosshair touch-none' : ''}`}
         style={{ aspectRatio: `${rw} / ${rh}`, width: rw >= rh ? '100%' : `${Math.min(100, (rw / rh) * 300)}%`, maxWidth: rw >= rh ? 420 : 300 }}
         onPointerDown={(e) => {
           if (!onDraw) return;
@@ -114,7 +114,7 @@ export const TextZoneVisualizer: React.FC<TextZoneVisualizerProps> = ({ aspectRa
         {zones.map((z, i) => {
           const selected = !!z.id && z.id === selectedId;
           const cls = `absolute rounded-sm border text-[9px] font-mono leading-tight overflow-hidden px-0.5 ${
-            selected ? 'border-white bg-[#2563EB]/60 text-white' : 'border-dashed border-[#60A5FA] bg-[#2563EB]/25 text-white'
+            selected ? 'border-white bg-[#203B5D]/60 text-white' : 'border-dashed border-[#60A5FA] bg-[#203B5D]/25 text-white'
           }`;
           const style = { left: pct(z.x), top: pct(z.y), width: pct(z.w), height: pct(z.h) };
           return onSelect && z.id ? (

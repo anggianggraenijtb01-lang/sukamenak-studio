@@ -181,7 +181,7 @@ const SlotFormModal: React.FC<{
           <input id="slot-hint" value={sourceHint} onChange={(e) => setSourceHint(e.target.value)} disabled={pending} className={inputCls} maxLength={160} />
         </Field>
         <label className="flex items-center gap-2.5 text-xs font-bold text-[#0F172A] cursor-pointer">
-          <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#2563EB]" />
+          <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#203B5D]" />
           Wajib diisi pengguna
         </label>
 
@@ -243,7 +243,7 @@ export const SlotsEditor: React.FC<{
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A]">
-            Slot <span className="text-[#2563EB]">Isian</span>
+            Slot <span className="text-[#203B5D]">Isian</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             {slots.length} slot, {withBlank} di antaranya mengisi blank pada core prompt. Menghapus slot juga menghapus zona teksnya.

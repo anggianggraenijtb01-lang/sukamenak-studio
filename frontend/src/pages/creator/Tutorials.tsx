@@ -133,7 +133,7 @@ const TutorialListView: React.FC = () => {
               role="tab"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${tab === id ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${tab === id ? 'bg-[#203B5D] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`}
             >
               {label}
             </button>
@@ -155,7 +155,7 @@ const TutorialListView: React.FC = () => {
                   aria-pressed={level === l}
                   onClick={() => setLevel(l)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    level === l ? 'bg-[#2563EB] text-white border border-[#2563EB]' : 'bg-white border border-[#CBD5E1] text-[#475569] hover:border-[#2563EB] hover:text-[#2563EB]'
+                    level === l ? 'bg-[#203B5D] text-white border border-[#203B5D]' : 'bg-white border border-[#CBD5E1] text-[#475569] hover:border-[#203B5D] hover:text-[#203B5D]'
                   }`}
                 >
                   {l === 'all' ? 'Semua' : LEVEL_LABELS[l]}
@@ -181,15 +181,15 @@ const TutorialListView: React.FC = () => {
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-black uppercase text-[#2563EB]">{LEVEL_LABELS[t.level]}</span>
-                      <div className="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center text-[#2563EB]">
+                      <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-black uppercase text-[#203B5D]">{LEVEL_LABELS[t.level]}</span>
+                      <div className="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center text-[#203B5D]">
                         <BookOpen className="w-4 h-4" />
                       </div>
                     </div>
-                    <h3 className="text-sm sm:text-base font-black text-[#1E40AF] group-hover:text-[#2563EB] transition-colors">{t.title}</h3>
+                    <h3 className="text-sm sm:text-base font-black text-[#203B5D] group-hover:text-[#203B5D] transition-colors">{t.title}</h3>
                     <p className="text-xs text-slate-600 leading-relaxed font-normal">{t.summary}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#203B5D]">
                     <span>Baca artikel</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </span>
@@ -214,14 +214,14 @@ const TutorialListView: React.FC = () => {
               <div key={hack.number} className="education-hack">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="w-8 h-8 rounded-xl bg-[#2563EB] text-white text-xs font-black flex items-center justify-center shadow-xs">{hack.number}</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[10px] font-bold text-[#2563EB] border border-blue-200">{hack.tag}</span>
+                    <span className="w-8 h-8 rounded-xl bg-[#203B5D] text-white text-xs font-black flex items-center justify-center shadow-xs">{hack.number}</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[10px] font-bold text-[#203B5D] border border-blue-200">{hack.tag}</span>
                   </div>
                   <h3 className="text-sm font-black text-[#0F172A] leading-snug">{hack.title}</h3>
                   <p className="text-xs text-slate-600 leading-relaxed font-normal">{hack.desc}</p>
                 </div>
-                <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-[#2563EB]">
-                  <Lightbulb className="w-3.5 h-3.5 text-[#2563EB]" />
+                <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-[#203B5D]">
+                  <Lightbulb className="w-3.5 h-3.5 text-[#203B5D]" />
                   <span>Trik Teruji untuk UMKM</span>
                 </div>
               </div>
@@ -236,8 +236,8 @@ const TutorialListView: React.FC = () => {
 // ---- detail ----------------------------------------------------------------------------------------------
 
 const SECTION_STYLE: Record<TutorialSectionKind, { label: string; box: string; badge: string; icon: React.ComponentType<{ className?: string }>; iconBox: string }> = {
-  what_to_do: { label: 'LANGKAH', box: 'bg-[#EFF6FF] border-[#BFDBFE]', badge: 'text-[#1D4ED8]', icon: ListChecks, iconBox: 'bg-[#2563EB] text-white' },
-  do: { label: 'YANG DIANJURKAN', box: 'bg-blue-50/60 border-blue-200', badge: 'text-[#2563EB]', icon: Check, iconBox: 'bg-[#2563EB] text-white' },
+  what_to_do: { label: 'LANGKAH', box: 'bg-[#EFF6FF] border-[#BFDBFE]', badge: 'text-[#16304F]', icon: ListChecks, iconBox: 'bg-[#203B5D] text-white' },
+  do: { label: 'YANG DIANJURKAN', box: 'bg-blue-50/60 border-blue-200', badge: 'text-[#203B5D]', icon: Check, iconBox: 'bg-[#203B5D] text-white' },
   dont: { label: 'YANG PERLU DIHINDARI', box: 'bg-rose-50/60 border-rose-200', badge: 'text-rose-600', icon: X, iconBox: 'bg-rose-600 text-white' },
   tip: { label: 'TIPS', box: 'bg-amber-50/70 border-amber-200', badge: 'text-amber-700', icon: Lightbulb, iconBox: 'bg-amber-500 text-white' },
   example: { label: 'CONTOH', box: 'bg-slate-50 border-slate-200', badge: 'text-slate-600', icon: Sparkles, iconBox: 'bg-slate-600 text-white' },
@@ -266,25 +266,25 @@ const BreakdownCard: React.FC<{ item: VisualBreakdown; copied: boolean; failed: 
     <div data-testid="breakdown-card" className="bg-white rounded-3xl border border-[#CBD5E1] p-6 shadow-sm flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-black uppercase text-[#2563EB]">{ASPECT_LABELS[item.aspect] ?? item.aspect}</span>
-          <div className="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center text-[#2563EB]">
+          <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-black uppercase text-[#203B5D]">{ASPECT_LABELS[item.aspect] ?? item.aspect}</span>
+          <div className="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center text-[#203B5D]">
             <Icon className="w-4 h-4" />
           </div>
         </div>
         {item.example_url && (
           <img src={fileUrl(item.example_url)} alt={`Contoh ${item.title}`} loading="lazy" draggable={false} className="w-full max-h-48 object-cover rounded-2xl border border-slate-200" />
         )}
-        <h3 className="text-sm sm:text-base font-black text-[#1E40AF]">{item.title}</h3>
+        <h3 className="text-sm sm:text-base font-black text-[#203B5D]">{item.title}</h3>
         <p className="text-xs text-slate-600 leading-relaxed font-normal">{item.description}</p>
       </div>
 
       <div className="pt-3 border-t border-slate-100 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Teks Prompt Siap Pakai:</span>
-          <button type="button" onClick={onCopy} aria-label={`Salin teks prompt ${item.title}`} className="text-xs font-bold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1 cursor-pointer transition-colors">
+          <button type="button" onClick={onCopy} aria-label={`Salin teks prompt ${item.title}`} className="text-xs font-bold text-[#203B5D] hover:text-[#16304F] flex items-center gap-1 cursor-pointer transition-colors">
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-blue-600" />
+                <Check className="w-3.5 h-3.5 text-[#203B5D]" />
                 <span>Tersalin!</span>
               </>
             ) : (
@@ -312,7 +312,7 @@ const TutorialDetailView: React.FC<{ slug: string }> = ({ slug }) => {
 
   return (
     <div className="education-article space-y-6 pb-16">
-      <Link to="/creator/tutorials" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline">
+      <Link to="/creator/tutorials" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#203B5D] hover:underline">
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>Semua artikel</span>
       </Link>
@@ -324,7 +324,7 @@ const TutorialDetailView: React.FC<{ slug: string }> = ({ slug }) => {
       ) : tutorial ? (
         <>
           <div className="bg-gradient-to-r from-blue-50/90 via-[#EFF6FF] to-sky-50/60 rounded-3xl border border-[#BFDBFE] p-6 sm:p-7 shadow-xs space-y-2">
-            <span className="px-3 py-1 rounded-full bg-white border border-[#BFDBFE] text-[10px] font-black uppercase text-[#2563EB]">{LEVEL_LABELS[tutorial.level]}</span>
+            <span className="px-3 py-1 rounded-full bg-white border border-[#BFDBFE] text-[10px] font-black uppercase text-[#203B5D]">{LEVEL_LABELS[tutorial.level]}</span>
             <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">{tutorial.title}</h1>
             <p className="text-xs sm:text-sm text-[#475569] font-normal leading-relaxed">{tutorial.summary}</p>
           </div>

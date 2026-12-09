@@ -417,8 +417,8 @@ input::-ms-clear {
 .prompt-advice-inline svg { flex-shrink: 0; margin-top: 2px; color: #2756a5; }
 
 .auth-page > div { border-radius: 16px; box-shadow: 0 12px 26px rgba(23, 36, 58, .09); }
-.auth-page > div > div:first-child { background: #203b5d; }
-.auth-page > div > div:first-child > div:first-child { display: none; }
+/* Panel kiri login distyle penuh oleh komponen Login.tsx (bg putih + ilustrasi dalam bingkai navy).
+   Override navy + sembunyikan-isi lama dihapus agar ilustrasi tampil. */
 .auth-page .font-black { font-weight: 700; }
 .auth-page [class~="text-xs"] { font-size: 13px; }
 .auth-page input { font-size: 16px; }
@@ -446,7 +446,7 @@ input::-ms-clear {
 .studio-result { display: grid; gap: 18px; }
 .studio-submit { grid-column: 1 / -1; display: grid; gap: 12px; padding: 18px; background: #fff; border: 1px solid #dce3e9; border-radius: 16px; }
 .studio-step-heading { display: flex; align-items: flex-start; gap: 11px; padding-bottom: 16px; border-bottom: 1px solid #e4e9ee; }
-.studio-step-heading > span { display: grid; place-items: center; flex: 0 0 25px; height: 25px; border-radius: 50%; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 700; }
+.studio-step-heading > span { display: grid; place-items: center; flex: 0 0 25px; height: 25px; border-radius: 50%; background: #203B5D; color: #fff; font-size: 12px; font-weight: 700; }
 .studio-step-heading h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; color: #17243a; }
 .studio-step-heading p { margin: 3px 0 0; font-size: 12px; color: #526478; }
 .studio-reference-list { display: grid; gap: 12px; }
@@ -458,7 +458,7 @@ input::-ms-clear {
 .studio-reference-actions select, .studio-upload-action { min-height: 40px; padding: 8px 10px; border: 1px solid #ccd6e0; border-radius: 9px; background: #fff; color: #294361; font-size: 12px; }
 .studio-reference-actions select { flex: 1 1 170px; min-width: 0; }
 .studio-upload-action { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font-weight: 600; }
-.studio-upload-action:hover { border-color: #2756a5; background: #f0f5fc; }
+.studio-upload-action:hover { border-color: #203B5D; background: #f0f5fc; }
 .studio-upload-action.is-disabled { opacity: .6; cursor: not-allowed; }
 .studio-upload-action input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: inherit; }
 .studio-selected-reference { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 6px; border-radius: 9px; background: #f2f6fa; }
@@ -479,7 +479,7 @@ input::-ms-clear {
   .studio-editor > div:first-child { align-items: flex-start; }
   .studio-reference-actions { display: grid; }
 }
-.studio-catalog-link { width: fit-content; color: #2756a5; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.studio-catalog-link { width: fit-content; color: #203B5D; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .studio-extra-references { border-top: 1px solid #e4e9ee; padding-top: 12px; }
-.studio-extra-references summary { color: #2756a5; font-size: 13px; font-weight: 650; cursor: pointer; }
+.studio-extra-references summary { color: #203B5D; font-size: 13px; font-weight: 650; cursor: pointer; }
 .studio-extra-references > div { display: grid; gap: 12px; padding-top: 12px; }

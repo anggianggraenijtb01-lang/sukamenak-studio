@@ -82,7 +82,7 @@ export const Gallery: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
           <div className="relative max-w-xl flex-1">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
-              <Search className="w-4 h-4 text-[#2563EB]" />
+              <Search className="w-4 h-4 text-[#203B5D]" />
             </div>
             <input
               type="search"
@@ -90,7 +90,7 @@ export const Gallery: React.FC = () => {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Cari template atau inspirasi"
               placeholder="Cari inspirasi template promosi..."
-              className="w-full pl-11 pr-5 py-3 rounded-full bg-white border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] placeholder:text-slate-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] transition-all"
+              className="w-full pl-11 pr-5 py-3 rounded-full bg-white border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] placeholder:text-slate-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#203B5D] focus:border-[#203B5D] transition-all"
             />
           </div>
 
@@ -107,7 +107,7 @@ export const Gallery: React.FC = () => {
                 role="tab"
                 aria-selected={view === id}
                 onClick={() => setView(id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${view === id ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${view === id ? 'bg-[#203B5D] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`}
               >
                 {label}
               </button>
@@ -124,8 +124,8 @@ export const Gallery: React.FC = () => {
               onClick={() => setCategory(cat)}
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer shadow-2xs ${
                 category === cat
-                  ? 'bg-[#2563EB] text-white shadow-md shadow-blue-500/25 border border-[#2563EB]'
-                  : 'bg-white border border-[#CBD5E1] text-[#475569] hover:border-[#2563EB] hover:text-[#2563EB]'
+                  ? 'bg-[#203B5D] text-white shadow-md shadow-blue-500/25 border border-[#203B5D]'
+                  : 'bg-white border border-[#CBD5E1] text-[#475569] hover:border-[#203B5D] hover:text-[#203B5D]'
               }`}
             >
               {cat === 'all' ? 'Semua' : CATEGORY_LABELS[cat]}
@@ -167,7 +167,7 @@ export const Gallery: React.FC = () => {
                     </div>
                   )}
                   <div className="absolute top-2.5 left-2.5">
-                    <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white text-[10px] font-black text-[#2563EB] shadow-xs">
+                    <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white text-[10px] font-black text-[#203B5D] shadow-xs">
                       {categoryLabel(tpl.category)}
                     </span>
                   </div>
@@ -196,7 +196,7 @@ export const Gallery: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openInStudio(tpl.slug)}
-                      className="w-full py-2.5 px-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer hover:shadow-md"
+                      className="w-full py-2.5 px-3 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer hover:shadow-md"
                     >
                       <span>Pakai Template</span>
                       <ArrowRight className="w-3 h-3" />
@@ -221,7 +221,7 @@ export const Gallery: React.FC = () => {
           }
           action={
             galleryQuery.hasNextPage ? (
-              <button type="button" onClick={() => void galleryQuery.fetchNextPage()} className="text-xs font-bold text-[#2563EB] hover:underline cursor-pointer">
+              <button type="button" onClick={() => void galleryQuery.fetchNextPage()} className="text-xs font-bold text-[#203B5D] hover:underline cursor-pointer">
                 Muat lebih banyak
               </button>
             ) : undefined
@@ -239,7 +239,7 @@ export const Gallery: React.FC = () => {
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-slate-100 mb-3 border border-slate-100">
                   <img src={fileUrl(item.image_url)} alt={item.title} draggable={false} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
                   <div className="absolute top-2.5 left-2.5">
-                    <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white text-[10px] font-black text-[#2563EB] shadow-xs">
+                    <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white text-[10px] font-black text-[#203B5D] shadow-xs">
                       {item.template ? categoryLabel(item.template.category) : 'Karya'}
                     </span>
                   </div>
@@ -264,7 +264,7 @@ export const Gallery: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openInStudio(item.template?.slug)}
-                      className="w-full py-2.5 px-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer hover:shadow-md"
+                      className="w-full py-2.5 px-3 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer hover:shadow-md"
                     >
                       <span>Pakai Template</span>
                       <ArrowRight className="w-3 h-3" />
@@ -274,8 +274,8 @@ export const Gallery: React.FC = () => {
                       onClick={() => void copy(item.id, item.display_prompt)}
                       className="w-full py-2.5 px-3 rounded-full bg-slate-100 hover:bg-slate-200 text-[#0F172A] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      {copiedKey === item.id ? <Check className="w-3 h-3 text-[#2563EB]" /> : <Copy className="w-3 h-3 text-slate-500" />}
-                      <span className={copiedKey === item.id ? 'text-[#2563EB]' : ''}>{copyButtonLabel(item.id, 'Salin Teks')}</span>
+                      {copiedKey === item.id ? <Check className="w-3 h-3 text-[#203B5D]" /> : <Copy className="w-3 h-3 text-slate-500" />}
+                      <span className={copiedKey === item.id ? 'text-[#203B5D]' : ''}>{copyButtonLabel(item.id, 'Salin Teks')}</span>
                     </button>
                   </div>
                 </div>
@@ -288,7 +288,7 @@ export const Gallery: React.FC = () => {
                 type="button"
                 onClick={() => void galleryQuery.fetchNextPage()}
                 disabled={galleryQuery.isFetchingNextPage}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white border border-[#CBD5E1] hover:border-[#2563EB] text-xs font-bold text-[#2563EB] transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white border border-[#CBD5E1] hover:border-[#203B5D] text-xs font-bold text-[#203B5D] transition-colors cursor-pointer disabled:opacity-60"
               >
                 {galleryQuery.isFetchingNextPage && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Muat lebih banyak</span>
@@ -307,16 +307,16 @@ export const Gallery: React.FC = () => {
             <button
               type="button"
               onClick={() => void copy(`modal-${itemPreview.id}`, itemPreview.display_prompt)}
-              className="px-4 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB] flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-slate-700 hover:border-[#203B5D] hover:text-[#203B5D] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              {copiedKey === `modal-${itemPreview.id}` ? <Check className="w-3.5 h-3.5 text-blue-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedKey === `modal-${itemPreview.id}` ? <Check className="w-3.5 h-3.5 text-[#203B5D]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedKey === `modal-${itemPreview.id}` ? 'Tersalin ke Clipboard!' : failedKey === `modal-${itemPreview.id}` ? 'Salin manual dari kotak di atas' : 'Salin Teks Prompt'}</span>
             </button>
             {itemPreview.template && (
               <button
                 type="button"
                 onClick={() => openInStudio(itemPreview.template?.slug)}
-                className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer"
               >
                 <span>Gunakan di Studio</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -379,7 +379,7 @@ const TemplateDetailModal: React.FC<{ template: TemplateListItem; onClose: () =>
         <button
           type="button"
           onClick={onUse}
-          className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer"
         >
           <span>Pakai Template</span>
           <ArrowRight className="w-3.5 h-3.5" />

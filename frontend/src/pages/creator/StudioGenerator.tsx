@@ -295,7 +295,7 @@ export const StudioGenerator: React.FC = () => {
 
                   <div className="flex items-center justify-between rounded-2xl bg-[#F8FAFC] border border-slate-200 px-4 py-2.5">
                     <span className="text-xs font-bold text-[#0F172A]">Aspect ratio desain</span>
-                    <span className="text-[11px] font-mono text-[#2563EB] font-bold">Rasio {ratio} (mengikuti template)</span>
+                    <span className="text-[11px] font-mono text-[#203B5D] font-bold">Rasio {ratio} (mengikuti template)</span>
                   </div>
 
                   <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 px-4 py-3 text-[11px] text-slate-500 leading-relaxed">
@@ -315,7 +315,7 @@ export const StudioGenerator: React.FC = () => {
                             setSubmitProblem((p) => (p?.code === 'CONSENT_REQUIRED' ? null : p));
                           }}
                           aria-describedby="studio-consent-help"
-                          className="mt-0.5 w-4 h-4 rounded accent-[#2563EB] shrink-0"
+                          className="mt-0.5 w-4 h-4 rounded accent-[#203B5D] shrink-0"
                         />
                         <span id="studio-consent-help" className="text-xs text-amber-900 leading-relaxed font-medium">
                           <span className="font-black flex items-center gap-1.5 mb-0.5">
@@ -324,7 +324,7 @@ export const StudioGenerator: React.FC = () => {
                           </span>
                           Saya menyatakan sudah mendapat persetujuan dari orang yang tampil pada foto atau gambar ini untuk diolah dengan AI. Foto model manusia dihapus otomatis
                           setelah 7 hari.{' '}
-                          <Link to="/privasi" target="_blank" rel="noopener noreferrer" className="font-black text-[#1E40AF] underline">
+                          <Link to="/privasi" target="_blank" rel="noopener noreferrer" className="font-black text-[#203B5D] underline">
                             Baca Kebijakan Privasi
                           </Link>
                           .
@@ -347,7 +347,7 @@ export const StudioGenerator: React.FC = () => {
                   <div className="rounded-2xl border border-slate-200 p-4 space-y-2">
                     <h3 className="text-sm font-bold text-slate-900">Punya foto untuk dijelaskan?</h3>
                     <p className="text-xs text-slate-600">Unggah foto produk atau contoh gambar. AI akan mengisi deskripsi yang bisa Anda periksa dan ubah.</p>
-                    <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Pindai foto menjadi deskripsi" disabled={scanningImage || generating} onChange={(event) => void handleImageScan(event.target.files?.[0])} className="max-w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-blue-700" />
+                    <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Pindai foto menjadi deskripsi" disabled={scanningImage || generating} onChange={(event) => void handleImageScan(event.target.files?.[0])} className="max-w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-[#203B5D]" />
                     {scanningImage && <p role="status" className="text-xs text-slate-600">Membaca gambar...</p>}
                   </div>
                   {imageToolError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{imageToolError}</p>}
@@ -436,7 +436,7 @@ export const StudioGenerator: React.FC = () => {
                   <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500" aria-live="polite">
                     <span>
                       Sisa kuota hari ini:{' '}
-                      <strong className={me.usage.remaining_today <= 0 ? 'text-[#EA580C]' : 'text-[#2563EB]'}>{me.usage.remaining_today}</strong> / {me.usage.daily_limit}
+                      <strong className={me.usage.remaining_today <= 0 ? 'text-[#EA580C]' : 'text-[#203B5D]'}>{me.usage.remaining_today}</strong> / {me.usage.daily_limit}
                     </span>
                     {me.usage.in_flight > 0 && <span>{me.usage.in_flight} desain sedang diproses</span>}
                   </div>
@@ -445,7 +445,7 @@ export const StudioGenerator: React.FC = () => {
                   type="submit"
                   disabled={!!block || !template || translating}
                   aria-disabled={!!block || !template || translating}
-                  className="w-full py-4 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-blue-500/25 transition-all hover:shadow-2xl hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer disabled:opacity-60 disabled:pointer-events-none"
+                  className="w-full py-4 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-blue-500/25 transition-all hover:shadow-2xl hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer disabled:opacity-60 disabled:pointer-events-none"
                 >
                   {generating || translating ? <Loader2 className="w-4 h-4 animate-spin" /> : failed ? <RotateCcw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
                   <span>
@@ -476,7 +476,7 @@ export const StudioGenerator: React.FC = () => {
           <div className="studio-step-heading"><span aria-hidden="true">3</span><div><h2>Hasil gambar</h2><p>Periksa contoh desain dan unduh hasil setelah selesai.</p></div></div>
           <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-3">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#2563EB] block">PRATINJAU HASIL</span>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#203B5D] block">PRATINJAU HASIL</span>
               <h3 className="text-base font-black text-[#0F172A]">
                 {done ? 'Hasil Desain Anda' : `Draf ${template ? categoryLabel(template.category) : 'Desain'} Rasio ${ratio}`}
               </h3>
@@ -510,7 +510,7 @@ export const StudioGenerator: React.FC = () => {
             )}
             {generating && (
               <div role="status" className="absolute inset-0 bg-black/50 backdrop-blur-xs flex flex-col items-center justify-center text-white gap-3 p-6 text-center">
-                <div className="w-10 h-10 border-4 border-white/20 border-t-[#2563EB] rounded-full animate-spin" />
+                <div className="w-10 h-10 border-4 border-white/20 border-t-[#203B5D] rounded-full animate-spin" />
                 <span className="text-sm font-bold">Menyusun Komposisi AI...</span>
               </div>
             )}
@@ -522,7 +522,7 @@ export const StudioGenerator: React.FC = () => {
                 <span
                   data-testid="reference-badge"
                   className={`px-3 py-1 rounded-full text-[11px] font-black border ${
-                    done.used_reference_image ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]' : 'bg-slate-100 text-slate-600 border-slate-200'
+                    done.used_reference_image ? 'bg-[#EFF6FF] text-[#16304F] border-[#BFDBFE]' : 'bg-slate-100 text-slate-600 border-slate-200'
                   }`}
                 >
                   {referenceBadge(done)}
@@ -540,7 +540,7 @@ export const StudioGenerator: React.FC = () => {
               type="button"
               onClick={() => void handleDownload()}
               disabled={!resultUrl || downloading}
-              className="w-full py-3.5 px-6 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-500/25 active:scale-98 cursor-pointer disabled:opacity-60 disabled:pointer-events-none"
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#203B5D] hover:bg-[#16304F] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-500/25 active:scale-98 cursor-pointer disabled:opacity-60 disabled:pointer-events-none"
             >
               {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
               <span>{done ? `Unduh Gambar${dimensionsLabel(done) ? ` (${dimensionsLabel(done)})` : ''}` : 'Unduh Gambar'}</span>
@@ -566,7 +566,7 @@ const SlotSection: React.FC<{
   if (slots.length === 0) return null;
   return (
     <fieldset className="space-y-3.5 rounded-2xl border border-slate-100 p-4">
-      <legend className="px-2 text-[11px] font-black uppercase tracking-wider text-[#2563EB]">{title}</legend>
+      <legend className="px-2 text-[11px] font-black uppercase tracking-wider text-[#203B5D]">{title}</legend>
       {note && <p className="text-[11px] text-slate-500 leading-relaxed -mt-1">{note}</p>}
       {slots.map((slot) => (
         <SlotField

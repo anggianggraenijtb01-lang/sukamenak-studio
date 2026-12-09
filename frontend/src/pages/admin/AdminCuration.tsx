@@ -172,7 +172,7 @@ const CreateModal: React.FC<{ onClose: () => void; onSaved: (msg: string) => voi
               aria-selected={source === id}
               onClick={() => setSource(id)}
               disabled={pending}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${source === id ? 'bg-white text-[#2563EB] shadow-xs' : 'text-slate-500 hover:text-[#0F172A]'}`}
+              className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${source === id ? 'bg-white text-[#203B5D] shadow-xs' : 'text-slate-500 hover:text-[#0F172A]'}`}
             >
               {label}
             </button>
@@ -214,7 +214,7 @@ const CreateModal: React.FC<{ onClose: () => void; onSaved: (msg: string) => voi
                 accept={ACCEPTED.join(',')}
                 disabled={pending}
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-xs text-slate-600 file:mr-3 file:px-4 file:py-2 file:rounded-full file:border-0 file:bg-[#EFF6FF] file:text-[#2563EB] file:font-bold file:cursor-pointer"
+                className="block w-full text-xs text-slate-600 file:mr-3 file:px-4 file:py-2 file:rounded-full file:border-0 file:bg-[#EFF6FF] file:text-[#203B5D] file:font-bold file:cursor-pointer"
               />
             </Field>
             <Field label="Template" htmlFor="cur-template" error={fe('template_id') ?? fe('template_slug')} required>
@@ -265,11 +265,11 @@ const CreateModal: React.FC<{ onClose: () => void; onSaved: (msg: string) => voi
             <input id="cur-sort" inputMode="numeric" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} disabled={pending} className={inputCls} placeholder="0" />
           </Field>
           <label className="flex items-center gap-2 text-xs font-bold text-[#0F172A] cursor-pointer pb-2.5">
-            <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#2563EB]" />
+            <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#203B5D]" />
             Unggulan
           </label>
           <label className="flex items-center gap-2 text-xs font-bold text-[#0F172A] cursor-pointer pb-2.5">
-            <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#2563EB]" />
+            <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#203B5D]" />
             Sembunyikan dari publik
           </label>
         </div>
@@ -360,11 +360,11 @@ const EditModal: React.FC<{ item: AdminGalleryItem; onClose: () => void; onSaved
             <input id="cur-edit-sort" inputMode="numeric" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} disabled={pending} className={inputCls} />
           </Field>
           <label className="flex items-center gap-2 text-xs font-bold text-[#0F172A] cursor-pointer pb-2.5">
-            <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#2563EB]" />
+            <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#203B5D]" />
             Unggulan
           </label>
           <label className="flex items-center gap-2 text-xs font-bold text-[#0F172A] cursor-pointer pb-2.5">
-            <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#2563EB]" />
+            <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#203B5D]" />
             Sembunyikan dari publik
           </label>
         </div>
@@ -449,7 +449,7 @@ export const AdminCuration: React.FC = () => {
         icon={<Award className="w-6 h-6" />}
         title={
           <>
-            Kurasi <span className="text-[#2563EB]">Galeri Unggulan UMKM</span>
+            Kurasi <span className="text-[#203B5D]">Galeri Unggulan UMKM</span>
           </>
         }
         description="Pilih karya terbaik untuk galeri publik. Teks prompt tampilan disusun server dari isian slot dan catatan, tidak pernah dari core prompt."
@@ -465,7 +465,7 @@ export const AdminCuration: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="bg-gradient-to-br from-blue-50/80 via-white to-blue-50/30 rounded-3xl border-2 border-[#BFDBFE] p-5 shadow-xs">
-          <span className="text-[10px] font-black uppercase tracking-wider text-[#2563EB] block">Poster Unggulan Beranda</span>
+          <span className="text-[10px] font-black uppercase tracking-wider text-[#203B5D] block">Poster Unggulan Beranda</span>
           <div className="text-3xl font-black text-[#0F172A] mt-2">
             {formatNumber(totalFeatured.data?.meta.total)} <span className="text-xs font-semibold text-slate-500">Materi Terpilih</span>
           </div>
@@ -537,7 +537,7 @@ export const AdminCuration: React.FC = () => {
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-slate-900 border border-slate-100 mb-3">
                   <img src={fileUrl(item.image_url)} alt={item.title} loading="lazy" className={`w-full h-full object-cover ${item.is_hidden ? 'opacity-50' : ''}`} />
                   {item.is_featured && (
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#2563EB] text-white text-[10px] font-black flex items-center gap-1 shadow-md">
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#203B5D] text-white text-[10px] font-black flex items-center gap-1 shadow-md">
                       <Star className="w-3 h-3 fill-white" aria-hidden="true" />
                       <span>Etalase Utama</span>
                     </span>
@@ -551,7 +551,7 @@ export const AdminCuration: React.FC = () => {
                   <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/60 text-[9px] font-bold text-white">Urutan: {item.sort_order}</span>
                 </div>
                 <h3 className="text-sm font-bold text-[#0F172A] line-clamp-1">{item.title}</h3>
-                <p className="text-xs text-[#2563EB] font-bold mt-0.5">{item.template?.name ?? 'Tanpa template'}</p>
+                <p className="text-xs text-[#203B5D] font-bold mt-0.5">{item.template?.name ?? 'Tanpa template'}</p>
                 <p className="mt-2 text-[11px] text-slate-500 line-clamp-3">{item.display_prompt}</p>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {item.generation_id ? <Badge tone="blue">Dari generasi</Badge> : <Badge tone="slate">Unggahan</Badge>}
@@ -564,7 +564,7 @@ export const AdminCuration: React.FC = () => {
                   disabled={busyId === item.id}
                   onClick={() => void patch(item, { is_featured: !item.is_featured }, item.is_featured ? 'Dilepas dari etalase utama.' : 'Ditampilkan di etalase utama.')}
                   className={`w-full py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 ${
-                    item.is_featured ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-xs'
+                    item.is_featured ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-[#203B5D] hover:bg-[#16304F] text-white shadow-xs'
                   }`}
                 >
                   <Star className={`w-3.5 h-3.5 ${item.is_featured ? 'text-amber-500 fill-amber-500' : 'text-white'}`} aria-hidden="true" />
@@ -575,7 +575,7 @@ export const AdminCuration: React.FC = () => {
                     type="button"
                     disabled={busyId === item.id}
                     onClick={() => void patch(item, { is_hidden: !item.is_hidden }, item.is_hidden ? 'Item ditampilkan kembali.' : 'Item disembunyikan dari publik.')}
-                    className="py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] text-slate-600 text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 disabled:opacity-60"
+                    className="py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#203B5D] hover:text-[#203B5D] text-slate-600 text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 disabled:opacity-60"
                     aria-label={item.is_hidden ? `Tampilkan ${item.title}` : `Sembunyikan ${item.title}`}
                   >
                     {item.is_hidden ? <Eye className="w-3 h-3" aria-hidden="true" /> : <EyeOff className="w-3 h-3" aria-hidden="true" />}
@@ -584,7 +584,7 @@ export const AdminCuration: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setDialog({ type: 'edit', item })}
-                    className="py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] text-slate-600 text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
+                    className="py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#203B5D] hover:text-[#203B5D] text-slate-600 text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1"
                     aria-label={`Edit ${item.title}`}
                   >
                     <Pencil className="w-3 h-3" aria-hidden="true" />
