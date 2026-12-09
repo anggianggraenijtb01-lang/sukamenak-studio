@@ -111,7 +111,7 @@ const PLATFORM_PRESET: Record<SocialPlatform, { content: ContentType; aspect: As
 const chip = (active: boolean) =>
   `px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
     active
-      ? 'bg-gradient-to-br from-[#1800ad] to-[#2563EB] text-white border-transparent shadow-sm shadow-blue-500/25'
+      ? 'bg-gradient-to-br from-[#1800ad] to-[#203B5D] text-white border-transparent shadow-sm shadow-blue-500/25'
       : 'bg-white text-slate-700 border-[#CBD5E1] hover:border-[#93C5FD] hover:bg-[#F8FAFC]'
   }`;
 
@@ -238,7 +238,7 @@ export const PromptGenerator: React.FC = () => {
             rows={3}
             maxLength={600}
             placeholder="Contoh: keripik tempe renyah kemasan 250 gram, dijual di warung desa, ingin terlihat renyah saat digigit"
-            className="w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus-visible:border-[#2563EB] focus-visible:ring-4 focus-visible:ring-blue-200"
+            className="w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus-visible:border-[#203B5D] focus-visible:ring-4 focus-visible:ring-blue-200"
           />
           <div className="flex items-center justify-between mt-1.5">
             <p className="text-[11px] text-slate-500">Tuliskan nama objek dengan tepat, ciri fisik, dan detail yang tidak boleh berubah.</p>
@@ -301,7 +301,7 @@ export const PromptGenerator: React.FC = () => {
             aria-controls="pg-advanced"
             className="flex w-full items-center gap-2 cursor-pointer text-xs font-bold text-[#0F172A]"
           >
-            <Settings2 className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+            <Settings2 className="w-3.5 h-3.5 text-[#203B5D]" aria-hidden="true" />
             <span>Pengaturan lanjutan (opsional)</span>
             <ChevronDown className={`w-4 h-4 ml-auto text-slate-500 transition-transform ${advancedOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
@@ -366,7 +366,7 @@ export const PromptGenerator: React.FC = () => {
                 </button>
                 {isVideo && (
                   <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 ml-1">
-                    <input type="checkbox" checked={withAudio} onChange={(e) => setWithAudio(e.target.checked)} className="w-4 h-4 rounded border-[#CBD5E1] text-[#2563EB]" />
+                    <input type="checkbox" checked={withAudio} onChange={(e) => setWithAudio(e.target.checked)} className="w-4 h-4 rounded border-[#CBD5E1] text-[#203B5D]" />
                     <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                     Sertakan audio
                   </label>
@@ -431,7 +431,7 @@ export const PromptGenerator: React.FC = () => {
                   {result.shot_list.map((shot) => (
                     <li key={shot.index} className="rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-3">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="grid place-items-center w-6 h-6 rounded-lg bg-gradient-to-br from-[#1800ad] to-[#2563EB] text-white text-[11px] font-black">{shot.index}</span>
+                        <span className="grid place-items-center w-6 h-6 rounded-lg bg-gradient-to-br from-[#1800ad] to-[#203B5D] text-white text-[11px] font-black">{shot.index}</span>
                         <span className="text-xs font-extrabold text-[#0F172A]">{shot.beat}</span>
                         <span className="text-[10px] font-mono font-bold text-slate-500">{shot.seconds}s</span>
                       </div>
@@ -447,13 +447,13 @@ export const PromptGenerator: React.FC = () => {
             {result.tips.length > 0 && (
               <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4">
                 <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 mb-2">
-                  <Info className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+                  <Info className="w-4 h-4 text-[#203B5D]" aria-hidden="true" />
                   Catatan
                 </h4>
                 <ul className="space-y-1.5">
                   {result.tips.map((tip) => (
                     <li key={tip} className="text-[12px] text-slate-700 leading-relaxed flex gap-2">
-                      <span className="text-[#2563EB] font-black">•</span>
+                      <span className="text-[#203B5D] font-black">•</span>
                       <span>{tip}</span>
                     </li>
                   ))}

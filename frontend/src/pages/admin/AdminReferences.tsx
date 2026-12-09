@@ -138,7 +138,7 @@ const ReferenceFormModal: React.FC<{
               accept={ACCEPTED.join(',')}
               disabled={pending}
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-xs text-slate-600 file:mr-3 file:px-4 file:py-2 file:rounded-full file:border-0 file:bg-[#EFF6FF] file:text-[#2563EB] file:font-bold file:cursor-pointer"
+              className="block w-full text-xs text-slate-600 file:mr-3 file:px-4 file:py-2 file:rounded-full file:border-0 file:bg-[#EFF6FF] file:text-[#203B5D] file:font-bold file:cursor-pointer"
             />
           </Field>
         )}
@@ -229,7 +229,7 @@ export const AdminReferences: React.FC = () => {
         icon={<FolderArchive className="w-6 h-6" />}
         title={
           <>
-            Bank Referensi <span className="text-[#2563EB]">Visual</span>
+            Bank Referensi <span className="text-[#203B5D]">Visual</span>
           </>
         }
         description="Library foto referensi yang boleh dipakai kreator. Foto model manusia wajib disertai catatan persetujuan."
@@ -291,7 +291,7 @@ export const AdminReferences: React.FC = () => {
               <div>
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-slate-900 border border-slate-100 mb-3">
                   <img src={fileUrl(item.url)} alt={item.label ?? `Referensi ${item.role}`} loading="lazy" className="w-full h-full object-cover" />
-                  <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-black text-[#2563EB] shadow-xs">{REFERENCE_ROLE_LABELS[item.role]}</span>
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-black text-[#203B5D] shadow-xs">{REFERENCE_ROLE_LABELS[item.role]}</span>
                   {item.width && item.height && (
                     <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/60 text-[9px] font-bold text-white">
                       {item.width}&times;{item.height}
@@ -319,7 +319,7 @@ export const AdminReferences: React.FC = () => {
                   )}
                 </div>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => setDialog({ type: 'edit', ref: item })} className="p-2 rounded-full hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] cursor-pointer" title="Edit" aria-label={`Edit referensi ${item.label ?? item.role}`}>
+                  <button type="button" onClick={() => setDialog({ type: 'edit', ref: item })} className="p-2 rounded-full hover:bg-blue-50 text-slate-600 hover:text-[#203B5D] cursor-pointer" title="Edit" aria-label={`Edit referensi ${item.label ?? item.role}`}>
                     <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                   <button type="button" onClick={() => setDialog({ type: 'delete', ref: item })} className="p-2 rounded-full hover:bg-red-50 text-slate-600 hover:text-red-600 cursor-pointer" title="Hapus" aria-label={`Hapus referensi ${item.label ?? item.role}`}>

@@ -42,7 +42,7 @@ export const MIN_BODY_LENGTH = 20;
 const PUBLICATIONS = Object.keys(CATEGORY_LABELS) as TemplateCategory[];
 const PAGE_SIZE = 100;
 
-const monoInput = 'w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-mono text-xs focus:outline-none focus:border-[#2563EB] disabled:opacity-60';
+const monoInput = 'w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-mono text-xs focus:outline-none focus:border-[#203B5D] disabled:opacity-60';
 
 export const CorePromptManager: React.FC = () => {
   const queryClient = useQueryClient();
@@ -117,18 +117,18 @@ export const CorePromptManager: React.FC = () => {
         icon={<Lock className="w-5 h-5" />}
         title={
           <>
-            Core Prompt <span className="text-[#2563EB]">Manager (AES-256-GCM)</span>
+            Core Prompt <span className="text-[#203B5D]">Manager (AES-256-GCM)</span>
           </>
         }
         description={
           <>
             Write-Only Mode: master prompt dikirim sekali, dienkripsi di server, dan tidak pernah ditampilkan kembali. Penanda isian:{' '}
-            <code className="text-[#1E40AF] font-bold">{BLANK_TOKEN}</code>.
+            <code className="text-[#203B5D] font-bold">{BLANK_TOKEN}</code>.
           </>
         }
         actions={
           <span className="px-3 py-1 rounded-full bg-[#F0F9FF] border border-[#0284C7] text-[#0F172A] text-xs font-mono font-bold inline-flex items-center gap-1.5">
-            <EyeOff className="w-3.5 h-3.5 text-[#1E40AF]" aria-hidden="true" />
+            <EyeOff className="w-3.5 h-3.5 text-[#203B5D]" aria-hidden="true" />
             Write-Only Mode (AES-256-GCM)
           </span>
         }
@@ -208,7 +208,7 @@ export const CorePromptManager: React.FC = () => {
 
           {created && (
             <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] font-mono text-[11px] text-[#475569] space-y-1" data-testid="last-version">
-              <div className="flex items-center justify-between text-[#1E40AF] font-bold">
+              <div className="flex items-center justify-between text-[#203B5D] font-bold">
                 <span className="inline-flex items-center gap-1">
                   <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                   Versi terakhir dikirim: {created.key} v{created.version} ({created.blank_count} isian)
@@ -240,7 +240,7 @@ export const CorePromptManager: React.FC = () => {
       {/* ---------------- versions per key ---------------- */}
       <section className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 shadow-2xs" aria-label="Versi core prompt">
         <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2.5">
-          <History className="w-4 h-4 text-[#1E40AF]" aria-hidden="true" />
+          <History className="w-4 h-4 text-[#203B5D]" aria-hidden="true" />
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">Versi per Key (hanya metadata)</h2>
         </div>
         {prompts.isPending && <LoadingBlock label="Memuat versi..." />}
@@ -290,7 +290,7 @@ export const CorePromptManager: React.FC = () => {
                             type="button"
                             onClick={() => setActivating(v)}
                             aria-label={`Aktifkan ${v.key} versi ${v.version}`}
-                            className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] text-slate-600 text-xs font-bold cursor-pointer"
+                            className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-[#203B5D] hover:text-[#203B5D] text-slate-600 text-xs font-bold cursor-pointer"
                           >
                             Aktifkan
                           </button>
@@ -394,7 +394,7 @@ const TestRenderPanel: React.FC<{ groups: Array<{ key: string; versions: CorePro
     <div className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3.5 shadow-2xs">
       <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
         <div className="flex items-center gap-2">
-          <Terminal className="w-4 h-4 text-[#1E40AF]" aria-hidden="true" />
+          <Terminal className="w-4 h-4 text-[#203B5D]" aria-hidden="true" />
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">Test Render Preview [HIDDEN_CORE_PROMPT]</h2>
         </div>
         <Play className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />

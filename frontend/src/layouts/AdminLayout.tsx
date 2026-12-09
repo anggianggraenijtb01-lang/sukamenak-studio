@@ -54,7 +54,7 @@ export const AdminLayout: React.FC = () => {
   // HALAMAN OPERATOR ADMIN AKTIF (STANDARDIZED MINIMALIST HEADER)
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-[#2563EB] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-[#203B5D] selection:text-white">
       
       {/* ─────────────────────────────────────────────────────────────
           1. GLOBAL TOP NAVBAR (STANDARDIZED MINIMALIST HEADER)
@@ -67,10 +67,10 @@ export const AdminLayout: React.FC = () => {
         {/* Left: Crisp 'Sukamenak Studio' wordmark */}
         <div className="flex items-center gap-3">
           <Link to="/" className="flex items-center gap-2.5 select-none group">
-            <LogoIcon className="w-9 h-9 group-hover:scale-105 transition-transform" color="#2563EB" />
+            <LogoIcon className="w-9 h-9 group-hover:scale-105 transition-transform" color="#203B5D" />
             <div className="leading-tight">
               <span className="font-black text-base sm:text-xl tracking-tight text-[#0F172A]">
-                Sukamenak <span className="text-[#2563EB]">Studio</span>
+                Sukamenak <span className="text-[#203B5D]">Studio</span>
               </span>
             </div>
           </Link>
@@ -90,15 +90,15 @@ export const AdminLayout: React.FC = () => {
             aria-haspopup="menu"
             aria-label={`Menu akun ${displayName}`}
             aria-expanded={showAdminMenu}
-            className="flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-full bg-white border border-[#CBD5E1] hover:border-[#2563EB] shadow-xs hover:shadow-md transition-all cursor-pointer group"
+            className="flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-full bg-white border border-[#CBD5E1] hover:border-[#203B5D] shadow-xs hover:shadow-md transition-all cursor-pointer group"
           >
             <div className="w-8 h-8 rounded-full bg-[#0F172A] text-white flex items-center justify-center text-xs font-black" aria-hidden="true">
               {initial}
             </div>
-            <span className="hidden sm:inline text-xs sm:text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+            <span className="hidden sm:inline text-xs sm:text-sm font-bold text-[#0F172A] group-hover:text-[#203B5D] transition-colors">
               {displayName}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#2563EB] transition-colors" />
+            <ChevronDown className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#203B5D] transition-colors" />
           </button>
 
           {showAdminMenu && (
@@ -110,9 +110,9 @@ export const AdminLayout: React.FC = () => {
               <Link
                 to="/admin/profile"
                 onClick={() => setShowAdminMenu(false)}
-                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#EFF6FF] hover:text-[#2563EB] rounded-xl transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#EFF6FF] hover:text-[#203B5D] rounded-xl transition-colors"
               >
-                <User className="w-4 h-4 text-[#2563EB]" />
+                <User className="w-4 h-4 text-[#203B5D]" />
                 <span>Profil Admin</span>
               </Link>
               
@@ -149,8 +149,8 @@ export const AdminLayout: React.FC = () => {
                   to={item.to}
                   className={`h-11 px-3.5 rounded-xl flex items-center gap-3 text-xs sm:text-sm font-bold transition-all duration-200 select-none ${
                     isActive
-                      ? 'bg-[#2563EB] text-white shadow-md shadow-blue-600/25'
-                      : 'text-slate-600 hover:bg-[#EFF6FF] hover:text-[#2563EB]'
+                      ? 'bg-[#203B5D] text-white shadow-md shadow-blue-600/25'
+                      : 'text-slate-600 hover:bg-[#EFF6FF] hover:text-[#203B5D]'
                   }`}
                 >
                   <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
@@ -182,9 +182,9 @@ export const AdminLayout: React.FC = () => {
             {/* Column 1: Branding & Identity */}
             <div className="md:col-span-6 space-y-3">
               <div className="flex items-center gap-2.5">
-                <LogoIcon className="w-8 h-8" color="#2563EB" />
+                <LogoIcon className="w-8 h-8" color="#203B5D" />
                 <span className="text-xl font-black text-white tracking-tight">
-                  Sukamenak <span className="text-[#2563EB]">Studio</span>
+                  Sukamenak <span className="text-[#203B5D]">Studio</span>
                 </span>
                 <span className="ml-1 px-2.5 py-0.5 rounded-full bg-blue-900/50 border border-blue-500/30 text-blue-300 text-[10px] font-mono font-bold">
                   ADMIN CONSOLE
@@ -233,7 +233,7 @@ export const AdminLayout: React.FC = () => {
                   href="mailto:kontak@sukamenak.org"
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-slate-700 transition-colors"
                 >
-                  <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <Mail className="w-3.5 h-3.5 text-[#203B5D]" />
                   <span>Email (kontak@sukamenak.org)</span>
                 </a>
               </div>

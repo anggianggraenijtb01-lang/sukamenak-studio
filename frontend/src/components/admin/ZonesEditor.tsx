@@ -217,7 +217,7 @@ export const ZonesEditor: React.FC<{
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A]">
-            Zona <span className="text-[#2563EB]">Teks</span>
+            Zona <span className="text-[#203B5D]">Teks</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">Area tempat teks slot ditempel tajam di atas gambar. Satu zona per slot; koordinat berupa persen kanvas.</p>
         </div>

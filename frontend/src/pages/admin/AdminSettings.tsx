@@ -64,7 +64,7 @@ const SettingsForm: React.FC<{ data: AdminSettingsResponse; onSaved: (next: Admi
       <form onSubmit={save} noValidate className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#BFDBFE] p-6 shadow-xs space-y-5">
         <div>
           <h3 className="text-base font-extrabold text-[#0F172A]">
-            Kebijakan Kuota &amp; <span className="text-[#2563EB]">Proteksi Generasi</span>
+            Kebijakan Kuota &amp; <span className="text-[#203B5D]">Proteksi Generasi</span>
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">Atur batasan alokasi harian per akun dan perlindungan hasil desain. Berlaku pada permintaan berikutnya.</p>
         </div>
@@ -101,7 +101,7 @@ const SettingsForm: React.FC<{ data: AdminSettingsResponse; onSaved: (next: Admi
             aria-labelledby="wm-label"
             disabled={pending}
             onClick={() => setWatermark(!watermark)}
-            className={`w-11 h-6 shrink-0 rounded-full p-0.5 transition-colors flex items-center cursor-pointer disabled:opacity-60 ${watermark ? 'bg-[#2563EB] justify-end' : 'bg-slate-300 justify-start'}`}
+            className={`w-11 h-6 shrink-0 rounded-full p-0.5 transition-colors flex items-center cursor-pointer disabled:opacity-60 ${watermark ? 'bg-[#203B5D] justify-end' : 'bg-slate-300 justify-start'}`}
           >
             <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
           </button>
@@ -114,7 +114,7 @@ const SettingsForm: React.FC<{ data: AdminSettingsResponse; onSaved: (next: Admi
       </form>
 
       <div className="bg-gradient-to-br from-white to-blue-50/40 rounded-3xl border border-[#BFDBFE] p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 text-[#2563EB]">
+        <div className="flex items-center gap-2 text-[#203B5D]">
           <ShieldAlert className="w-5 h-5" aria-hidden="true" />
           <h4 className="text-sm font-extrabold text-[#0F172A]">Berlaku Saat Ini</h4>
         </div>
@@ -133,7 +133,7 @@ const SettingsForm: React.FC<{ data: AdminSettingsResponse; onSaved: (next: Admi
           </div>
           <div className="flex justify-between gap-3">
             <dt>Watermark:</dt>
-            <dd className="font-bold text-[#2563EB]">{s.watermark_enabled ? 'Aktif' : 'Nonaktif'}</dd>
+            <dd className="font-bold text-[#203B5D]">{s.watermark_enabled ? 'Aktif' : 'Nonaktif'}</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt>Diperbarui:</dt>
@@ -141,14 +141,14 @@ const SettingsForm: React.FC<{ data: AdminSettingsResponse; onSaved: (next: Admi
           </div>
         </dl>
         <p className="text-xs text-slate-600 leading-relaxed flex items-start gap-2">
-          <ShieldCheck className="w-4 h-4 mt-0.5 text-[#2563EB] shrink-0" aria-hidden="true" />
+          <ShieldCheck className="w-4 h-4 mt-0.5 text-[#203B5D] shrink-0" aria-hidden="true" />
           <span>
             Istilah terlarang, tingkat moderasi, dan disclaimer diatur di{' '}
-            <Link to="/admin/policy" className="font-bold text-[#2563EB] underline">
+            <Link to="/admin/policy" className="font-bold text-[#203B5D] underline">
               Content Policy
             </Link>
             . Perubahan pengaturan dicatat di{' '}
-            <Link to="/admin/audit" className="font-bold text-[#2563EB] underline">
+            <Link to="/admin/audit" className="font-bold text-[#203B5D] underline">
               Audit Log
             </Link>
             .
@@ -239,7 +239,7 @@ const BrandForm: React.FC<{ brand: BrandIdentity; onSaved: (next: BrandIdentity,
       <form onSubmit={save} noValidate className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#BFDBFE] p-6 shadow-xs space-y-5">
         <div>
           <h3 className="text-base font-extrabold text-[#0F172A]">
-            Identitas Resmi <span className="text-[#2563EB]">Sukamenak Studio</span>
+            Identitas Resmi <span className="text-[#203B5D]">Sukamenak Studio</span>
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">Nama, palet warna, font, dan disclaimer yang dipakai pada hasil desain.</p>
         </div>
@@ -286,9 +286,9 @@ const BrandForm: React.FC<{ brand: BrandIdentity; onSaved: (next: BrandIdentity,
           ))}
           <button
             type="button"
-            onClick={() => setPalette((p) => [...p, '#2563eb'])}
+            onClick={() => setPalette((p) => [...p, '#203B5D'])}
             disabled={pending || palette.length >= MAX_COLORS}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#2563EB] text-xs font-bold cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#203B5D] text-xs font-bold cursor-pointer disabled:opacity-50"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Tambah warna
@@ -306,7 +306,7 @@ const BrandForm: React.FC<{ brand: BrandIdentity; onSaved: (next: BrandIdentity,
             {logo ? (
               <img src={logo} alt="Logo studio saat ini" className="w-12 h-12 rounded-2xl object-contain bg-white border border-slate-200" />
             ) : (
-              <div className="w-12 h-12 rounded-2xl bg-[#2563EB] text-white flex items-center justify-center font-black text-xl shadow-md shadow-blue-500/25" aria-hidden="true">
+              <div className="w-12 h-12 rounded-2xl bg-[#203B5D] text-white flex items-center justify-center font-black text-xl shadow-md shadow-blue-500/25" aria-hidden="true">
                 {name.trim().charAt(0).toUpperCase() || 'S'}
               </div>
             )}
@@ -319,7 +319,7 @@ const BrandForm: React.FC<{ brand: BrandIdentity; onSaved: (next: BrandIdentity,
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-[#2563EB] text-xs font-bold text-[#0F172A] transition-colors cursor-pointer disabled:opacity-60"
+              className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-[#203B5D] text-xs font-bold text-[#0F172A] transition-colors cursor-pointer disabled:opacity-60"
             >
               {uploading ? <Spinner className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" aria-hidden="true" />}
               {logo ? 'Ganti Logo' : 'Unggah Logo'}
@@ -345,7 +345,7 @@ const BrandForm: React.FC<{ brand: BrandIdentity; onSaved: (next: BrandIdentity,
           {logo ? (
             <img src={logo} alt="" className="w-10 h-10 rounded-2xl object-contain bg-white/10" />
           ) : (
-            <div className="w-10 h-10 rounded-2xl bg-[#2563EB] text-white flex items-center justify-center font-black text-lg shadow-md shadow-blue-500/25" aria-hidden="true">
+            <div className="w-10 h-10 rounded-2xl bg-[#203B5D] text-white flex items-center justify-center font-black text-lg shadow-md shadow-blue-500/25" aria-hidden="true">
               {brand.name.charAt(0).toUpperCase()}
             </div>
           )}
@@ -390,7 +390,7 @@ export const AdminSettings: React.FC = () => {
 
   const tabCls = (active: boolean) =>
     `flex-1 py-2.5 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
-      active ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50'
+      active ? 'bg-[#203B5D] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50'
     }`;
 
   return (
@@ -399,7 +399,7 @@ export const AdminSettings: React.FC = () => {
         icon={<Sliders className="w-5 h-5" />}
         title={
           <>
-            Pengaturan Global &amp; <span className="text-[#2563EB]">Identitas Studio</span>
+            Pengaturan Global &amp; <span className="text-[#203B5D]">Identitas Studio</span>
           </>
         }
         description="Sesuaikan kebijakan penggunaan sistem dan identitas resmi studio. Perubahan berlaku langsung tanpa deploy."

@@ -417,8 +417,8 @@ input::-ms-clear {
 .prompt-advice-inline svg { flex-shrink: 0; margin-top: 2px; color: #2756a5; }
 
 .auth-page > div { border-radius: 16px; box-shadow: 0 12px 26px rgba(23, 36, 58, .09); }
-.auth-page > div > div:first-child { background: #203b5d; }
-.auth-page > div > div:first-child > div:first-child { display: none; }
+/* Panel kiri login distyle penuh oleh komponen Login.tsx (bg putih + ilustrasi dalam bingkai navy).
+   Override navy + sembunyikan-isi lama dihapus agar ilustrasi tampil. */
 .auth-page .font-black { font-weight: 700; }
 .auth-page [class~="text-xs"] { font-size: 13px; }
 .auth-page input { font-size: 16px; }

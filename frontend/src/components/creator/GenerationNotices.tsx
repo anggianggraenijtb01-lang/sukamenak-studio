@@ -75,9 +75,9 @@ export const DegradedNotice: React.FC = () => (
 
 const circleClass = (state: StepState) =>
   state === 'done'
-    ? 'bg-[#2563EB] text-white'
+    ? 'bg-[#203B5D] text-white'
     : state === 'running'
-      ? 'bg-[#2563EB] text-white animate-pulse ring-4 ring-blue-200'
+      ? 'bg-[#203B5D] text-white animate-pulse ring-4 ring-blue-200'
       : state === 'failed'
         ? 'bg-red-600 text-white'
         : 'bg-slate-200 text-slate-500';

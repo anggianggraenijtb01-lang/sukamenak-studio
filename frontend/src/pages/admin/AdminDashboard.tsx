@@ -68,7 +68,7 @@ export const DailyChart: React.FC<{ daily: DashboardData['daily'] }> = ({ daily 
           return (
             <g key={d.date}>
               <title>{`${d.date}: ${d.generations} generasi (${d.done} selesai, ${d.failed} gagal)`}</title>
-              <rect x={x} y={H - doneH} width={barW} height={doneH} rx="2" fill="#2563EB" />
+              <rect x={x} y={H - doneH} width={barW} height={doneH} rx="2" fill="#203B5D" />
               <rect x={x} y={H - doneH - failedH} width={barW} height={failedH} rx="2" fill="#F59E0B" />
               <rect x={x} y={H - doneH - failedH - otherH} width={barW} height={otherH} rx="2" fill="#94A3B8" />
               {d.generations === 0 && <rect x={x} y={H - 2} width={barW} height={2} fill="#E2E8F0" />}
@@ -88,7 +88,7 @@ export const DailyChart: React.FC<{ daily: DashboardData['daily'] }> = ({ daily 
         })}
       </svg>
       <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 mt-1">
-        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#2563EB]" aria-hidden="true" />Selesai</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#203B5D]" aria-hidden="true" />Selesai</span>
         <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#F59E0B]" aria-hidden="true" />Gagal</span>
         <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#94A3B8]" aria-hidden="true" />Antre / berjalan</span>
         <span className="ml-auto">Puncak harian: {formatNumber(max)} generasi</span>
@@ -130,7 +130,7 @@ export const AdminDashboard: React.FC = () => {
         icon={<Activity className="w-5 h-5" />}
         title={
           <>
-            Pusat Kontrol <span className="text-[#2563EB]">Sistem</span>
+            Pusat Kontrol <span className="text-[#203B5D]">Sistem</span>
           </>
         }
         description="Pantau aktivitas pembuatan poster, performa mesin AI, dan status sistem secara langsung."
@@ -174,7 +174,7 @@ export const AdminDashboard: React.FC = () => {
           <section className="grid grid-cols-1 md:grid-cols-3 gap-5" aria-label="Ringkasan utama">
             {/* Card 1: Aktivitas Pengguna */}
             <div className="bg-[#0F172A] text-white backdrop-blur-md rounded-3xl border border-slate-700/80 p-5 shadow-lg hover:shadow-xl transition-all relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute top-0 right-0 w-32 h-32 bg-[#203B5D]/10 rounded-full blur-2xl pointer-events-none" />
               <div className="text-[10px] font-black uppercase tracking-wider text-[#38BDF8]">
                 Aktivitas <span className="text-[#38BDF8]">Pengguna</span>
               </div>
@@ -184,14 +184,14 @@ export const AdminDashboard: React.FC = () => {
               <div className="text-[11px] text-slate-400 mt-1">{formatNumber(data.totals.active_users)} pengguna aktif dalam {data.window.days} hari</div>
               <div className="w-full h-2 rounded-full bg-slate-800 mt-3 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#2563EB] to-[#38BDF8] rounded-full"
+                  className="h-full bg-gradient-to-r from-[#203B5D] to-[#38BDF8] rounded-full"
                   style={{ width: `${data.totals.generations ? (data.totals.done / data.totals.generations) * 100 : 0}%` }}
                 />
               </div>
             </div>
 
             {/* Card 2: Kelancaran Sistem */}
-            <div className="bg-gradient-to-br from-[#0F172A] via-[#111C38] to-[#1E3A8A] text-white backdrop-blur-md rounded-3xl border border-blue-500/40 p-5 shadow-lg hover:shadow-xl transition-all relative overflow-hidden group">
+            <div className="bg-gradient-to-br from-[#0F172A] via-[#111C38] to-[#1E3A8A] text-white backdrop-blur-md rounded-3xl border border-[#203B5D]/40 p-5 shadow-lg hover:shadow-xl transition-all relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-sky-400/10 rounded-full blur-2xl pointer-events-none" />
               <div className="text-[10px] font-black uppercase tracking-wider text-[#93C5FD]">
                 Kelancaran <span className="text-[#93C5FD]">Sistem</span>
@@ -256,7 +256,7 @@ export const AdminDashboard: React.FC = () => {
               className="lg:col-span-8"
               title={
                 <>
-                  Generasi per Hari <span className="text-[#2563EB]">({data.window.days} hari)</span>
+                  Generasi per Hari <span className="text-[#203B5D]">({data.window.days} hari)</span>
                 </>
               }
               subtitle={`Zona waktu ${data.window.timezone}`}
@@ -292,7 +292,7 @@ export const AdminDashboard: React.FC = () => {
             </SectionCard>
           </div>
 
-          <SectionCard title={<>Status Model <span className="text-[#2563EB]">per Kemampuan</span></>} subtitle="Model default yang dipakai generasi berikutnya dan hasil uji koneksi terakhir">
+          <SectionCard title={<>Status Model <span className="text-[#203B5D]">per Kemampuan</span></>} subtitle="Model default yang dipakai generasi berikutnya dan hasil uji koneksi terakhir">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {data.models.map((m) => (
                 <div key={m.capability} className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-2">
@@ -327,7 +327,7 @@ export const AdminDashboard: React.FC = () => {
                         <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                         Belum ada model default
                       </div>
-                      <Link to="/admin/models" className="text-[11px] font-bold text-[#2563EB] underline">
+                      <Link to="/admin/models" className="text-[11px] font-bold text-[#203B5D] underline">
                         Atur di Model LLM
                       </Link>
                     </>
@@ -339,8 +339,8 @@ export const AdminDashboard: React.FC = () => {
               <Stat label="Admin aktif" value={formatNumber(data.counts.active_admins)} />
               <Stat label="Kreator aktif" value={formatNumber(data.counts.active_creators)} />
               <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-2 text-xs font-bold text-slate-600 col-span-2">
-                <Users className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                <BookOpen className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+                <Users className="w-4 h-4 text-[#203B5D]" aria-hidden="true" />
+                <BookOpen className="w-4 h-4 text-[#203B5D]" aria-hidden="true" />
                 Jumlah di atas dihitung dari akun dan konten yang berstatus aktif / terbit.
               </div>
             </div>
@@ -352,7 +352,7 @@ export const AdminDashboard: React.FC = () => {
       <section className="space-y-4">
         <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
           <h2 className="text-base sm:text-lg font-black text-[#0F172A]">
-            Akses Cepat &amp; <span className="text-[#2563EB]">Status Sistem</span>
+            Akses Cepat &amp; <span className="text-[#203B5D]">Status Sistem</span>
           </h2>
           <span className="text-xs text-slate-500 font-medium hidden sm:inline">Pintasan konfigurasi modul admin</span>
         </div>
@@ -362,21 +362,21 @@ export const AdminDashboard: React.FC = () => {
           <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#BFDBFE] p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#2563EB]">
+                <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#203B5D]">
                   <Lock className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1E40AF] border border-blue-200">AES-256-GCM</span>
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-50 text-[#203B5D] border border-blue-200">AES-256-GCM</span>
               </div>
               <div>
                 <h3 className="text-sm font-extrabold text-[#0F172A]">
-                  Core Prompt <span className="text-[#2563EB]">Manager</span>
+                  Core Prompt <span className="text-[#203B5D]">Manager</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">Master prompt tersimpan aman di vault write-only dengan format placeholder sistem.</p>
               </div>
             </div>
             <Link
               to="/admin/core-prompt"
-              className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-[#2563EB] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#2563EB] text-xs font-bold transition-all group"
+              className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-[#203B5D] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#203B5D] text-xs font-bold transition-all group"
             >
               <span>Atur Master Prompt</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -412,21 +412,21 @@ export const AdminDashboard: React.FC = () => {
           <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#BFDBFE] p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#1E40AF]">
+                <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#203B5D]">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1E40AF] border border-blue-200">Proteksi Aktif</span>
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-50 text-[#203B5D] border border-blue-200">Proteksi Aktif</span>
               </div>
               <div>
                 <h3 className="text-sm font-extrabold text-[#0F172A]">
-                  Library &amp; <span className="text-[#1E40AF]">Kebijakan Konten</span>
+                  Library &amp; <span className="text-[#203B5D]">Kebijakan Konten</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">Sensor kata terlarang, verifikasi persetujuan UMKM, dan watermark Sukamenak Studio.</p>
               </div>
             </div>
             <Link
               to="/admin/policy"
-              className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-[#1E40AF] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#1E40AF] text-xs font-bold transition-all group"
+              className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-[#203B5D] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#203B5D] text-xs font-bold transition-all group"
             >
               <span>Atur Kebijakan</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -444,7 +444,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-extrabold text-[#0F172A]">
-                  Model AI &amp; <span className="text-[#2563EB]">Batas Kuota</span>
+                  Model AI &amp; <span className="text-[#203B5D]">Batas Kuota</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">Pilih mesin default Vision, i2i, t2i serta batasan alokasi kuota harian per akun pengguna.</p>
               </div>
@@ -466,13 +466,13 @@ export const AdminDashboard: React.FC = () => {
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0369A1]">Audit Pipeline Tanpa Membocorkan Prompt</span>
             <h2 className="text-base font-extrabold text-[#0F172A]">
-              Log Trace Generasi <span className="text-[#2563EB]">Terbaru</span>
+              Log Trace Generasi <span className="text-[#203B5D]">Terbaru</span>
             </h2>
           </div>
 
           <Link
             to="/admin/logs"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-extrabold shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-extrabold shadow-xs transition-colors"
           >
             <span>Lihat Selengkapnya</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -510,7 +510,7 @@ export const AdminDashboard: React.FC = () => {
                           log.status === 'failed'
                             ? 'bg-red-50 border-red-300 text-red-700'
                             : log.status === 'done'
-                              ? 'bg-[#F0F9FF] border-[#0284C7] text-[#1E40AF]'
+                              ? 'bg-[#F0F9FF] border-[#0284C7] text-[#203B5D]'
                               : 'bg-slate-50 border-slate-300 text-slate-600'
                         }`}
                       >

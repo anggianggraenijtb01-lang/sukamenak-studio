@@ -312,7 +312,7 @@ export const AdminLogs: React.FC = () => {
         icon={<Terminal className="w-6 h-6" />}
         title={
           <>
-            Log &amp; Trace <span className="text-[#2563EB]">Generasi AI</span>
+            Log &amp; Trace <span className="text-[#203B5D]">Generasi AI</span>
           </>
         }
         description="Audit jejak pipeline komputasi AI per tahap secara aman dan transparan. Prompt dan catatan pengguna tidak pernah ditampilkan."
@@ -431,10 +431,10 @@ export const AdminLogs: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-5">
                       <div className="font-extrabold text-[#0F172A]">{log.user?.name ?? 'Akun dihapus'}</div>
-                      <div className="text-[11px] text-[#2563EB] font-bold">{log.template?.name ?? '-'}</div>
+                      <div className="text-[11px] text-[#203B5D] font-bold">{log.template?.name ?? '-'}</div>
                     </td>
                     <td className="py-3.5 px-5">
-                      <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-[11px] font-bold uppercase">{log.mode}</span>
+                      <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#203B5D] text-[11px] font-bold uppercase">{log.mode}</span>
                     </td>
                     <td className="py-3.5 px-5 font-mono text-[11px] font-bold text-slate-700">{formatDuration(log.duration_ms)}</td>
                     <td className="py-3.5 px-5 font-mono text-[11px] text-slate-700">{formatUsd(log.total_cost_usd)}</td>

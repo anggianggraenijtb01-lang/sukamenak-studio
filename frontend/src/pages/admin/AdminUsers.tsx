@@ -208,7 +208,7 @@ const UserFormModal: React.FC<{
         )}
         {editing && (
           <label className="flex items-center gap-2.5 text-xs font-bold text-[#0F172A] cursor-pointer">
-            <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#2563EB]" />
+            <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} disabled={pending} className="w-4 h-4 accent-[#203B5D]" />
             Akun aktif (nonaktif = tidak bisa masuk, berlaku segera)
           </label>
         )}
@@ -271,7 +271,7 @@ export const AdminUsers: React.FC = () => {
         icon={<Users className="w-5 h-5" />}
         title={
           <>
-            Manajemen <span className="text-[#2563EB]">Pengguna</span>
+            Manajemen <span className="text-[#203B5D]">Pengguna</span>
           </>
         }
         description="Kelola akun, peran, status aktif, dan batas harian. Kata sandi sementara hanya tampil sekali."
@@ -417,7 +417,7 @@ export const AdminUsers: React.FC = () => {
                               className={btnOutline}
                               aria-label={`Aktifkan ${u.name}`}
                             >
-                              <UserCheck className="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
+                              <UserCheck className="w-3.5 h-3.5 text-[#203B5D]" aria-hidden="true" />
                               Aktifkan
                             </button>
                           )}

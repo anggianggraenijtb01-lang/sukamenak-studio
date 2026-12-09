@@ -13,16 +13,16 @@ import type { PageMeta } from '../../api/types';
 // ---------------------------------------------------------------------------------------------------
 
 export const inputCls =
-  'w-full px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed';
+  'w-full px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:border-[#203B5D] focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed';
 export const selectCls = `${inputCls} cursor-pointer`;
 export const textareaCls =
-  'w-full p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:bg-white transition-all leading-relaxed disabled:opacity-60 disabled:cursor-not-allowed';
+  'w-full p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:border-[#203B5D] focus:bg-white transition-all leading-relaxed disabled:opacity-60 disabled:cursor-not-allowed';
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-black transition-all cursor-pointer shadow-md shadow-blue-500/25 disabled:opacity-60 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white text-xs sm:text-sm font-black transition-all cursor-pointer shadow-md shadow-blue-500/25 disabled:opacity-60 disabled:cursor-not-allowed';
 export const btnSecondary =
   'inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
 export const btnOutline =
-  'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] text-slate-600 text-xs font-bold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#203B5D] hover:text-[#203B5D] text-slate-600 text-xs font-bold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
 export const btnDanger =
   'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-black transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
 export const cardCls = 'bg-white rounded-3xl border border-slate-200/90 shadow-xs';
@@ -45,7 +45,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ icon, title, description
     <div className="flex items-center gap-3.5">
       <div
         className={`w-11 h-11 shrink-0 rounded-2xl text-white flex items-center justify-center shadow-md ${
-          darkIcon ? 'bg-[#0F172A]' : 'bg-[#2563EB] shadow-blue-500/25'
+          darkIcon ? 'bg-[#0F172A]' : 'bg-[#203B5D] shadow-blue-500/25'
         }`}
       >
         {icon}
@@ -66,7 +66,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ icon, title, description
 export type NoticeKind = 'success' | 'error' | 'warning' | 'info';
 
 const NOTICE_STYLE: Record<NoticeKind, { box: string; icon: React.ReactNode }> = {
-  success: { box: 'bg-blue-50 border-blue-200 text-[#2563EB]', icon: <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" /> },
+  success: { box: 'bg-blue-50 border-blue-200 text-[#203B5D]', icon: <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" /> },
   info: { box: 'bg-[#F0F9FF] border-[#0284C7] text-[#0F172A]', icon: <Info className="w-4 h-4 shrink-0 text-[#0369A1]" aria-hidden="true" /> },
   warning: { box: 'bg-amber-50 border-amber-300 text-amber-800', icon: <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" /> },
   error: { box: 'bg-red-50 border-red-200 text-red-700', icon: <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" /> },
@@ -150,7 +150,7 @@ export const LoadingBlock: React.FC<{ label?: string; className?: string }> = ({
     aria-live="polite"
     className={`flex items-center justify-center gap-2.5 py-14 text-xs font-bold text-slate-500 ${className}`}
   >
-    <Spinner className="w-5 h-5 text-[#2563EB]" />
+    <Spinner className="w-5 h-5 text-[#203B5D]" />
     <span>{label}</span>
   </div>
 );
@@ -221,7 +221,7 @@ export const Field: React.FC<{
 // ---------------------------------------------------------------------------------------------------
 
 const BADGE_TONES = {
-  blue: 'bg-blue-50 text-[#2563EB] border-[#BFDBFE]',
+  blue: 'bg-blue-50 text-[#203B5D] border-[#BFDBFE]',
   slate: 'bg-slate-100 text-slate-600 border-slate-300',
   amber: 'bg-amber-50 text-amber-700 border-amber-200',
   red: 'bg-red-50 text-red-700 border-red-200',

@@ -61,7 +61,7 @@ export const CreatorLayout: React.FC = () => {
     <div className="creator-shell">
       <header className="creator-header">
         <Link to="/creator/dashboard" className="creator-brand" aria-label="Sukamenak Studio, buka dashboard">
-          <LogoIcon className="h-8 w-8" color="#2756A5" />
+          <LogoIcon className="h-8 w-8" color="#203B5D" />
           <span>Sukamenak <strong>Studio</strong></span>
         </Link>
         <div className="creator-header-actions">

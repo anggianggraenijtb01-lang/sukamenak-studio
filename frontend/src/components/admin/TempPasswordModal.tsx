@@ -39,7 +39,7 @@ export const TempPasswordModal: React.FC<{
       <div className="space-y-1.5">
         <div className="text-[11px] font-bold text-slate-500">Akun: {email}</div>
         <div className="flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+          <KeyRound className="w-4 h-4 text-[#203B5D] shrink-0" aria-hidden="true" />
           <code
             data-testid="temp-password"
             className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F0F9FF] border border-[#0284C7] text-sm font-mono font-bold text-[#0F172A] break-all select-all"

@@ -288,7 +288,7 @@ export const Advisor: React.FC = () => {
             setSearchParams({ tab: 'edit' });
             window.setTimeout(() => document.getElementById('workbench-section')?.scrollIntoView({ behavior: 'smooth' }), 0);
           }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-black shadow-md shadow-blue-500/25 transition-all cursor-pointer self-start sm:self-center hover:scale-105"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white text-xs sm:text-sm font-black shadow-md shadow-blue-500/25 transition-all cursor-pointer self-start sm:self-center hover:scale-105"
         >
           <Wand2 className="w-4 h-4" />
           <span>Mulai merapikan</span>
@@ -305,11 +305,11 @@ export const Advisor: React.FC = () => {
       <section className="bg-white rounded-3xl border border-[#BFDBFE] p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#2563EB]">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#203B5D]">
               MODUL 1 &bull; ANATOMI &amp; RUMUS BAKU
             </span>
             <h2 className="text-lg sm:text-xl font-black text-[#0F172A] mt-0.5">
-              Rumus Baku <span className="text-[#2563EB]">Prompt Komersial</span> Sukamenak Studio
+              Rumus Baku <span className="text-[#203B5D]">Prompt Komersial</span> Sukamenak Studio
             </h2>
           </div>
           <span className="text-xs text-slate-500 font-medium">
@@ -329,20 +329,20 @@ export const Advisor: React.FC = () => {
                 onClick={() => setActiveFormulaTab(idx)}
                 className={`text-left p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
                   isActive
-                    ? 'bg-[#EFF6FF] border-[#2563EB] shadow-md ring-2 ring-blue-500/20'
+                    ? 'bg-[#EFF6FF] border-[#203B5D] shadow-md ring-2 ring-[#203B5D]/20'
                     : 'bg-[#F8FAFC] border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
-                    isActive ? 'bg-[#2563EB] text-white' : 'bg-slate-200 text-slate-700'
+                    isActive ? 'bg-[#203B5D] text-white' : 'bg-slate-200 text-slate-700'
                   }`}>
                     {item.step}
                   </span>
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#2563EB]' : 'text-slate-500'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#203B5D]' : 'text-slate-500'}`} />
                 </div>
                 <div>
-                  <h4 className={`text-xs font-black ${isActive ? 'text-[#2563EB]' : 'text-[#0F172A]'}`}>{item.title}</h4>
+                  <h4 className={`text-xs font-black ${isActive ? 'text-[#203B5D]' : 'text-[#0F172A]'}`}>{item.title}</h4>
                   <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-snug">
                     {item.summary}
                   </p>
@@ -355,11 +355,11 @@ export const Advisor: React.FC = () => {
         {/* Deep Dive Detail on Active Formula Component */}
         <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#F8FAFC] to-blue-50/40 border border-blue-200/80 space-y-4">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#203B5D] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Info className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-black text-[#1E40AF]">
+              <h3 className="text-sm font-black text-[#203B5D]">
                 Panduan Komponen {formulaComponents[activeFormulaTab].step}: {formulaComponents[activeFormulaTab].title}
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -370,8 +370,8 @@ export const Advisor: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs">
             <div className="p-3.5 rounded-xl bg-white border border-blue-200 space-y-1 shadow-2xs">
-              <span className="text-[10px] font-black uppercase text-[#2563EB] flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span className="text-[10px] font-black uppercase text-[#203B5D] flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#203B5D]" />
                 Contoh Tepat (Do):
               </span>
               <p className="text-slate-700 font-semibold italic">
@@ -396,11 +396,11 @@ export const Advisor: React.FC = () => {
       <section className="bg-white rounded-3xl border border-[#CBD5E1] p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#2563EB]">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#203B5D]">
               MODUL 2 &bull; KOMPARASI SEBELUM VS SESUDAH
             </span>
             <h2 className="text-lg sm:text-xl font-black text-[#0F172A] mt-0.5">
-              Studi Kasus <span className="text-[#2563EB]">Bedah Prompt Nyata UMKM</span>
+              Studi Kasus <span className="text-[#203B5D]">Bedah Prompt Nyata UMKM</span>
             </h2>
           </div>
           
@@ -413,7 +413,7 @@ export const Advisor: React.FC = () => {
                 onClick={() => setSelectedCase(c.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   selectedCase === c.id
-                    ? 'bg-[#2563EB] text-white shadow-xs'
+                    ? 'bg-[#203B5D] text-white shadow-xs'
                     : 'text-slate-600 hover:text-[#0F172A]'
                 }`}
               >
@@ -427,11 +427,11 @@ export const Advisor: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm sm:text-base font-black text-[#0F172A] flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
-              Kasus: <span className="text-[#2563EB]">{currentCase.title}</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#203B5D]" />
+              Kasus: <span className="text-[#203B5D]">{currentCase.title}</span>
             </h3>
             <span className="text-xs font-bold text-slate-500">
-              Penghematan Panjang: <strong className="text-[#2563EB]">{currentCase.metrics.reduction}</strong>
+              Penghematan Panjang: <strong className="text-[#203B5D]">{currentCase.metrics.reduction}</strong>
             </span>
           </div>
 
@@ -475,11 +475,11 @@ export const Advisor: React.FC = () => {
             <div className="p-5 rounded-2xl bg-blue-50/50 border border-blue-200 flex flex-col justify-between space-y-4 shadow-2xs">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#2563EB] flex items-center gap-1">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#203B5D] flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Sesudah (Ringkas, Padat, Terarah)
                   </span>
-                  <span className="text-[10px] font-mono text-[#2563EB] font-bold">
+                  <span className="text-[10px] font-mono text-[#203B5D] font-bold">
                     {currentCase.metrics.optChars} Karakter
                   </span>
                 </div>
@@ -519,7 +519,7 @@ export const Advisor: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleApplyCaseToWorkbench(currentCase)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-xs cursor-pointer hover:shadow-md"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-bold transition-all shadow-xs cursor-pointer hover:shadow-md"
                 >
                   <Wand2 className="w-3.5 h-3.5" />
                   <span>Uji Contoh Ini &darr;</span>
@@ -535,9 +535,9 @@ export const Advisor: React.FC = () => {
       <section className="bg-white rounded-3xl border border-[#CBD5E1] p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
-            <Lightbulb className="w-4 h-4 text-[#2563EB]" />
+            <Lightbulb className="w-4 h-4 text-[#203B5D]" />
             <h3 className="text-xs sm:text-sm font-black text-[#0F172A]">
-              Kamus Kata Kunci <span className="text-[#2563EB]">Studio Terverifikasi</span> (Klik untuk Sisipkan)
+              Kamus Kata Kunci <span className="text-[#203B5D]">Studio Terverifikasi</span> (Klik untuk Sisipkan)
             </h3>
           </div>
           <span className="text-[11px] text-slate-500">12 Preset Terverifikasi</span>
@@ -549,7 +549,7 @@ export const Advisor: React.FC = () => {
               key={i}
               type="button"
               onClick={() => handleInsertKeyword(k.tag)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#2563EB] border border-slate-200 hover:border-blue-300 text-xs font-bold transition-all cursor-pointer group shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#203B5D] border border-slate-200 hover:border-blue-300 text-xs font-bold transition-all cursor-pointer group shadow-2xs"
             >
               <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-slate-200 text-slate-600 font-mono">
                 {k.cat}
@@ -581,7 +581,7 @@ export const Advisor: React.FC = () => {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label htmlFor="advisor-raw-prompt" className="text-sm font-semibold text-[#17243a] flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <Sliders className="w-3.5 h-3.5 text-[#203B5D]" />
                   Ide atau prompt Anda
                 </label>
                 <span className="text-[11px] font-mono text-slate-500">
@@ -596,7 +596,7 @@ export const Advisor: React.FC = () => {
                 maxLength={ANALYZE_MAX_CHARS}
                 onChange={(e) => setRawPrompt(e.target.value)}
                 placeholder="Contoh: foto kangkung segar dalam keranjang bambu, cahaya pagi, latar dapur sederhana"
-                className="w-full p-4 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] transition-all leading-relaxed resize-none font-sans"
+                className="w-full p-4 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#203B5D] focus:border-[#203B5D] transition-all leading-relaxed resize-none font-sans"
               />
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
@@ -607,7 +607,7 @@ export const Advisor: React.FC = () => {
                   <button type="button" onClick={() => research.mutate(researchQuery.trim())} disabled={researchQuery.trim().length < 2 || research.isPending} className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{research.isPending ? 'Mencari...' : 'Cari'}</button>
                 </div>
                 {research.isError && <p role="alert" className="text-xs text-red-700">{getErrorMessage(research.error)}</p>}
-                {research.data && <div className="space-y-2 text-xs text-slate-700"><p>{research.data.answer}</p><div className="flex flex-wrap gap-2">{research.data.sources.map((item) => <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline">{item.title}</a>)}</div><button type="button" onClick={() => handleInsertKeyword(research.data.answer)} className="font-semibold text-blue-700">+ Tambahkan ke prompt</button></div>}
+                {research.data && <div className="space-y-2 text-xs text-slate-700"><p>{research.data.answer}</p><div className="flex flex-wrap gap-2">{research.data.sources.map((item) => <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#203B5D] underline">{item.title}</a>)}</div><button type="button" onClick={() => handleInsertKeyword(research.data.answer)} className="font-semibold text-[#203B5D]">+ Tambahkan ke prompt</button></div>}
               </div>
 
               <div className="advisor-context">
@@ -656,7 +656,7 @@ export const Advisor: React.FC = () => {
                       setRawPrompt(CASE_STUDIES[0].raw);
                       improve.reset();
                     }}
-                    className="font-bold text-[#2563EB] hover:underline cursor-pointer flex items-center gap-1"
+                    className="font-bold text-[#203B5D] hover:underline cursor-pointer flex items-center gap-1"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Isi Contoh</span>
@@ -677,7 +677,7 @@ export const Advisor: React.FC = () => {
                   type="button"
                   onClick={() => improve.mutate(trimmedRaw)}
                   disabled={!trimmedRaw || tooLong || improve.isPending}
-                  className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-60 disabled:pointer-events-none"
+                  className="px-5 py-2.5 rounded-xl bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-60 disabled:pointer-events-none"
                 >
                   {improve.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wand2 className="w-3.5 h-3.5" />}
                   <span>{improve.isPending ? 'Merapikan...' : 'Rapikan Prompt'}</span>
@@ -687,17 +687,17 @@ export const Advisor: React.FC = () => {
           </div>
 
           {/* Right Box: Output card showing the improved prompt & compactness score */}
-          <div className="bg-white rounded-3xl border border-[#2563EB]/40 p-6 sm:p-7 shadow-md flex flex-col justify-between space-y-4 relative overflow-hidden">
+          <div className="bg-white rounded-3xl border border-[#203B5D]/40 p-6 sm:p-7 shadow-md flex flex-col justify-between space-y-4 relative overflow-hidden">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-[#2563EB] flex items-center gap-1.5">
-                  <Wand2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                <span className="text-xs font-black uppercase tracking-wider text-[#203B5D] flex items-center gap-1.5">
+                  <Wand2 className="w-3.5 h-3.5 text-[#203B5D]" />
                   <span>Hasil yang lebih jelas</span>
                 </span>
 
                 {upToDate && (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-black text-[#2563EB]">
-                    <Zap className="w-3.5 h-3.5 fill-[#2563EB]" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-black text-[#203B5D]">
+                    <Zap className="w-3.5 h-3.5 fill-[#203B5D]" />
                     <span>Skor: {improved.data.score_before}% &rarr; {improved.data.score_after}%</span>
                   </div>
                 )}
@@ -727,7 +727,7 @@ export const Advisor: React.FC = () => {
                     </div>
                     <div className="p-2.5 rounded-xl bg-blue-50/50 border border-blue-100">
                       <span className="text-[10px] text-slate-500 block">Penghematan Panjang:</span>
-                      <span className="font-bold text-[#2563EB]">{reduction}% Lebih Ringkas</span>
+                      <span className="font-bold text-[#203B5D]">{reduction}% Lebih Ringkas</span>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
@@ -739,7 +739,7 @@ export const Advisor: React.FC = () => {
                     <ul className="space-y-1 text-[11px] text-slate-600">
                       {improved.data.suggestions.map((tip, i) => (
                         <li key={i} className="flex items-start gap-1.5">
-                          <Sparkles className="w-3 h-3 text-[#2563EB] shrink-0 mt-0.5" />
+                          <Sparkles className="w-3 h-3 text-[#203B5D] shrink-0 mt-0.5" />
                           <span>{tip}</span>
                         </li>
                       ))}
@@ -748,7 +748,7 @@ export const Advisor: React.FC = () => {
                 </>
               )}
               {saveNotice && (
-                <div role="status" className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-[#2563EB]">
+                <div role="status" className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-[#203B5D]">
                   {saveNotice}
                 </div>
               )}
@@ -761,11 +761,11 @@ export const Advisor: React.FC = () => {
                   type="button"
                   onClick={() => void copy('output', outputText)}
                   disabled={!upToDate}
-                  className="px-4 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB] flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+                  className="px-4 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-slate-700 hover:border-[#203B5D] hover:text-[#203B5D] flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
                 >
                   {copiedKey === 'output' ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-blue-600" />
+                      <Check className="w-3.5 h-3.5 text-[#203B5D]" />
                       <span>Tersalin!</span>
                     </>
                   ) : (
@@ -782,7 +782,7 @@ export const Advisor: React.FC = () => {
                     setSaveOpen(true);
                   }}
                   disabled={!upToDate}
-                  className="px-4 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB] flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+                  className="px-4 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-slate-700 hover:border-[#203B5D] hover:text-[#203B5D] flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
                 >
                   <BookmarkPlus className="w-3.5 h-3.5" />
                   <span>Simpan</span>
@@ -793,7 +793,7 @@ export const Advisor: React.FC = () => {
                 type="button"
                 onClick={() => useInStudio(outputText)}
                 disabled={!upToDate}
-                className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-50 disabled:pointer-events-none"
+                className="px-5 py-2.5 rounded-xl bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-50 disabled:pointer-events-none"
               >
                 <span>Pakai di Studio</span>
                 <ArrowRight className="w-3.5 h-3.5" />

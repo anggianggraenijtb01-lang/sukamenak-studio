@@ -5,7 +5,7 @@ import { getErrorMessage } from '../../api/errors';
 /** Loading state: a spinner with a readable label (announced to screen readers). */
 export const LoadingBlock: React.FC<{ label?: string; className?: string }> = ({ label = 'Memuat data...', className = '' }) => (
   <div role="status" aria-live="polite" className={`flex items-center justify-center gap-3 py-14 text-sm text-slate-500 font-semibold ${className}`}>
-    <Loader2 className="w-5 h-5 animate-spin text-[#2563EB]" aria-hidden="true" />
+    <Loader2 className="w-5 h-5 animate-spin text-[#203B5D]" aria-hidden="true" />
     <span>{label}</span>
   </div>
 );

@@ -131,7 +131,7 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="landing-page bg-[#F8FAFC] text-[#0F172A] selection:bg-[#1E40AF] selection:text-white">
+    <div className="landing-page bg-[#F8FAFC] text-[#0F172A] selection:bg-[#203B5D] selection:text-white">
 
       {/* ═══════════════════════════════════════════════════════════════════
           SECTION 1 — HERO SECTION
@@ -141,11 +141,24 @@ export const LandingPage: React.FC = () => {
         id="beranda"
         className="relative bg-[#f3f6fa] py-20 sm:py-28 overflow-hidden min-h-[65vh] flex flex-col justify-center"
       >
+        {/* ── Pola grid garis halus di latar (fade ke tepi) ── */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-0 pointer-events-none"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(32,59,93,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(32,59,93,0.07) 1px, transparent 1px)',
+            backgroundSize: '44px 44px',
+            maskImage: 'radial-gradient(ellipse 75% 65% at 50% 42%, #000 35%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 75% 65% at 50% 42%, #000 35%, transparent 100%)',
+          }}
+        />
+
         {/* ── Main Hero Content ── */}
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
           {/* Top Capsule Badge with Glass Border */}
-          <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full glass-panel shadow-sm text-xs font-extrabold text-[#1E40AF] mb-8 border border-white/80 hover:border-[#BFDBFE] transition-colors">
-            <span className="w-2 h-2 rounded-full bg-[#1E40AF] animate-ping" />
+          <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full glass-panel shadow-sm text-xs font-extrabold text-[#203B5D] mb-8 border border-white/80 hover:border-[#BFDBFE] transition-colors">
+            <span className="w-2 h-2 rounded-full bg-[#203B5D] animate-ping" />
             <span>Studio visual untuk usaha Sukamenak</span>
           </div>
 
@@ -154,7 +167,7 @@ export const LandingPage: React.FC = () => {
             <span className="block text-4xl sm:text-5xl lg:text-6xl font-black">
               Buat materi promosi
             </span>
-            <span className="block text-4xl sm:text-5xl lg:text-6xl font-black text-[#1E40AF] mt-2">
+            <span className="block text-4xl sm:text-5xl lg:text-6xl font-black text-[#203B5D] mt-2">
               yang mudah dipahami
             </span>
           </h1>
@@ -168,7 +181,7 @@ export const LandingPage: React.FC = () => {
           <div className="flex flex-wrap justify-center items-center gap-4">
             <Link
               to="/creator/studio"
-              className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#1E40AF] hover:bg-[#1E3A8A] text-white font-extrabold text-base shadow-xl shadow-blue-500/25 transition-all hover:shadow-2xl hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0"
+              className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#203B5D] hover:bg-[#1E3A8A] text-white font-extrabold text-base shadow-xl shadow-blue-500/25 transition-all hover:shadow-2xl hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0"
             >
               <span>Mulai Buat Gambar</span>
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
@@ -176,7 +189,7 @@ export const LandingPage: React.FC = () => {
 
             <a
               href="#cara-kerja"
-              className="inline-flex items-center gap-2 px-7 py-4 rounded-full glass-panel hover:bg-white text-[#0F172A] font-bold text-base transition-all hover:border-[#1E40AF]"
+              className="inline-flex items-center gap-2 px-7 py-4 rounded-full glass-panel hover:bg-white text-[#0F172A] font-bold text-base transition-all hover:border-[#203B5D]"
             >
               Lihat Cara Kerja
             </a>
@@ -198,7 +211,7 @@ export const LandingPage: React.FC = () => {
           {/* Kiri: Giant Editorial Typography & Mission Statement */}
           <div className="lg:col-span-5 space-y-6">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0F172A] tracking-tight leading-tight whitespace-nowrap">
-              Cara <span className="text-[#1E40AF]">Kerja</span>
+              Cara <span className="text-[#203B5D]">Kerja</span>
             </h2>
 
             <p className="text-base text-[#475569] leading-relaxed">
@@ -263,27 +276,7 @@ export const LandingPage: React.FC = () => {
           SECTION 3 — KEMUDAHAN LAYANAN (FEATURE SECTION)
           Gaya: Frosted Glassmorphism & Floating Glass Orbs dengan Kartu Navy Royal Blue
       ═══════════════════════════════════════════════════════════════════ */}
-      <section id="layanan" className="relative bg-gradient-to-b from-[#EFF6FF]/80 via-[#F8FAFC] to-[#EFF6FF]/60 py-24 sm:py-28 px-6 overflow-hidden border-y border-blue-100/80">
-        {/* Latar Belakang Kanvas Dot Matrix Halus */}
-        <div
-          className="absolute inset-0 opacity-35 pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(#93C5FD 1.2px, transparent 1.2px)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-
-        {/* Ambient Glowing Royal/Electric Blue Light Orbs */}
-        <div className="absolute -top-12 left-[8%] w-96 h-96 rounded-full bg-[#3B82F6]/20 blur-3xl animate-pulse-glow pointer-events-none" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-[#2563EB]/12 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 right-[8%] w-96 h-96 rounded-full bg-sky-400/20 blur-3xl animate-float-slow pointer-events-none" />
-
-        {/* Floating Cobalt Frosted Glass Orbs (Kaca Biru Transparan Halus) */}
-        <div className="absolute top-14 left-6 sm:left-16 w-28 h-28 rounded-3xl glass-panel-cobalt rotate-12 opacity-60 animate-float-slow pointer-events-none hidden md:block" />
-        <div className="absolute top-24 right-8 sm:right-20 w-24 h-24 rounded-full glass-panel-cobalt opacity-65 animate-float-reverse pointer-events-none hidden md:block" />
-        <div className="absolute bottom-14 left-12 w-20 h-20 rounded-2xl glass-panel-cobalt -rotate-12 opacity-55 animate-float-reverse pointer-events-none hidden lg:block" />
-        <div className="absolute bottom-20 right-14 w-32 h-32 rounded-3xl glass-panel-cobalt rotate-6 opacity-50 animate-float-slow pointer-events-none hidden lg:block" />
-
+      <section id="layanan" className="relative bg-[#F8FAFC] py-24 sm:py-28 px-6 overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10">
           {/* Header Bagian (Tengah) */}
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
@@ -303,52 +296,19 @@ export const LandingPage: React.FC = () => {
             {/* Kartu 1: Pilihan Template Siap Pakai (Deep Navy Tua dengan Aksen Shape) */}
             <div className="bg-gradient-to-b from-[#132247] to-[#1E3A8A] rounded-3xl border border-blue-400/25 hover:border-white/60 p-6 sm:p-7 shadow-2xl shadow-blue-950/20 hover:shadow-2xl hover:shadow-blue-900/35 hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden">
               
-              {/* Latar Belakang Dekorasi Shape Vektor Fluida & Geometri */}
-              <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                {/* Wavy Blob Shape */}
-                <svg
-                  className="absolute -bottom-10 -right-10 w-48 h-48 text-sky-400/15 group-hover:scale-110 transition-transform duration-700"
-                  viewBox="0 0 200 200"
-                  fill="currentColor"
-                >
-                  <path d="M44.7,-76.4C58.8,-69.2,71.8,-59.1,79.6,-45.8C87.4,-32.6,90,-16.3,88.5,-0.9C86.9,14.6,81.2,29.1,72.6,41.9C64,54.7,52.5,65.7,39.1,72.4C25.7,79.1,10.3,81.5,-4.7,79.7C-19.7,77.9,-34.3,71.9,-46.9,63.1C-59.5,54.3,-70.1,42.7,-76.8,29C-83.6,15.3,-86.6,-0.5,-83.8,-15.4C-81,-30.3,-72.4,-44.3,-60.7,-52.7C-49,-61.1,-34.2,-63.9,-20.1,-71.1C-6,-78.3,7.4,-89.9,22.1,-89.6C36.8,-89.3,52.8,-77.1,44.7,-76.4Z" transform="translate(100 100)" />
-                </svg>
-
-                {/* Kluster Segitiga Geometris di Sudut */}
-                <div className="absolute top-4 right-5 flex items-center gap-1.5 opacity-35">
-                  <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-sky-300" />
-                  <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-sky-300" />
-                  <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-sky-300" />
-                </div>
-
-                {/* Pendaran Aksen Halus */}
-                <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-blue-400/15 blur-xl pointer-events-none" />
-              </div>
-
               {/* Visual Header Mockup */}
-              <div className="relative rounded-2xl overflow-hidden border border-white/20 bg-white aspect-[16/10] mb-5 shadow-lg shadow-black/25 group/thumb z-10">
-                <img
-                  src="/features/feature-laptop-gallery.webp"
-                  alt="Pilihan Template Siap Pakai di Layar Laptop"
-                  className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500"
-                />
-                {/* Floating Pill Badge */}
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white text-xs font-black text-[#1E40AF] shadow-sm">
-                    <LayoutTemplate className="w-3.5 h-3.5 text-[#1E40AF]" />
-                    <span>Template Desain</span>
-                  </span>
-                </div>
+              <div className="relative aspect-[16/10] mb-5 flex items-center justify-center overflow-hidden z-10">
+                <img src="/features/feature-galeri.png" alt="Ilustrasi galeri template" className="w-full h-full object-contain" />
               </div>
 
               {/* Judul & Deskripsi */}
               <div className="relative z-10">
                 <h3 className="text-lg sm:text-xl font-bold text-white leading-snug mb-2">
-                  Pilihan Template Siap Pakai
+                  Galeri Template Siap Pakai
                 </h3>
 
-                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-normal text-justify">
-                  Tersedia beragam susunan poster untuk jualan makanan, produk kerajinan, hingga pengumuman warga. Tinggal tunjuk yang disukai tanpa harus menata dari awal.
+                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-normal text-left">
+                  Pilih contoh poster UMKM yang sudah jadi untuk jualan makanan, kerajinan, hingga pengumuman warga, lalu tinggal isi teks dan detail produk Anda.
                 </p>
               </div>
             </div>
@@ -356,52 +316,19 @@ export const LandingPage: React.FC = () => {
             {/* Kartu 2: Penyesuaian Foto Praktis (Deep Navy Tua dengan Aksen Shape) */}
             <div className="bg-gradient-to-b from-[#132247] to-[#1E3A8A] rounded-3xl border border-blue-400/25 hover:border-white/60 p-6 sm:p-7 shadow-2xl shadow-blue-950/20 hover:shadow-2xl hover:shadow-blue-900/35 hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden">
               
-              {/* Latar Belakang Dekorasi Shape Vektor Fluida & Geometri */}
-              <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                {/* Wavy Blob Shape */}
-                <svg
-                  className="absolute -bottom-10 -right-10 w-48 h-48 text-sky-400/15 group-hover:scale-110 transition-transform duration-700"
-                  viewBox="0 0 200 200"
-                  fill="currentColor"
-                >
-                  <path d="M38.1,-63.9C49.9,-58.4,60.2,-48.9,67.8,-37.2C75.4,-25.6,80.3,-11.8,79.6,1.9C78.9,15.6,72.6,29.2,64,40.9C55.4,52.6,44.5,62.4,32,68.2C19.5,74,-4.6,75.8,-21.8,70.6C-39,65.4,-49.3,53.2,-57.8,40.1C-66.3,27,-73,13,-73.4,-1.2C-73.8,-15.4,-67.9,-29.8,-58.6,-40.8C-49.3,-51.8,-36.6,-59.4,-23.6,-64.1C-10.6,-68.8,2.7,-70.6,15.2,-69.4C27.7,-68.2,39.4,-64,38.1,-63.9Z" transform="translate(100 100)" />
-                </svg>
-
-                {/* Kluster Segitiga Geometris di Sudut */}
-                <div className="absolute top-4 right-5 flex items-center gap-1.5 opacity-35">
-                  <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-sky-300" />
-                  <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-sky-300" />
-                  <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-sky-300" />
-                </div>
-
-                {/* Pendaran Aksen Halus */}
-                <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-blue-400/15 blur-xl pointer-events-none" />
-              </div>
-
               {/* Visual Header Mockup */}
-              <div className="relative rounded-2xl overflow-hidden border border-white/20 bg-white aspect-[16/10] mb-5 shadow-lg shadow-black/25 group/thumb z-10">
-                <img
-                  src="/posters/poster-keripik.webp"
-                  alt="Foto Keripik Produk UMKM Profesional"
-                  className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500"
-                />
-                {/* Floating Pill Badge */}
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white text-xs font-black text-[#EA580C] shadow-sm">
-                    <Camera className="w-3.5 h-3.5 text-[#EA580C]" />
-                    <span>Kamera HP</span>
-                  </span>
-                </div>
+              <div className="relative aspect-[16/10] mb-5 flex items-center justify-center overflow-hidden z-10">
+                <img src="/features/feature-studio.png" alt="Ilustrasi studio generator" className="w-full h-full object-contain" />
               </div>
 
               {/* Judul & Deskripsi */}
               <div className="relative z-10">
                 <h3 className="text-lg sm:text-xl font-bold text-white leading-snug mb-2">
-                  Penyesuaian Foto Praktis
+                  Buat Gambar di Studio
                 </h3>
 
-                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-normal text-justify">
-                  Cukup ambil foto produk lewat kamera HP biasa. Komposisi dan pencahayaannya otomatis diselaraskan agar dagangan tampil rapi dan menggugah selera.
+                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-normal text-left">
+                  Pilih template atau tulis deskripsi produk, lalu sistem membuat visual promosi lengkap dengan teks yang tertata otomatis. Punya foto HP bisa jadi acuan, tanpa foto pun bisa.
                 </p>
               </div>
             </div>
@@ -409,52 +336,19 @@ export const LandingPage: React.FC = () => {
             {/* Kartu 3: Akses Mudah (Deep Navy Tua dengan Aksen Shape) */}
             <div className="bg-gradient-to-b from-[#132247] to-[#1E3A8A] rounded-3xl border border-blue-400/25 hover:border-white/60 p-6 sm:p-7 shadow-2xl shadow-blue-950/20 hover:shadow-2xl hover:shadow-blue-900/35 hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden">
               
-              {/* Latar Belakang Dekorasi Shape Vektor Fluida & Geometri */}
-              <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                {/* Wavy Blob Shape */}
-                <svg
-                  className="absolute -bottom-10 -right-10 w-48 h-48 text-sky-400/15 group-hover:scale-110 transition-transform duration-700"
-                  viewBox="0 0 200 200"
-                  fill="currentColor"
-                >
-                  <path d="M44.7,-76.4C58.8,-69.2,71.8,-59.1,79.6,-45.8C87.4,-32.6,90,-16.3,88.5,-0.9C86.9,14.6,81.2,29.1,72.6,41.9C64,54.7,52.5,65.7,39.1,72.4C25.7,79.1,10.3,81.5,-4.7,79.7C-19.7,77.9,-34.3,71.9,-46.9,63.1C-59.5,54.3,-70.1,42.7,-76.8,29C-83.6,15.3,-86.6,-0.5,-83.8,-15.4C-81,-30.3,-72.4,-44.3,-60.7,-52.7C-49,-61.1,-34.2,-63.9,-20.1,-71.1C-6,-78.3,7.4,-89.9,22.1,-89.6C36.8,-89.3,52.8,-77.1,44.7,-76.4Z" transform="translate(100 100)" />
-                </svg>
-
-                {/* Kluster Segitiga Geometris di Sudut */}
-                <div className="absolute top-4 right-5 flex items-center gap-1.5 opacity-35">
-                  <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-sky-300" />
-                  <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-sky-300" />
-                  <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-sky-300" />
-                </div>
-
-                {/* Pendaran Aksen Halus */}
-                <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-blue-400/15 blur-xl pointer-events-none" />
-              </div>
-
               {/* Visual Header Mockup */}
-              <div className="relative rounded-2xl overflow-hidden border border-white/20 bg-white aspect-[16/10] mb-5 shadow-lg shadow-black/25 group/thumb z-10">
-                <img
-                  src="/features/feature-browser.webp"
-                  alt="Akses Mudah Langsung di Browser"
-                  className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500"
-                />
-                {/* Floating Pill Badge */}
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white text-xs font-black text-[#0284C7] shadow-sm">
-                    <Globe className="w-3.5 h-3.5 text-[#0284C7]" />
-                    <span>Web Browser</span>
-                  </span>
-                </div>
+              <div className="relative aspect-[16/10] mb-5 flex items-center justify-center overflow-hidden z-10">
+                <img src="/features/feature-advisor.png" alt="Ilustrasi perapi prompt" className="w-full h-full object-contain" />
               </div>
 
               {/* Judul & Deskripsi */}
               <div className="relative z-10">
                 <h3 className="text-lg sm:text-xl font-bold text-white leading-snug mb-2">
-                  Akses Mudah
+                  Perapi Prompt &amp; Panduan
                 </h3>
 
-                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-normal text-justify">
-                  Langsung dibuka melalui peramban di HP maupun laptop tanpa perlu pasang aplikasi tambahan. Bebas digunakan kapan saja tanpa biaya langganan.
+                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-normal text-left">
+                  Panduan dan simulator perapi prompt membantu Anda menyusun deskripsi yang ringkas dan tajam, supaya hasil gambar lebih sesuai keinginan.
                 </p>
               </div>
             </div>
@@ -472,7 +366,7 @@ export const LandingPage: React.FC = () => {
           {/* Header */}
           <div className="text-center max-w-2xl mx-auto mb-10 space-y-3">
             <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#0F172A] tracking-tight leading-[1.05]">
-              Template <span className="text-[#1E40AF]">Gambar</span>
+              Template <span className="text-[#203B5D]">Gambar</span>
             </h2>
             <p className="text-sm sm:text-base text-[#475569]">
               Pilih template gambar yang sesuai dengan kegiatan warga dan usaha Anda. Foto dan teks otomatis tertata rapi siap cetak.
@@ -489,7 +383,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollCards('left')}
-                className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-[#EFF6FF] hover:border-[#1E40AF] hover:text-[#1E40AF] flex items-center justify-center shadow-xs transition-all active:scale-95"
+                className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-[#EFF6FF] hover:border-[#203B5D] hover:text-[#203B5D] flex items-center justify-center shadow-xs transition-all active:scale-95"
                 title="Geser ke kiri"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -497,7 +391,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollCards('right')}
-                className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-[#EFF6FF] hover:border-[#1E40AF] hover:text-[#1E40AF] flex items-center justify-center shadow-xs transition-all active:scale-95"
+                className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-[#EFF6FF] hover:border-[#203B5D] hover:text-[#203B5D] flex items-center justify-center shadow-xs transition-all active:scale-95"
                 title="Geser ke kanan"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -532,7 +426,7 @@ export const LandingPage: React.FC = () => {
                       <ImageIcon className="w-3.5 h-3.5 text-slate-500" />
                       <span>Image</span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#EFF6FF]/95 backdrop-blur-md text-[11px] font-bold text-[#1E40AF] shadow-xs">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#EFF6FF]/95 backdrop-blur-md text-[11px] font-bold text-[#203B5D] shadow-xs">
                       <Sparkles className="w-3.5 h-3.5 text-[#0284C7]" />
                       <span>{tpl.modelBadge}</span>
                     </span>
@@ -542,7 +436,7 @@ export const LandingPage: React.FC = () => {
                 {/* Card Content (Clean Modern Typography) */}
                 <div className="px-1.5 pt-3.5 pb-1 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="font-sans text-[16px] sm:text-[17px] font-bold text-[#1E40AF] leading-snug line-clamp-2">
+                    <h3 className="font-sans text-[16px] sm:text-[17px] font-bold text-[#203B5D] leading-snug line-clamp-2">
                       {tpl.title}
                     </h3>
                     <p className="text-[12px] sm:text-[13px] text-slate-500 leading-relaxed line-clamp-3 mt-1.5 font-normal">
@@ -561,10 +455,10 @@ export const LandingPage: React.FC = () => {
                             announceCopied(`Prompt "${tpl.title}" berhasil disalin!`);
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 text-[#1E40AF] hover:text-[#1E3A8A] transition-colors font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-[#203B5D] hover:text-[#1E3A8A] transition-colors font-bold cursor-pointer"
                         title="Salin deskripsi prompt"
                       >
-                        <Copy className="w-3.5 h-3.5 text-[#1E40AF]" />
+                        <Copy className="w-3.5 h-3.5 text-[#203B5D]" />
                         <span>Copy</span>
                       </button>
 
@@ -576,10 +470,10 @@ export const LandingPage: React.FC = () => {
                             announceCopied('Tautan berhasil disalin!');
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#1E40AF] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#203B5D] transition-colors cursor-pointer"
                         title="Bagikan tautan template"
                       >
-                        <Share2 className="w-3.5 h-3.5 text-slate-400 hover:text-[#1E40AF]" />
+                        <Share2 className="w-3.5 h-3.5 text-slate-400 hover:text-[#203B5D]" />
                         <span>Share</span>
                       </button>
                     </div>
@@ -596,7 +490,7 @@ export const LandingPage: React.FC = () => {
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="faq" className="relative bg-gradient-to-b from-[#F8FAFC] via-[#EFF6FF]/60 to-[#F8FAFC] py-24 sm:py-28 px-6 overflow-hidden border-t border-slate-100">
         {/* Ambient Soft Blue Orbs */}
-        <div className="absolute -top-20 -left-20 w-96 h-96 rounded-full bg-[#3B82F6]/10 blur-3xl pointer-events-none" />
+        <div className="absolute -top-20 -left-20 w-96 h-96 rounded-full bg-[#203B5D]/10 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-20 -right-20 w-96 h-96 rounded-full bg-[#1E3A8A]/10 blur-3xl pointer-events-none" />
 
         <div className="max-w-4xl mx-auto relative z-10 space-y-10">
@@ -625,7 +519,7 @@ export const LandingPage: React.FC = () => {
                   className={`w-full text-left rounded-2xl p-5 sm:p-6 flex items-start justify-between gap-4 transition-all duration-300 cursor-pointer ${
                     isOpen
                       ? 'bg-gradient-to-r from-[#132247] to-[#1E3A8A] text-white shadow-xl shadow-blue-950/20 border border-blue-400/30'
-                      : 'glass-panel hover:bg-white text-[#0F172A] border border-slate-200/90 hover:border-[#2563EB]/40 hover:shadow-md'
+                      : 'glass-panel hover:bg-white text-[#0F172A] border border-slate-200/90 hover:border-[#203B5D]/40 hover:shadow-md'
                   }`}
                 >
                   <div className="flex items-start gap-4 flex-1">
@@ -669,35 +563,22 @@ export const LandingPage: React.FC = () => {
           SECTION 6 — CTA BANNER
           Ciri Khas: "Cinematic Dark Horizon with 3D Giant Watermark & Glowing Portal"
       ═══════════════════════════════════════════════════════════════════ */}
-      <section className="relative bg-[#0F172A] py-32 px-6 overflow-hidden text-center">
-        {/* Giant 3D Watermark behind content */}
-        <div
-          className="absolute inset-0 flex items-center justify-center select-none pointer-events-none"
-          aria-hidden="true"
-        >
-          <span className="text-[9rem] sm:text-[15rem] font-black text-white/[0.035] tracking-tighter whitespace-nowrap">
-            SUKAMENAK
-          </span>
-        </div>
-
-        {/* Ambient Glowing Portal Light */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-gradient-to-r from-[#1E40AF]/25 to-[#0284C7]/20 blur-3xl pointer-events-none animate-pulse-glow" />
-
+      <section className="relative bg-[#F8FAFC] py-32 px-6 overflow-hidden text-center">
         <div className="relative z-10 max-w-3xl mx-auto space-y-8">
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight uppercase">
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0F172A] leading-tight tracking-tight uppercase">
             TEMUKAN INSPIRASI
             <br />
-            <span className="text-[#60A5FA]">PROMPT DI SINI</span>
+            <span className="text-[#203B5D]">PROMPT DI SINI</span>
           </h2>
 
-          <p className="text-base sm:text-lg text-slate-300 max-w-xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-[#475569] max-w-xl mx-auto leading-relaxed">
             Tersedia banyak contoh prompt siap pakai untuk produk UMKM, kerajinan, hingga poster jualan.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-4 pt-2">
             <Link
               to="/creator/gallery"
-              className="inline-flex items-center gap-3 px-10 py-5 rounded-full bg-[#1E40AF] hover:bg-[#2563EB] text-white font-black text-lg shadow-2xl shadow-blue-500/30 transition-all hover:scale-105 active:scale-100"
+              className="inline-flex items-center gap-3 px-10 py-5 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white font-black text-lg shadow-2xl shadow-blue-500/30 transition-all hover:scale-105 active:scale-100"
             >
               <span>Mulai Sekarang</span>
               <ArrowRight className="w-5 h-5" />

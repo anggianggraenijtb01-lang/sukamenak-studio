@@ -32,7 +32,7 @@ export const RemarksField: React.FC<RemarksFieldProps> = ({ value, onChange, err
       aria-invalid={error ? true : undefined}
       onChange={(e) => onChange(e.target.value)}
       placeholder="Contoh: kangkung segar berdaun panjang, diikat kecil dalam keranjang bambu, cahaya pagi"
-      className="w-full p-3.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs text-[#0F172A] leading-relaxed resize-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] transition-all disabled:opacity-60"
+      className="w-full p-3.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs text-[#0F172A] leading-relaxed resize-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#203B5D] focus:border-[#203B5D] transition-all disabled:opacity-60"
     />
     <p className="mt-1 text-xs text-slate-600">Sebutkan nama objek, bentuk, warna, dan detail yang tidak boleh berubah.</p>
     <FieldError message={error} />

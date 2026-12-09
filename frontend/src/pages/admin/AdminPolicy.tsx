@@ -121,7 +121,7 @@ const PolicyForm: React.FC<{ policy: ContentPolicy; onSaved: (p: ContentPolicy) 
       {/* 3 Kartu ringkasan */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="bg-gradient-to-br from-blue-50/80 via-white to-blue-50/30 rounded-3xl border-2 border-[#BFDBFE] p-5 shadow-xs">
-          <span className="text-[10px] font-black uppercase tracking-wider text-[#2563EB] block">Filter Kata Terlarang</span>
+          <span className="text-[10px] font-black uppercase tracking-wider text-[#203B5D] block">Filter Kata Terlarang</span>
           <div className="text-3xl font-black text-[#0F172A] mt-2">
             {terms.length} <span className="text-xs font-semibold text-slate-500">Istilah</span>
           </div>
@@ -150,9 +150,9 @@ const PolicyForm: React.FC<{ policy: ContentPolicy; onSaved: (p: ContentPolicy) 
               {LEVELS.map((l) => (
                 <label
                   key={l.id}
-                  className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ${level === l.id ? 'bg-[#EFF6FF] border-[#2563EB] ring-1 ring-blue-500/20' : 'bg-[#F8FAFC] border-slate-200 hover:border-slate-300'}`}
+                  className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ${level === l.id ? 'bg-[#EFF6FF] border-[#203B5D] ring-1 ring-[#203B5D]/20' : 'bg-[#F8FAFC] border-slate-200 hover:border-slate-300'}`}
                 >
-                  <input type="radio" name="moderation" value={l.id} checked={level === l.id} onChange={() => setLevel(l.id)} disabled={pending} className="mt-0.5 accent-[#2563EB]" />
+                  <input type="radio" name="moderation" value={l.id} checked={level === l.id} onChange={() => setLevel(l.id)} disabled={pending} className="mt-0.5 accent-[#203B5D]" />
                   <span>
                     <span className="block text-xs font-bold text-[#0F172A]">{l.title}</span>
                     <span className="block text-xs text-slate-600 leading-relaxed">{l.desc}</span>
@@ -207,7 +207,7 @@ const PolicyForm: React.FC<{ policy: ContentPolicy; onSaved: (p: ContentPolicy) 
                 className={inputCls}
               />
             </div>
-            <button type="button" onClick={addTerms} disabled={pending} className="px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-60">
+            <button type="button" onClick={addTerms} disabled={pending} className="px-5 py-2.5 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-60">
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Tambah</span>
             </button>
@@ -270,12 +270,12 @@ export const AdminPolicy: React.FC = () => {
         icon={<FileCheck className="w-6 h-6" />}
         title={
           <>
-            Content <span className="text-[#2563EB]">Policy</span> &amp; Sensor Moderasi
+            Content <span className="text-[#203B5D]">Policy</span> &amp; Sensor Moderasi
           </>
         }
         description="Atur istilah terlarang, tingkat moderasi, dan disclaimer per kategori. Perubahan berlaku pada permintaan generasi berikutnya."
         actions={
-          <span className="px-3 py-1 rounded-full bg-white border border-[#BFDBFE] text-[11px] font-bold text-[#1E40AF] inline-flex items-center gap-1.5">
+          <span className="px-3 py-1 rounded-full bg-white border border-[#BFDBFE] text-[11px] font-bold text-[#203B5D] inline-flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
             Istilah yang cocok tidak pernah dikutip ke pengguna
           </span>

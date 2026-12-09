@@ -22,7 +22,7 @@ export function validateAvatarFile(file: Pick<File, 'type' | 'size'>): string | 
 }
 
 const inputClass =
-  'w-full px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] transition-all disabled:opacity-60';
+  'w-full px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#203B5D] focus:border-[#203B5D] transition-all disabled:opacity-60';
 
 const byteLength = (s: string) => new TextEncoder().encode(s).length;
 
@@ -45,7 +45,7 @@ const NoticeBox: React.FC<{ notice: Notice }> = ({ notice }) =>
     <div
       role={notice.tone === 'error' ? 'alert' : 'status'}
       className={`p-3.5 rounded-2xl text-xs font-bold flex items-start gap-2 border ${
-        notice.tone === 'error' ? 'bg-orange-50 border-orange-200 text-[#EA580C]' : 'bg-blue-50 border-blue-200 text-[#2563EB]'
+        notice.tone === 'error' ? 'bg-orange-50 border-orange-200 text-[#EA580C]' : 'bg-blue-50 border-blue-200 text-[#203B5D]'
       }`}
     >
       {notice.tone === 'error' ? <AlertTriangle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
@@ -232,12 +232,12 @@ export const ProfilePage: React.FC = () => {
         <div className="lg:col-span-4 bg-white rounded-3xl border border-[#CBD5E1] p-6 sm:p-7 text-center space-y-5 shadow-sm">
           <div className="space-y-3">
             <div className="relative w-28 h-28 mx-auto">
-              <div className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-[#2563EB] via-sky-400 to-[#1E40AF] opacity-80" aria-hidden="true" />
+              <div className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-[#203B5D] via-sky-400 to-[#203B5D] opacity-80" aria-hidden="true" />
               <UserAvatar
                 name={user?.name}
                 avatarUrl={avatarUrl}
                 alt={user?.name ? `Foto profil ${user.name}` : 'Foto profil'}
-                className="w-28 h-28 rounded-full bg-[#EFF6FF] border-4 border-white text-[#2563EB] text-4xl shadow-lg shadow-blue-500/20"
+                className="w-28 h-28 rounded-full bg-[#EFF6FF] border-4 border-white text-[#203B5D] text-4xl shadow-lg shadow-blue-500/20"
               >
                 {avatarBusy && (
                   <div className="absolute inset-0 bg-slate-900/45 flex items-center justify-center" data-testid="avatar-busy">
@@ -252,7 +252,7 @@ export const ProfilePage: React.FC = () => {
                 aria-hidden="true"
                 tabIndex={-1}
                 title="Ganti foto"
-                className="absolute bottom-0.5 right-0.5 w-9 h-9 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] border-[3px] border-white text-white flex items-center justify-center shadow-md shadow-blue-500/30 transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-none"
+                className="absolute bottom-0.5 right-0.5 w-9 h-9 rounded-full bg-[#203B5D] hover:bg-[#16304F] border-[3px] border-white text-white flex items-center justify-center shadow-md shadow-blue-500/30 transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-none"
               >
                 <Camera className="w-4 h-4" />
               </button>
@@ -272,7 +272,7 @@ export const ProfilePage: React.FC = () => {
                 type="button"
                 onClick={() => fileInput.current?.click()}
                 disabled={avatarBusy !== null}
-                className="px-4 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-60 disabled:pointer-events-none"
+                className="px-4 py-2 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white text-[11px] font-black flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-60 disabled:pointer-events-none"
               >
                 {avatarBusy === 'upload' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
                 <span>{avatarBusy === 'upload' ? 'Mengunggah...' : 'Ganti Foto'}</span>
@@ -305,14 +305,14 @@ export const ProfilePage: React.FC = () => {
           <div className="pt-4 border-t border-slate-100 text-left space-y-3 text-xs">
             <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-1">
               <span className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1">
-                <Mail className="w-3 h-3 text-[#2563EB]" />
+                <Mail className="w-3 h-3 text-[#203B5D]" />
                 Alamat Email
               </span>
               <span className="font-semibold text-[#0F172A] block break-all">{user?.email ?? '...'}</span>
             </div>
             <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-1">
               <span className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-[#2563EB]" />
+                <ShieldCheck className="w-3 h-3 text-[#203B5D]" />
                 Kuota Hari Ini
               </span>
               <span className="font-semibold text-[#0F172A] block">
@@ -346,7 +346,7 @@ export const ProfilePage: React.FC = () => {
             <form onSubmit={handleSaveName} noValidate className="space-y-4">
               <div>
                 <label htmlFor="profile-input-name" className="block text-xs font-bold text-[#0F172A] mb-1.5 flex items-center gap-1.5">
-                  <Store className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <Store className="w-3.5 h-3.5 text-[#203B5D]" />
                   Nama
                 </label>
                 <input
@@ -366,7 +366,7 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={nameBusy || shownName.trim() === (user?.name ?? '')}
-                className="w-full sm:w-auto px-8 py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-60 disabled:pointer-events-none"
+                className="w-full sm:w-auto px-8 py-3 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-60 disabled:pointer-events-none"
               >
                 {nameBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 <span>Simpan Nama</span>
@@ -392,7 +392,7 @@ export const ProfilePage: React.FC = () => {
               ).map(([id, label, value, setter, autoComplete, field]) => (
                 <div key={id}>
                   <label htmlFor={id} className="block text-xs font-bold text-[#0F172A] mb-1.5 flex items-center gap-1.5">
-                    <KeyRound className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <KeyRound className="w-3.5 h-3.5 text-[#203B5D]" />
                     {label}
                   </label>
                   <input
@@ -413,7 +413,7 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={pwBusy}
-                className="w-full sm:w-auto px-8 py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-60 disabled:pointer-events-none"
+                className="w-full sm:w-auto px-8 py-3 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all cursor-pointer hover:shadow-lg disabled:opacity-60 disabled:pointer-events-none"
               >
                 {pwBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
                 <span>Ganti Kata Sandi</span>
@@ -429,7 +429,7 @@ export const ProfilePage: React.FC = () => {
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 Anda berhak mengakses dan membawa data Anda. Pelajari apa yang kami simpan di{' '}
-                <Link to="/privasi" className="font-bold text-[#2563EB] hover:underline">
+                <Link to="/privasi" className="font-bold text-[#203B5D] hover:underline">
                   Kebijakan Privasi
                 </Link>
                 .
@@ -440,7 +440,7 @@ export const ProfilePage: React.FC = () => {
               type="button"
               onClick={() => void handleExport()}
               disabled={exportBusy}
-              className="px-6 py-3 rounded-full bg-white border border-[#CBD5E1] hover:border-[#2563EB] text-[#2563EB] font-black text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+              className="px-6 py-3 rounded-full bg-white border border-[#CBD5E1] hover:border-[#203B5D] text-[#203B5D] font-black text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
             >
               {exportBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
               <span>Unduh Data Saya (JSON)</span>
