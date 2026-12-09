@@ -64,6 +64,24 @@ const openAdvanced = () => fireEvent.click(screen.getByRole('button', { name: /P
 const briefField = () => screen.getByLabelText(/Produk atau acara apa yang ingin ditampilkan/);
 
 describe('PromptGenerator', () => {
+  it('shows generated prompts from account history in a separate tab', async () => {
+    const saved = { id: 'p1', title: 'Gambar · keripik tempe', body: 'Prompt tersimpan untuk keripik tempe.', source: 'generated', created_at: '2026-12-09T00:00:00Z', updated_at: '2026-12-09T00:00:00Z' };
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/prompts/generate')) return res(200, { status: 'success', message: 'ok', data: { ...imageAnswer, saved_prompt_id: 'p1' } });
+      if (url.includes('/prompts?')) return res(200, { status: 'success', message: 'ok', data: [saved], meta: { page: 1, limit: 10, total: 1, total_pages: 1 } });
+      throw new Error(`Unexpected request: ${url} ${init?.method}`);
+    }));
+    renderPage();
+    fireEvent.change(briefField(), { target: { value: 'keripik tempe renyah' } });
+    fireEvent.click(screen.getByRole('button', { name: /Buat Prompt$/ }));
+    await screen.findByText(/Komposisi 9:16 iklan produk/);
+    fireEvent.click(screen.getByRole('tab', { name: 'Riwayat Prompt' }));
+    expect(await screen.findByText('Gambar · keripik tempe')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Lihat prompt' }));
+    expect(screen.getAllByText('Prompt tersimpan untuk keripik tempe.')).toHaveLength(2);
+  });
+
   it('keeps the button disabled until the brief has something in it', () => {
     stubFetch();
     renderPage();

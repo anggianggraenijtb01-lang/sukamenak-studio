@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Camera,
   Check,
   Copy,
@@ -87,7 +86,7 @@ const SMARTPHONE_HACKS = [
 ];
 
 const Banner: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
-  <div className="bg-gradient-to-r from-blue-50/90 via-[#EFF6FF] to-sky-50/60 rounded-3xl border border-[#BFDBFE] p-6 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div className="feature-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
       <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
         Panduan Visual
@@ -179,18 +178,15 @@ const TutorialListView: React.FC = () => {
                   data-testid="tutorial-card"
                   className="education-list-item"
                 >
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-black uppercase text-[#203B5D]">{LEVEL_LABELS[t.level]}</span>
-                      <div className="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center text-[#203B5D]">
-                        <BookOpen className="w-4 h-4" />
-                      </div>
+                      <span className="text-xs font-semibold text-[#526478]">{LEVEL_LABELS[t.level]}</span>
                     </div>
-                    <h3 className="text-sm sm:text-base font-black text-[#203B5D] group-hover:text-[#203B5D] transition-colors">{t.title}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed font-normal">{t.summary}</p>
+                    <h3>{t.title}</h3>
+                    <p className="line-clamp-2">{t.summary}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#203B5D]">
-                    <span>Baca artikel</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#203B5D]">
+                    <span>Baca</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </span>
                 </Link>
@@ -323,7 +319,7 @@ const TutorialDetailView: React.FC<{ slug: string }> = ({ slug }) => {
         <ErrorBlock error={query.error} onRetry={() => void query.refetch()} title="Tutorial tidak dapat dimuat" />
       ) : tutorial ? (
         <>
-          <div className="bg-gradient-to-r from-blue-50/90 via-[#EFF6FF] to-sky-50/60 rounded-3xl border border-[#BFDBFE] p-6 sm:p-7 shadow-xs space-y-2">
+          <div className="feature-header space-y-2">
             <span className="px-3 py-1 rounded-full bg-white border border-[#BFDBFE] text-[10px] font-black uppercase text-[#203B5D]">{LEVEL_LABELS[tutorial.level]}</span>
             <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">{tutorial.title}</h1>
             <p className="text-xs sm:text-sm text-[#475569] font-normal leading-relaxed">{tutorial.summary}</p>

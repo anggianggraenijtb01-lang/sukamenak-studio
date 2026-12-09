@@ -38,11 +38,11 @@ export const toUserPromptDTO = (r: UserPromptRow) => ({
 
 const PROMPT_COLUMNS = 'id, title, body, source, created_at, updated_at';
 
-export async function listUserPrompts(userId: string, page: number, limit: number) {
-  const total = (await queryOne<{ n: number }>('SELECT count(*) AS n FROM user_prompts WHERE user_id = $1', [userId]))?.n ?? 0;
+export async function listUserPrompts(userId: string, page: number, limit: number, source?: 'manual' | 'imported' | 'generated') {
+  const total = (await queryOne<{ n: number }>('SELECT count(*) AS n FROM user_prompts WHERE user_id = $1 AND ($2::text IS NULL OR source = $2)', [userId, source ?? null]))?.n ?? 0;
   const rows = await query<UserPromptRow>(
-    `SELECT ${PROMPT_COLUMNS} FROM user_prompts WHERE user_id = $1 ORDER BY updated_at DESC LIMIT $2 OFFSET $3`,
-    [userId, limit, (page - 1) * limit],
+    `SELECT ${PROMPT_COLUMNS} FROM user_prompts WHERE user_id = $1 AND ($2::text IS NULL OR source = $2) ORDER BY updated_at DESC LIMIT $3 OFFSET $4`,
+    [userId, source ?? null, limit, (page - 1) * limit],
   );
   return { items: rows.map(toUserPromptDTO), total };
 }
@@ -247,6 +247,17 @@ export async function generatePrompt(input: PromptGeneratorInput): Promise<Gener
     source,
     model_name: modelName,
   };
+}
+
+/** A generated result belongs to the account immediately, even if the user leaves the page before the response arrives. */
+export async function generateAndSavePrompt(userId: string, input: PromptGeneratorInput) {
+  const count = (await queryOne<{ n: number }>('SELECT count(*) AS n FROM user_prompts WHERE user_id = $1', [userId]))?.n ?? 0;
+  if (count >= MAX_SAVED_PROMPTS) throw new AppError('VALIDATION_ERROR', `Batas ${MAX_SAVED_PROMPTS} prompt tersimpan tercapai. Hapus beberapa prompt lama, lalu coba lagi.`);
+  const result = await generatePrompt(input);
+  const label = { video: 'Video', image: 'Gambar', social: 'Caption', copy: 'Teks iklan' }[input.kind];
+  const title = `${label} · ${input.brief.trim().replace(/\s+/g, ' ')}`.slice(0, 120);
+  const saved = await createUserPrompt(userId, { title, body: result.prompt, source: 'generated' });
+  return { ...result, saved_prompt_id: saved.id };
 }
 
 /**

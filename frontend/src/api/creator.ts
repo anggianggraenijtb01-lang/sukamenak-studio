@@ -28,6 +28,7 @@ import type {
   MyReferencesQuery,
   Page,
   PromptAnalysis,
+  PromptListQuery,
   PromptDeletedResponse,
   Reference,
   SavedPrompt,
@@ -46,7 +47,6 @@ import type {
   VideoPromptRequest,
   VideoPromptResult,
   UploadReferenceInput,
-  PageParams,
   VersionResponse,
 } from './types';
 
@@ -155,7 +155,7 @@ export interface KnowledgeResult {
 export const researchSubject = (query: string, signal?: AbortSignal) =>
   apiClient.post<KnowledgeResult>('/prompts/research', { query }, signal);
 
-export const listPrompts = (query?: PageParams, signal?: AbortSignal): Promise<Page<SavedPrompt>> =>
+export const listPrompts = (query?: PromptListQuery, signal?: AbortSignal): Promise<Page<SavedPrompt>> =>
   apiClient.getPage<SavedPrompt>('/prompts', query, signal);
 
 /** Max 200 saved prompts per user. */

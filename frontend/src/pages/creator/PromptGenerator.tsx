@@ -1,23 +1,14 @@
 import React, { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Copy,
   Check,
   ChevronDown,
   Loader2,
   Sparkles,
-  Info,
-  Clock,
-  MonitorPlay,
-  Languages,
-  Settings2,
-  Volume2,
-  Wand2,
-  Image as ImageIcon,
-  Megaphone,
-  PenLine,
+  Trash2,
 } from 'lucide-react';
-import { generatePrompt } from '../../api/creator';
+import { deletePrompt, generatePrompt, listPrompts } from '../../api/creator';
 import type {
   Aspect,
   ContentType,
@@ -25,22 +16,27 @@ import type {
   GeneratePromptResult,
   PromptKind,
   SocialPlatform,
+  SavedPrompt,
   VideoEnergy,
   VideoModel,
   VideoStyle,
 } from '../../api/types';
 import { getErrorMessage } from '../../api/errors';
+import { queryKeys } from '../../api/queryKeys';
+import { relativeTime } from '../../components/creator/format';
+import { ConfirmDialog } from '../../components/creator/Modal';
+import { EmptyBlock, ErrorBlock, LoadingBlock } from '../../components/creator/StateViews';
 
 /**
  * Prompt generator: no rendering happens here. A brief plus a few choices become a prompt the user can paste
  * into a video model, an image model, a social post or a short ad. The text model writes it; when no text
  * model answers, the server's deterministic builder does and the result says so.
  */
-const KINDS: { value: PromptKind; label: string; note: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { value: 'video', label: 'Video', note: 'Veo, Sora, Kling', icon: MonitorPlay },
-  { value: 'image', label: 'Gambar', note: 'text-to-image', icon: ImageIcon },
-  { value: 'social', label: 'Caption', note: 'Reels, TikTok', icon: Megaphone },
-  { value: 'copy', label: 'Teks iklan', note: 'judul + isi', icon: PenLine },
+const KINDS: { value: PromptKind; label: string }[] = [
+  { value: 'video', label: 'Video' },
+  { value: 'image', label: 'Gambar' },
+  { value: 'social', label: 'Caption' },
+  { value: 'copy', label: 'Teks iklan' },
 ];
 
 const MODELS: { value: VideoModel; label: string; note: string }[] = [
@@ -111,7 +107,7 @@ const PLATFORM_PRESET: Record<SocialPlatform, { content: ContentType; aspect: As
 const chip = (active: boolean) =>
   `px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
     active
-      ? 'bg-gradient-to-br from-[#1800ad] to-[#203B5D] text-white border-transparent shadow-sm shadow-blue-500/25'
+      ? 'bg-[#203B5D] text-white border-[#203B5D]'
       : 'bg-white text-slate-700 border-[#CBD5E1] hover:border-[#93C5FD] hover:bg-[#F8FAFC]'
   }`;
 
@@ -148,6 +144,26 @@ const ResultBlock: React.FC<{ title: string; body: string; hint?: string; mono?:
 );
 
 export const PromptGenerator: React.FC = () => {
+  const queryClient = useQueryClient();
+  const [tab, setTab] = useState<'create' | 'history'>('create');
+  const [historyPage, setHistoryPage] = useState(1);
+  const [viewing, setViewing] = useState<SavedPrompt | null>(null);
+  const [deleting, setDeleting] = useState<SavedPrompt | null>(null);
+  const historyQuery = { page: historyPage, limit: 10, source: 'generated' as const };
+  const history = useQuery({
+    queryKey: queryKeys.prompts.list(historyQuery),
+    queryFn: ({ signal }) => listPrompts(historyQuery, signal),
+    enabled: tab === 'history',
+  });
+  const removeHistory = useMutation({
+    mutationFn: (id: string) => deletePrompt(id),
+    onSuccess: () => {
+      setDeleting(null);
+      setViewing(null);
+      if (history.data?.items.length === 1 && historyPage > 1) setHistoryPage(historyPage - 1);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.prompts.all });
+    },
+  });
   const [brief, setBrief] = useState('');
   const [kind, setKind] = useState<PromptKind>('video');
   const [model, setModel] = useState<VideoModel>('veo3');
@@ -164,6 +180,7 @@ export const PromptGenerator: React.FC = () => {
 
   const mutation = useMutation<GeneratePromptResult, unknown, GeneratePromptRequest>({
     mutationFn: (body) => generatePrompt(body),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.prompts.all }),
   });
 
   const briefTooShort = brief.trim().length < 5;
@@ -191,44 +208,68 @@ export const PromptGenerator: React.FC = () => {
   const resultKind = result ? KINDS.find((k) => k.value === result.kind) : undefined;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl bg-[#203b5d] p-6 sm:p-8 text-white">
-        <div className="flex items-center gap-3">
-          <span className="grid place-items-center w-11 h-11 rounded-2xl bg-white/15 border border-white/25">
-            <Wand2 className="w-5 h-5" aria-hidden="true" />
-          </span>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight">Prompt Generator</h1>
-            <p className="text-[13px] text-blue-100 leading-relaxed">
-              Jelaskan produk atau acara Anda, lalu pilih jenis prompt. Hasilnya berupa teks yang bisa disalin ke alat AI lain.
-            </p>
-          </div>
-        </div>
+    <div className="prompt-generator-page space-y-5">
+      <div className="feature-header">
+        <h1>Prompt Generator</h1>
+        <p>Tulis ide Anda untuk mendapatkan teks yang siap dipakai di alat AI lain.</p>
       </div>
 
-      <form onSubmit={submit} className="rounded-3xl border border-[#CBD5E1] bg-white p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#CBD5E1] bg-white p-1" role="tablist" aria-label="Prompt Generator">
+        <button id="pg-create-tab" type="button" role="tab" aria-controls="pg-create-panel" aria-selected={tab === 'create'} onClick={() => setTab('create')} className={`min-h-11 rounded-lg px-4 text-sm font-semibold ${tab === 'create' ? 'bg-[#203B5D] text-white' : 'text-[#475569]'}`}>Buat Prompt</button>
+        <button id="pg-history-tab" type="button" role="tab" aria-controls="pg-history-panel" aria-selected={tab === 'history'} onClick={() => setTab('history')} className={`min-h-11 rounded-lg px-4 text-sm font-semibold ${tab === 'history' ? 'bg-[#203B5D] text-white' : 'text-[#475569]'}`}>Riwayat Prompt</button>
+      </div>
+
+      {tab === 'history' ? (
+        <section id="pg-history-panel" role="tabpanel" aria-labelledby="pg-history-tab" className="space-y-4">
+          {history.isLoading ? <LoadingBlock label="Memuat riwayat prompt..." /> : history.isError ? (
+            <ErrorBlock error={history.error} onRetry={() => void history.refetch()} title="Riwayat prompt tidak dapat dimuat" />
+          ) : !history.data?.items.length ? (
+            <EmptyBlock title="Belum ada prompt" hint="Prompt yang Anda buat akan tersimpan otomatis di sini." />
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {history.data.items.map((item) => (
+                <article key={item.id} className="min-w-0 rounded-2xl border border-[#CBD5E1] bg-white p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3"><h2 className="min-w-0 break-words text-sm font-semibold text-[#0F172A]">{item.title}</h2><span className="shrink-0 text-xs text-slate-500">{relativeTime(item.created_at)}</span></div>
+                  <p className="line-clamp-3 break-words whitespace-pre-wrap text-sm leading-relaxed text-[#526478]">{item.body}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => setViewing(item)} className="min-h-11 rounded-lg bg-[#203B5D] px-4 text-sm font-semibold text-white">Lihat prompt</button>
+                    <CopyButton value={item.body} label="Salin" />
+                    <button type="button" onClick={() => { removeHistory.reset(); setDeleting(item); }} aria-label={`Hapus ${item.title}`} className="min-h-11 min-w-11 rounded-lg border border-[#CBD5E1] text-slate-600 inline-flex items-center justify-center"><Trash2 size={17} aria-hidden="true" /></button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+          {(history.data?.meta.total_pages ?? 0) > 1 && <nav aria-label="Halaman riwayat prompt" className="flex items-center gap-3">
+            <button type="button" disabled={historyPage <= 1} onClick={() => setHistoryPage((page) => page - 1)} className="min-h-11 rounded-lg border px-4 disabled:opacity-50">Sebelumnya</button>
+            <span className="text-sm">{historyPage} / {history.data?.meta.total_pages}</span>
+            <button type="button" disabled={historyPage >= (history.data?.meta.total_pages ?? 1)} onClick={() => setHistoryPage((page) => page + 1)} className="min-h-11 rounded-lg border px-4 disabled:opacity-50">Berikutnya</button>
+          </nav>}
+          {viewing && <div className="rounded-2xl border border-[#CBD5E1] bg-white p-5 space-y-3" aria-label="Detail prompt tersimpan">
+            <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-semibold">{viewing.title}</h2><button type="button" onClick={() => setViewing(null)} className="min-h-11 px-3 text-sm">Tutup</button></div>
+            <ResultBlock title="Prompt" body={viewing.body} />
+          </div>}
+          {deleting && <ConfirmDialog title="Hapus prompt ini?" message={<>Prompt <strong>{deleting.title}</strong> akan dihapus dari riwayat.</>} confirmLabel="Hapus" danger busy={removeHistory.isPending} error={removeHistory.isError ? getErrorMessage(removeHistory.error) : null} onConfirm={() => removeHistory.mutate(deleting.id)} onCancel={() => setDeleting(null)} />}
+        </section>
+      ) : <div id="pg-create-panel" role="tabpanel" aria-labelledby="pg-create-tab" className="space-y-5">
+
+      <form onSubmit={submit} className="prompt-generator-form rounded-2xl border border-[#CBD5E1] bg-white p-5 sm:p-7 space-y-6">
         {/* 1 — what to make. Four chips, plain words, no jargon. */}
         <fieldset>
-          <legend className="text-xs font-bold text-[#0F172A] mb-2">1. Prompt ini akan dipakai untuk membuat apa?</legend>
+          <legend className="text-sm font-semibold text-[#0F172A] mb-3">1. Apa yang ingin Anda buat?</legend>
           <div className="flex flex-wrap gap-2">
             {KINDS.map((k) => {
-              const Icon = k.icon;
               return (
-                <button key={k.value} type="button" onClick={() => setKind(k.value)} className={chip(kind === k.value)} aria-pressed={kind === k.value}>
-                  <Icon className="inline w-3.5 h-3.5 mr-1" />
-                  {k.label}
-                </button>
+                <button key={k.value} type="button" onClick={() => setKind(k.value)} className={chip(kind === k.value)} aria-pressed={kind === k.value}>{k.label}</button>
               );
             })}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1.5">
-            {KINDS.find((k) => k.value === kind)?.note} — bukan hasil gambar, hanya teks prompt yang bisa disalin.
-          </p>
+          <p className="text-xs text-slate-500 mt-2">Hasilnya berupa teks, bukan gambar atau video jadi.</p>
         </fieldset>
 
         {/* 2 — the only field a beginner must fill. */}
         <div>
-          <label htmlFor="pg-brief" className="block text-xs font-bold text-[#0F172A] mb-2">
+          <label htmlFor="pg-brief" className="block text-sm font-semibold text-[#0F172A] mb-2">
             2. Produk atau acara apa yang ingin ditampilkan?
           </label>
           <textarea
@@ -240,15 +281,12 @@ export const PromptGenerator: React.FC = () => {
             placeholder="Contoh: keripik tempe renyah kemasan 250 gram, dijual di warung desa, ingin terlihat renyah saat digigit"
             className="w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus-visible:border-[#203B5D] focus-visible:ring-4 focus-visible:ring-blue-200"
           />
-          <div className="flex items-center justify-between mt-1.5">
-            <p className="text-[11px] text-slate-500">Tuliskan nama objek dengan tepat, ciri fisik, dan detail yang tidak boleh berubah.</p>
-            <span className="text-[11px] font-mono text-slate-400">{brief.length}/600</span>
-          </div>
+          <p className="text-xs text-slate-500 mt-1.5">Sebutkan nama, ciri, dan detail penting produk.</p>
         </div>
 
         {/* 3 — where it goes. One tap fills the two choices under it. */}
         <fieldset className="space-y-3">
-          <legend className="text-xs font-bold text-[#0F172A] mb-2">3. Di platform mana hasilnya akan digunakan?</legend>
+          <legend className="text-sm font-semibold text-[#0F172A] mb-2">3. Di mana akan dipakai?</legend>
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map((p) => (
               <button
@@ -267,48 +305,42 @@ export const PromptGenerator: React.FC = () => {
             ))}
           </div>
 
-          <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-3.5 space-y-3">
-            <div>
-              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Format konten</span>
-              <div className="flex flex-wrap gap-2">
-                {CONTENT_TYPES.map((c) => (
-                  <button key={c.value} type="button" onClick={() => setContentType(c.value)} className={chip(contentType === c.value)} aria-pressed={contentType === c.value}>
-                    {c.label}
-                    <span className={`ml-1.5 font-medium ${contentType === c.value ? 'text-blue-100' : 'text-slate-500'}`}>{c.note}</span>
-                  </button>
-                ))}
+          <details className="prompt-generator-options">
+            <summary>Atur format dan ukuran · {CONTENT_TYPES.find((item) => item.value === contentType)?.label}, {aspect}</summary>
+            <div className="space-y-4 pt-4">
+              <div>
+                <span className="block text-sm font-semibold text-[#0F172A] mb-1.5">Format konten</span>
+                <div className="flex flex-wrap gap-2">
+                  {CONTENT_TYPES.map((c) => (
+                    <button key={c.value} type="button" onClick={() => setContentType(c.value)} className={chip(contentType === c.value)} aria-pressed={contentType === c.value}>{c.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <span className="block text-sm font-semibold text-[#0F172A] mb-1.5">Ukuran gambar atau video</span>
+                <div className="flex flex-wrap gap-2">
+                  {ASPECTS.map((a) => (
+                    <button key={a.value} type="button" onClick={() => setAspect(a.value)} className={chip(aspect === a.value)} aria-pressed={aspect === a.value}>{a.label}</button>
+                  ))}
+                </div>
               </div>
             </div>
-            <div>
-              <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Aspect ratio gambar atau video</span>
-              <div className="flex flex-wrap gap-2">
-                {ASPECTS.map((a) => (
-                  <button key={a.value} type="button" onClick={() => setAspect(a.value)} className={chip(aspect === a.value)} aria-pressed={aspect === a.value}>
-                    {a.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+          </details>
         </fieldset>
 
         {/* 4 — everything else is optional and stays folded away. */}
-        <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5">
+        <div className="prompt-generator-options">
           <button
             type="button"
             onClick={() => setAdvancedOpen((open) => !open)}
             aria-expanded={advancedOpen}
             aria-controls="pg-advanced"
-            className="flex w-full items-center gap-2 cursor-pointer text-xs font-bold text-[#0F172A]"
+            className="flex w-full items-center gap-2 cursor-pointer text-sm font-semibold text-[#0F172A]"
           >
-            <Settings2 className="w-3.5 h-3.5 text-[#203B5D]" aria-hidden="true" />
             <span>Pengaturan lanjutan (opsional)</span>
             <ChevronDown className={`w-4 h-4 ml-auto text-slate-500 transition-transform ${advancedOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
           <div id="pg-advanced" hidden={!advancedOpen} className="space-y-4 pt-3">
-            <p className="text-[11px] text-slate-500">
-              Boleh dibiarkan apa adanya. Semua pilihan di sini sudah punya nilai awal yang aman.
-            </p>
             {isVideo && (
               <div>
                 <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Model video tujuan</span>
@@ -316,7 +348,6 @@ export const PromptGenerator: React.FC = () => {
                   {MODELS.map((m) => (
                     <button key={m.value} type="button" onClick={() => setModel(m.value)} className={chip(model === m.value)} aria-pressed={model === m.value}>
                       {m.label}
-                      <span className={`ml-1.5 font-medium ${model === m.value ? 'text-blue-100' : 'text-slate-500'}`}>{m.note}</span>
                     </button>
                   ))}
                 </div>
@@ -358,7 +389,6 @@ export const PromptGenerator: React.FC = () => {
               <span className="block text-[11px] font-bold text-[#0F172A] mb-1.5">Bahasa prompt</span>
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => setLanguage('id')} className={chip(language === 'id')} aria-pressed={language === 'id'}>
-                  <Languages className="inline w-3.5 h-3.5 mr-1" aria-hidden="true" />
                   Indonesia
                 </button>
                 <button type="button" onClick={() => setLanguage('en')} className={chip(language === 'en')} aria-pressed={language === 'en'}>
@@ -367,7 +397,6 @@ export const PromptGenerator: React.FC = () => {
                 {isVideo && (
                   <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 ml-1">
                     <input type="checkbox" checked={withAudio} onChange={(e) => setWithAudio(e.target.checked)} className="w-4 h-4 rounded border-[#CBD5E1] text-[#203B5D]" />
-                    <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                     Sertakan audio
                   </label>
                 )}
@@ -397,41 +426,28 @@ export const PromptGenerator: React.FC = () => {
 
       {result && (
         <div className="space-y-5">
-          <div className="rounded-3xl border border-[#CBD5E1] bg-white p-6 sm:p-8 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
-              <span className="px-2.5 py-1 rounded-full bg-[#0F172A] text-white text-[10px] font-mono font-bold uppercase tracking-wider">
-                {resultKind?.label ?? result.kind}
-              </span>
-              {result.settings && (
-                <>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-[10px] font-bold text-slate-700">
-                    <MonitorPlay className="w-3 h-3" aria-hidden="true" />
-                    {MODELS.find((m) => m.value === result.settings?.model)?.label ?? result.settings.model} · {result.settings.aspect_ratio} · {result.settings.resolution}
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-[10px] font-bold text-slate-700">
-                    <Clock className="w-3 h-3" aria-hidden="true" />
-                    {result.settings.duration_seconds}s · paling stabil {result.settings.sweet_spot}
-                  </span>
-                </>
-              )}
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#CBD5E1] text-[10px] font-bold text-slate-700">
-                {result.source === 'model' ? `ditulis ${result.model_name ?? 'model teks'}` : 'template bawaan'}
-              </span>
+          <div className="prompt-generator-form rounded-2xl border border-[#CBD5E1] bg-white p-5 sm:p-7 space-y-4">
+            <div>
+              <h2 className="text-lg font-semibold text-[#17243a]">Prompt {resultKind?.label ?? result.kind} siap digunakan</h2>
+              <p className="text-sm text-[#526478]">Salin teks di bawah ke alat pilihan Anda.</p>
             </div>
 
             <ResultBlock title="Prompt" hint="Tempel apa adanya ke tool tujuan." body={result.prompt} />
-            {result.negative_prompt && (
-              <ResultBlock title="Negative prompt" hint="Isi ke kolom negatif bila tool-nya punya." body={result.negative_prompt} mono />
-            )}
 
+            <details className="prompt-generator-options">
+              <summary>Rincian dan catatan</summary>
+              <div className="space-y-4 pt-4">
+              {result.negative_prompt && <ResultBlock title="Negative prompt" hint="Isi ke kolom negatif bila alatnya punya." body={result.negative_prompt} mono />}
+              <p className="text-xs text-[#526478]">{result.source === 'model' ? `ditulis ${result.model_name ?? 'model teks'}` : 'template bawaan'}</p>
+              {result.settings && <p className="text-xs text-[#526478]">{MODELS.find((m) => m.value === result.settings?.model)?.label ?? result.settings.model} · {result.settings.aspect_ratio} · {result.settings.resolution} · {result.settings.duration_seconds} detik</p>}
             {result.shot_list.length > 0 && (
               <div>
                 <h4 className="text-sm font-black text-[#0F172A] mb-2">Rencana shot</h4>
                 <ol className="space-y-2">
                   {result.shot_list.map((shot) => (
-                    <li key={shot.index} className="rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-3">
+                    <li key={shot.index} className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="grid place-items-center w-6 h-6 rounded-lg bg-gradient-to-br from-[#1800ad] to-[#203B5D] text-white text-[11px] font-black">{shot.index}</span>
+                        <span className="grid place-items-center w-6 h-6 rounded-lg bg-[#203B5D] text-white text-[11px] font-semibold">{shot.index}</span>
                         <span className="text-xs font-extrabold text-[#0F172A]">{shot.beat}</span>
                         <span className="text-[10px] font-mono font-bold text-slate-500">{shot.seconds}s</span>
                       </div>
@@ -445,11 +461,8 @@ export const PromptGenerator: React.FC = () => {
             )}
 
             {result.tips.length > 0 && (
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4">
-                <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 mb-2">
-                  <Info className="w-4 h-4 text-[#203B5D]" aria-hidden="true" />
-                  Catatan
-                </h4>
+              <div>
+                <h4 className="text-sm font-semibold text-[#0F172A] mb-2">Catatan</h4>
                 <ul className="space-y-1.5">
                   {result.tips.map((tip) => (
                     <li key={tip} className="text-[12px] text-slate-700 leading-relaxed flex gap-2">
@@ -460,9 +473,12 @@ export const PromptGenerator: React.FC = () => {
                 </ul>
               </div>
             )}
+              </div>
+            </details>
           </div>
         </div>
       )}
+      </div>}
     </div>
   );
 };

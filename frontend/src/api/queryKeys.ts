@@ -22,7 +22,7 @@ import type {
   LibraryReferencesQuery,
   MyGenerationsQuery,
   MyReferencesQuery,
-  PageParams,
+  PromptListQuery,
   TemplateListQuery,
   TutorialListQuery,
 } from './types';
@@ -54,7 +54,7 @@ export const queryKeys = {
 
   prompts: {
     all: ['prompts'] as const,
-    list: (query?: PageParams) => ['prompts', 'list', orEmpty(query)] as const,
+    list: (query?: PromptListQuery) => ['prompts', 'list', orEmpty(query)] as const,
     detail: (id: string) => ['prompts', 'detail', id] as const,
   },
 

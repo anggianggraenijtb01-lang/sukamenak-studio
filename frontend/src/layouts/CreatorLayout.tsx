@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   type LucideIcon, BookOpen, ChevronDown, Clapperboard, FolderOpen, Grid2X2, Home,
@@ -7,6 +7,7 @@ import {
 import { useAuth, useMe } from '../auth/AuthProvider';
 import { LogoIcon } from '../components/common/Logo';
 import { UserAvatar } from '../components/common/UserAvatar';
+import { StudioDraftProvider } from '../components/creator/StudioDraft';
 
 const primary = [
   { to: '/creator/dashboard', label: 'Dashboard', mobileLabel: 'Home', icon: Home },
@@ -30,6 +31,13 @@ export const CreatorLayout: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const displayName = user?.name ?? 'Akun saya';
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
 
   const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(`${to}/`);
   const navItem = (item: { to: string; label: string; mobileLabel?: string; icon: LucideIcon }, mobile = false) => {
@@ -66,7 +74,8 @@ export const CreatorLayout: React.FC = () => {
         </Link>
         <div className="creator-header-actions">
           {me?.usage && !isActive('/creator/dashboard') && <span className="creator-usage" aria-label={`Sisa kuota ${me.usage.remaining_today} dari ${me.usage.daily_limit}`}>
-            {me.usage.remaining_today} dari {me.usage.daily_limit} gambar tersisa
+            <span className="creator-usage-full">{me.usage.remaining_today} dari {me.usage.daily_limit} gambar tersisa</span>
+            <span className="creator-usage-compact">Sisa {me.usage.remaining_today}/{me.usage.daily_limit}</span>
           </span>}
           <div className="relative">
             <button type="button" className="creator-account" aria-expanded={accountOpen} aria-label={`Menu akun ${displayName}`} onClick={() => setAccountOpen((open) => !open)}>
@@ -94,7 +103,7 @@ export const CreatorLayout: React.FC = () => {
           </div>
         </aside>
         <main className="creator-main" id="main-content">
-          <div className="creator-content"><Outlet /></div>
+          <div className="creator-content"><StudioDraftProvider key={user?.id}><Outlet /></StudioDraftProvider></div>
           <footer className="creator-footer">
             <span>© 2026 Sukamenak Studio</span>
             <nav aria-label="Informasi hukum"><Link to="/privasi">Privasi</Link><Link to="/syarat">Syarat layanan</Link></nav>

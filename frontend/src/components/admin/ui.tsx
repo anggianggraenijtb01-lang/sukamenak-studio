@@ -41,21 +41,19 @@ interface PageHeaderProps {
 }
 
 export const PageHeader: React.FC<PageHeaderProps> = ({ icon, title, description, actions, darkIcon }) => (
-  <div className="bg-gradient-to-r from-blue-50/90 via-[#EFF6FF] to-sky-50/60 rounded-3xl border border-[#BFDBFE] px-6 py-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div className="admin-page-header rounded-2xl border border-[#203B5D] bg-[#203B5D] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div className="flex items-center gap-3.5">
       <div
-        className={`w-11 h-11 shrink-0 rounded-2xl text-white flex items-center justify-center shadow-md ${
-          darkIcon ? 'bg-[#0F172A]' : 'bg-[#203B5D] shadow-blue-500/25'
-        }`}
+        className={`w-11 h-11 shrink-0 rounded-xl text-white flex items-center justify-center ${darkIcon ? 'bg-white/20' : 'bg-white/15'}`}
       >
         {icon}
       </div>
       <div>
-        <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight">{title}</h1>
-        <p className="text-xs sm:text-sm text-[#475569] mt-0.5">{description}</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{title}</h1>
+        <p className="text-sm text-blue-100 mt-1">{description}</p>
       </div>
     </div>
-    {actions && <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">{actions}</div>}
+    {actions && <div className="admin-page-header-actions flex flex-wrap items-center gap-2 self-start sm:self-center rounded-xl bg-white p-2">{actions}</div>}
   </div>
 );
 

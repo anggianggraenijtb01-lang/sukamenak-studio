@@ -121,15 +121,15 @@ export const HistoryPage: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12">
-      <div className="rounded-2xl border border-[#dce3e9] bg-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="feature-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">My Assets</h1>
           <p className="text-xs sm:text-sm text-[#475569] mt-1 font-normal">
             Semua gambar yang pernah Anda buat. Buka detailnya, unduh hasil, atau pindahkan ke arsip.
           </p>
         </div>
-        <div className="text-xs font-bold text-slate-500">
-          Total tersimpan: <strong className="text-[#203B5D] font-black">{meta ? `${meta.total} Desain` : '-'}</strong>
+        <div className="text-sm text-blue-100">
+          Total tersimpan: <strong className="font-semibold text-white">{meta ? `${meta.total} Desain` : '-'}</strong>
         </div>
       </div>
 
@@ -183,7 +183,7 @@ export const HistoryPage: React.FC = () => {
           hint={status !== 'all' || archived !== 'false' ? 'Ubah filter untuk melihat desain lain.' : 'Desain yang Anda buat di Studio akan tersimpan di sini.'}
           action={
             status === 'all' && archived === 'false' ? (
-              <Link to="/creator/studio" className="inline-flex px-5 py-2 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-black transition-colors">
+              <Link to="/creator/studio" className="inline-flex min-h-11 items-center px-5 py-2 rounded-full bg-[#203B5D] hover:bg-[#16304F] text-white text-xs font-black transition-colors">
                 Buat Desain Pertama
               </Link>
             ) : undefined

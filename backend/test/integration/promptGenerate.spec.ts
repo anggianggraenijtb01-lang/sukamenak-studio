@@ -60,6 +60,21 @@ describe('POST /prompts/generate', () => {
     }
   });
 
+  it('saves generated results to the owner and lists them separately from manual prompts', async () => {
+    const owner = await registerUser();
+    const other = await registerUser();
+    const generated = await post(owner.accessToken, { brief: BRIEF, kind: 'image' });
+    expect(generated.status).toBe(200);
+    expect(generated.body.data.saved_prompt_id).toEqual(expect.any(String));
+    const history = await api().get('/api/v1/prompts?source=generated').set(bearer(owner.accessToken));
+    expect(history.status).toBe(200);
+    expect(history.body.data).toHaveLength(1);
+    expect(history.body.data[0]).toMatchObject({ id: generated.body.data.saved_prompt_id, body: generated.body.data.prompt, source: 'generated' });
+    expect((await api().get('/api/v1/prompts?source=generated').set(bearer(other.accessToken))).body.data).toEqual([]);
+    expect((await api().get('/api/v1/prompts?source=manual').set(bearer(owner.accessToken))).body.data).toEqual([]);
+    expect((await api().post('/api/v1/prompts').set(bearer(owner.accessToken)).send({ title: 'Spoof', body: 'x', source: 'generated' })).status).toBe(400);
+  });
+
   it('returns the shot plan for a video prompt and nothing extra for the other kinds', async () => {
     const user = await registerUser();
     const video = await post(user.accessToken, { brief: BRIEF, kind: 'video', duration_seconds: 10, model: 'sora2' });

@@ -58,7 +58,7 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, busy = f
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      className="app-modal fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
@@ -69,7 +69,7 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, busy = f
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`bg-white rounded-3xl ${widthClass} w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl p-6 sm:p-7 space-y-4`}
+        className={`app-modal-panel bg-white rounded-3xl ${widthClass} w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl p-6 sm:p-7 space-y-4`}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -83,7 +83,7 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, busy = f
             onClick={onClose}
             disabled={busy}
             aria-label="Tutup"
-            className="w-8 h-8 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+            className="min-w-11 min-h-11 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
           >
             <X className="w-4 h-4" />
           </button>

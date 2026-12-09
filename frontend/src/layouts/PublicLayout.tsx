@@ -24,14 +24,14 @@ export const PublicLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       {/* 1. HEADER NAVIGASI (Clean Modern SaaS) */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-2xs">
+      <header className="public-header sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-2xs">
         <div className="max-w-7xl mx-auto px-6 sm:px-8 h-20 flex items-center justify-between gap-6">
           {/* Logo 'Sukamenak Studio' dengan HD Vector Logo (Electric Blue #203B5D) */}
           <div className="flex-1 flex justify-start">
             <Link to="/" className="inline-flex items-center gap-3 select-none group">
               <LogoIcon className="w-10 h-10 group-hover:scale-105 transition-transform" />
               <div className="leading-tight">
-                <span className="font-extrabold text-xl tracking-tight text-[#0F172A]">
+                <span className="public-wordmark font-extrabold text-xl tracking-tight text-[#0F172A]">
                   Sukamenak <span className="text-[#203B5D]">Studio</span>
                 </span>
               </div>

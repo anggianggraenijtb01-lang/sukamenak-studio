@@ -2,10 +2,11 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import { AuthProvider } from '../../auth/AuthProvider';
 import { StudioGenerator } from './StudioGenerator';
+import { StudioDraftProvider } from '../../components/creator/StudioDraft';
 
 const user = { id: 'u1', email: 'u@x.id', name: 'Siti', role: 'creator', last_login_at: null, created_at: '2026-01-01T00:00:00Z' };
 const res = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -113,7 +114,7 @@ function renderStudio(initial: string) {
     <QueryClientProvider client={client}>
       <AuthProvider>
         <MemoryRouter initialEntries={[initial]}>
-          <StudioGenerator />
+          <StudioDraftProvider><StudioGenerator /></StudioDraftProvider>
         </MemoryRouter>
       </AuthProvider>
     </QueryClientProvider>,
@@ -128,6 +129,31 @@ afterEach(() => {
 const submitButton = () => screen.getByRole('button', { name: /Buat Poster|Sedang Memproses|Menerjemahkan/ }) as HTMLButtonElement;
 
 describe('StudioGenerator', () => {
+  it('keeps the form, references, and running generation when visiting another menu', async () => {
+    const backend = stubBackend({ translateAnswer: () => ok({ translated: 'fresh kangkung on wooden table', source: 'none', model_name: null }) });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><AuthProvider><MemoryRouter initialEntries={['/creator/studio']}>
+      <StudioDraftProvider><Routes>
+        <Route path="/creator/studio" element={<><Link to="/creator/other">Menu lain</Link><StudioGenerator /></>} />
+        <Route path="/creator/other" element={<Link to="/creator/studio">Kembali ke Studio</Link>} />
+      </Routes></StudioDraftProvider>
+    </MemoryRouter></AuthProvider></QueryClientProvider>);
+    fireEvent.change(await screen.findByLabelText(/Judul/), { target: { value: 'Kangkung Segar' } });
+    fireEvent.change(screen.getByLabelText(/Jelaskan produk dan tampilan gambar/), { target: { value: 'fresh kangkung on wooden table' } });
+    const color = await screen.findByRole('combobox', { name: /Pilih referensi Warna/ });
+    await waitFor(() => expect(color.querySelectorAll('option')).toHaveLength(2));
+    fireEvent.change(color, { target: { value: '00000000-0000-4000-8000-000000000001' } });
+    fireEvent.click(submitButton());
+    await waitFor(() => expect(backend.generationBodies).toHaveLength(1));
+    fireEvent.click(screen.getByRole('link', { name: 'Menu lain' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Kembali ke Studio' }));
+    expect((await screen.findByLabelText(/Judul/) as HTMLInputElement).value).toBe('Kangkung Segar');
+    expect((screen.getByLabelText(/Jelaskan produk dan tampilan gambar/) as HTMLTextAreaElement).value).toBe('fresh kangkung on wooden table');
+    expect((screen.getByRole('combobox', { name: /Pilih referensi Warna/ }) as HTMLSelectElement).value).toBe('00000000-0000-4000-8000-000000000001');
+    await waitFor(() => expect(document.querySelector('[data-step-state="running"]')).toBeTruthy());
+    expect(backend.generationBodies).toHaveLength(1);
+  });
+
   it('builds the form from the template and offers text-to-image only', async () => {
     stubBackend();
     renderStudio('/creator/studio?template=poster-promo-produk');

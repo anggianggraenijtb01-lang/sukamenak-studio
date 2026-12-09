@@ -173,7 +173,7 @@ tester without a mail account reads the link.
 | `POST /prompts/translate` | `{ text (5-1000) }` | `{ translated, source: "model" \| "none", model_name }`. Rewrites an Indonesian brief in English for the image model; the studio shows it to the creator before spending a generation. `source: "none"` means keep your own words — no text model answered, or the brief is already English. Same limiter as `/prompts/improve`; nothing is stored. Blocked terms: `CONTENT_POLICY_VIOLATION`. |
 | `POST /prompts/from-image` | multipart: `file` (jpeg/png/webp, max 8 MB) | `{ prompt, source: "vision" }`. Describes the uploaded photo in English as an editable prompt. The image is processed in memory and not saved. Requires an active real vision model; otherwise `NO_MODEL_AVAILABLE`. Same rate limiter as `/prompts/improve`. |
 | `POST /prompts/research` | `{ query (2-120) }` | `{ answer, sources: [{ title, url, summary }], source: "model" \| "encyclopedia" }`. Looks up encyclopedia entries in Indonesian, then English if needed. A text model can summarize the supplied excerpts; otherwise the first excerpt is returned. `KNOWLEDGE_UNAVAILABLE` when the external source cannot be reached. Same rate limiter as `/prompts/improve`. |
-| `GET /prompts?page=&limit=(<=50)` | | Paginated saved prompts `{ id, title, body, source, created_at, updated_at }`. |
+| `GET /prompts?page=&limit=(<=50)&source=` | | Paginated saved prompts `{ id, title, body, source, created_at, updated_at }`. Optional `source` filters `manual`, `imported`, or `generated`. |
 | `POST /prompts` | `{ title, body, source?: "manual" \| "imported" }` | **201** the prompt. Max 200 per user. |
 | `GET /prompts/:id`, `PATCH /prompts/:id` (`{ title?, body? }`), `DELETE /prompts/:id` | | Own prompts only; other users' ids answer 404. |
 
@@ -256,7 +256,7 @@ model answers (no key, timeout, blocked output) the deterministic builder answer
 
 | Method and path | Body | Response and rules |
 |---|---|---|
-| `POST /prompts/generate` | `{ brief (5..600), kind?: video\|image\|social\|copy (default image), model?, platform?, content_type?, duration_seconds?, aspect?, style?, energy?, language?, with_audio? }` | **200** `{ prompt, negative_prompt, tips[], shot_list[], settings \| null, kind, source: model\|template, model_name \| null }`. Same rate limiter as `/prompts/video`. `422 CONTENT_POLICY_VIOLATION` for a blocked brief or a blocked model answer. Unknown fields are rejected. |
+| `POST /prompts/generate` | `{ brief (5..600), kind?: video\|image\|social\|copy (default image), model?, platform?, content_type?, duration_seconds?, aspect?, style?, energy?, language?, with_audio? }` | **200** `{ prompt, negative_prompt, tips[], shot_list[], settings \| null, kind, source: model\|template, model_name \| null, saved_prompt_id }`. The prompt is saved to the account with `source: generated` before responding. The 200 saved prompt limit applies. Same rate limiter as `/prompts/video`. `422 CONTENT_POLICY_VIOLATION` for a blocked brief or a blocked model answer. Unknown fields are rejected. |
 
 `settings` is `null` and `shot_list` is empty for every kind except `video`; the UI hides those blocks instead of
 showing empty ones. `source: "template"` is a normal answer, not an error — it means no text model is configured.

@@ -63,15 +63,15 @@ promptsRouter.post('/video', improveLimiter, validate(videoPromptSchemas), async
   ok(res, await service.videoPrompt(body), 'Prompt video siap dipakai');
 });
 
-// Prompt generator: same limiter, same statelessness — it writes text, it never renders.
+// Prompt generator: every successful result is saved to the account before the response is sent.
 promptsRouter.post('/generate', improveLimiter, validate(generatePromptSchemas), async (req, res) => {
   const { body } = getValid(req, generatePromptSchemas);
-  ok(res, await service.generatePrompt(body), 'Prompt siap dipakai');
+  ok(res, await service.generateAndSavePrompt(req.user!.id, body), 'Prompt siap dipakai dan tersimpan');
 });
 
 promptsRouter.get('/', validate(listPromptsSchemas), async (req, res) => {
   const { query } = getValid(req, listPromptsSchemas);
-  const { items, total } = await service.listUserPrompts(req.user!.id, query.page, query.limit);
+  const { items, total } = await service.listUserPrompts(req.user!.id, query.page, query.limit, query.source);
   ok(res, items, 'Prompt tersimpan', pageMeta(query.page, query.limit, total));
 });
 

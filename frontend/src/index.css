@@ -348,7 +348,8 @@ input::-ms-clear {
 .catalog-filter > button { flex-shrink: 0; }
 .catalog-page [data-testid="template-card"] { border-radius: 14px; box-shadow: none; transform: none; }
 .catalog-page [data-testid="template-card"]:hover { transform: none; border-color: #8eacd1; box-shadow: 0 7px 20px rgba(23, 36, 58, .08); }
-.catalog-detail { display: grid; grid-template-columns: 155px 1fr; align-items: start; gap: 20px; }
+.catalog-detail { display: block; }
+.catalog-detail.has-preview { display: grid; grid-template-columns: 155px minmax(0, 1fr); align-items: start; gap: 20px; }
 .catalog-detail > img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 10px; background: #edf1f4; }
 .catalog-detail h3 { margin: 0 0 6px; color: #17243a; font-size: 15px; font-weight: 700; }
 .catalog-detail p { margin: 0 0 14px; color: #526478; font-size: 13px; line-height: 1.6; }
@@ -356,7 +357,7 @@ input::-ms-clear {
 .catalog-detail dl > div { display: grid; grid-template-columns: 100px 1fr; gap: 8px; border-top: 1px solid #e8edf1; padding-top: 8px; font-size: 12px; }
 .catalog-detail dt { color: #66788a; }
 .catalog-detail dd { margin: 0; color: #17243a; font-weight: 600; }
-@media (max-width: 640px) { .catalog-detail { grid-template-columns: 105px 1fr; gap: 12px; } .catalog-detail dl > div { grid-template-columns: 1fr; gap: 2px; } }
+@media (max-width: 640px) { .catalog-detail.has-preview { grid-template-columns: 90px minmax(0, 1fr); gap: 12px; } .catalog-detail dl > div { grid-template-columns: 1fr; gap: 2px; } }
 
 .education-page, .education-article { max-width: 900px; }
 .education-page > div:first-child, .education-article > div:first-of-type { background: #fff; border: 1px solid #dce3e9; box-shadow: none; border-radius: 14px; }
@@ -508,4 +509,157 @@ input::-ms-clear {
   .dashboard-lower { grid-template-columns: 1fr; }
   .dashboard-lower > .dashboard-section { grid-column: auto; }
   .dashboard-section { min-height: 0; }
+}
+
+/* A single, quiet page heading across the creator workspace. */
+.feature-header, .education-page > div.feature-header:first-child, .education-article > div.feature-header:first-of-type {
+  padding: clamp(22px, 2.2vw, 30px);
+  border: 1px solid #203b5d;
+  border-radius: 16px;
+  background: #203b5d;
+  box-shadow: none;
+  color: #fff;
+}
+.feature-header h1 { margin: 0; color: #fff; font-size: clamp(25px, 3vw, 32px); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.feature-header p, .catalog-intro.feature-header p { margin: 6px 0 0; max-width: 68ch; color: #e1ebf7; font-size: 14px; line-height: 1.5; }
+.admin-page-header h1 span { color: #dbeafe; }
+
+/* Smaller catalog previews make four choices visible without turning each card into a poster. */
+.catalog-card { min-width: 0; overflow: hidden; border-radius: 14px; }
+.catalog-card:hover { border-color: #8eacd1; }
+.catalog-card-image { height: 176px; margin: 10px 10px 0; border-radius: 10px; }
+.catalog-card-body { padding: 14px; }
+.catalog-card-body h3 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; }
+.catalog-card-body p { line-height: 1.5; }
+@media (max-width: 640px) { .catalog-card-image { height: 150px; } }
+
+/* The basic prompt flow stays visible; technical controls remain available on request. */
+.prompt-generator-form { max-width: 920px; }
+.prompt-generator-form fieldset, .prompt-generator-form textarea { min-width: 0; }
+.prompt-generator-form .flex.flex-wrap.gap-2 > button { min-height: 40px; font-size: 14px; }
+.prompt-generator-options, .advisor-option-details { border-top: 1px solid #dce3e9; padding-top: 14px; }
+.prompt-generator-options summary, .advisor-option-details summary { color: #203b5d; font-size: 14px; font-weight: 600; cursor: pointer; }
+.prompt-generator-options > button { min-height: 26px; }
+.prompt-generator-options[open], .advisor-option-details[open] { padding-bottom: 4px; }
+.advisor-option-details:not([open]) { margin-top: 2px; }
+.advisor-workbench-grid { max-width: 920px; }
+
+/* Reading cards: consistent rhythm, short summaries, and an obvious link. */
+.education-page { max-width: 1000px; }
+.education-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; border: 0; }
+.education-list-item { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-width: 0; min-height: 190px; padding: 20px; border: 1px solid #dce3e9; border-radius: 14px; background: #fff; }
+.education-list-item:hover { border-color: #8eacd1; text-decoration: none; }
+.education-list-item:hover h3 { text-decoration: none; }
+.education-list-item h3 { color: #17243a; font-size: 17px; font-weight: 700; }
+.education-list-item p { margin: 0; color: #526478; font-size: 14px; line-height: 1.5; }
+@media (max-width: 700px) { .education-list { grid-template-columns: 1fr; } .education-list-item { min-height: 0; } }
+
+/* Phone workspace: safe edges, thumb sized controls, and stable app navigation. */
+.creator-usage-compact { display: none; }
+.admin-mobile-nav, .admin-mobile-overlay { display: none; }
+@media (max-width: 1023px) {
+  .creator-shell, .admin-shell { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .creator-main { padding: clamp(12px, 4vw, 20px); }
+  .creator-mobile-nav, .admin-mobile-nav {
+    position: fixed; inset: auto 0 0; z-index: 60;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(70px + env(safe-area-inset-bottom));
+    padding: 4px max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+    border-top: 1px solid #dce3e9; background: #fff;
+    box-shadow: 0 -6px 22px rgba(23, 36, 58, .07);
+  }
+  .creator-mobile-link, .admin-mobile-link { min-width: 0; min-height: 60px; gap: 4px; padding: 6px 1px; border-radius: 10px; font-size: 11px; }
+  .admin-mobile-link { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; background: transparent; color: #526478; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .admin-mobile-link span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-mobile-link.is-active { background: #eaf1fa; color: #17468c; }
+  .creator-mobile-overlay, .admin-mobile-overlay { inset: calc(60px + env(safe-area-inset-top)) 0 calc(70px + env(safe-area-inset-bottom)); }
+  .admin-mobile-overlay { position: fixed; z-index: 55; display: block; }
+  .admin-mobile-backdrop { position: absolute; inset: 0; width: 100%; border: 0; background: rgba(23, 36, 58, .38); }
+  .admin-mobile-panel { position: absolute; right: 12px; bottom: 12px; left: 12px; display: grid; gap: 3px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: 0 18px 36px rgba(23, 36, 58, .2); }
+  .admin-mobile-panel, .creator-more-panel { max-height: min(70vh, calc(100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .admin-mobile-backdrop, .creator-overlay-backdrop { touch-action: none; }
+  .admin-mobile-panel h2 { margin: 0 0 7px; padding: 0 8px; font-size: 17px; font-weight: 700; }
+  .admin-mobile-panel a { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 12px; border-radius: 9px; color: #263b55; font-size: 14px; text-decoration: none; }
+  .admin-mobile-panel a.is-active { background: #eaf1fa; color: #17468c; font-weight: 700; }
+  .admin-main { padding: clamp(12px, 4vw, 24px); }
+  .admin-page-header-actions { max-width: 100%; }
+}
+@media (max-width: 767px) {
+  .creator-header, .admin-header { height: calc(60px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
+  .creator-header { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .creator-brand { min-height: 44px; }
+  .creator-account { min-width: 44px; min-height: 44px; justify-content: center; }
+  .creator-header-actions { gap: 8px; }
+  .creator-usage-full { display: none; }
+  .creator-usage-compact { display: inline; }
+  .creator-usage { max-width: none; white-space: nowrap; font-size: 12px; font-weight: 600; }
+  .creator-main :where(button, input:not([type="checkbox"]):not([type="radio"]), select) { min-height: 44px; }
+  .creator-main button { min-width: 44px; }
+  .creator-main :where(details > summary) { min-height: 44px; padding-block: 10px; }
+  .creator-main :where(.studio-upload-action, .studio-reference-actions select) { min-height: 44px; }
+  .creator-main [class~="text-xs"] { font-size: 14px; }
+  .creator-main [class~="text-[11px]"] { font-size: 13px; }
+  .creator-main .dashboard-section-head a { min-height: 44px; align-items: center; }
+  .advisor-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advisor-tabs button { min-height: 48px; padding: 0 6px; white-space: nowrap; }
+  .creator-main .catalog-filter button { min-height: 44px; }
+  .admin-header { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .admin-header a, .admin-header button { min-height: 44px; }
+  .admin-header .admin-brand-badge { display: none; }
+  .admin-main :where(input:not([type="checkbox"]):not([type="radio"]), select) { min-height: 44px; font-size: 16px; }
+  .admin-main :where(button, a) { touch-action: manipulation; }
+  .admin-main :where(button:not([class*="h-6"])) { min-height: 44px; }
+  .admin-main :where([class*="overflow-x-auto"]) { -webkit-overflow-scrolling: touch; }
+  .creator-main :where(pre, code, .whitespace-pre-wrap), .admin-main :where(pre, code) { overflow-wrap: anywhere; }
+  .creator-shell:has(input:focus, textarea:focus, select:focus) .creator-mobile-nav,
+  .admin-shell:has(input:focus, textarea:focus, select:focus) .admin-mobile-nav { display: none; }
+}
+@media (max-width: 359px) {
+  .creator-brand { font-size: 14px; }
+  .creator-brand img { width: 28px; height: 28px; }
+  .creator-usage { font-size: 11px; }
+  .admin-header a { gap: 6px; font-size: 13px; }
+  .admin-header a img { width: 28px; height: 28px; }
+}
+
+/* Keep the studio's nested grids inside the phone viewport, even with long template names. */
+.studio-brief, .studio-reference-panel, .studio-result, .template-picker { grid-template-columns: minmax(0, 1fr); }
+.studio-step-heading > div, .template-picker-options { min-width: 0; }
+.studio-catalog-link { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 1023px) {
+  .creator-main .advisor-context button { min-height: 44px; font-size: 13px; }
+  .creator-main .creator-footer nav a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; padding-inline: 5px; }
+  .creator-main .prompt-generator-options > button { min-height: 44px; }
+  .creator-main .catalog-filter button, .creator-main [role="tab"], .creator-main button[aria-pressed] { min-height: 44px; }
+  .creator-main :where(details > summary) { min-height: 44px; padding-block: 10px; }
+  .creator-main .catalog-card-body button { min-width: 44px; min-height: 44px; }
+  .creator-main .advisor-workbench-grid button { min-height: 44px; }
+  .creator-brand { min-height: 44px; }
+  .creator-main .dashboard-section-head a { min-height: 44px; }
+}
+@media (max-width: 767px) {
+  .public-header > div { height: calc(60px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); padding-right: max(12px, env(safe-area-inset-right)); padding-left: max(12px, env(safe-area-inset-left)); }
+  .public-header img { width: 32px; height: 32px; }
+  .public-header a { min-height: 44px; }
+  .public-header .public-wordmark { display: inline-block; white-space: nowrap; font-size: 15px; }
+  .public-header a[href="/"] { gap: 8px; }
+  .public-header a[href="/login"] { padding: 10px 14px; }
+  .auth-page input, .auth-page button { min-height: 44px; font-size: 16px; }
+  .auth-page button { min-width: 44px; }
+  .auth-page a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; padding-block: 8px; }
+  .app-modal { align-items: flex-end; padding: 0; }
+  .app-modal-panel { width: 100%; max-width: none; max-height: calc(100dvh - env(safe-area-inset-top) - 16px); padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; border-bottom: 0; }
+  .app-modal-panel :where(button, input:not([type="checkbox"]):not([type="radio"]), select) { min-height: 44px; }
+  .app-modal-panel input { font-size: 16px; }
+  .app-modal-panel button[aria-label="Tutup"] { min-width: 44px; }
+  .public-header + main .auth-page { padding-top: 18px; }
+  nav[aria-label="Daftar isi"] a { display: flex; align-items: center; min-height: 44px; padding: 8px 0; }
+  nav[aria-label="Daftar isi"] li { padding-left: 2px; }
+  article > footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  footer#faq-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .creator-mobile-overlay { top: 68px; }
+  .admin-mobile-overlay { top: 72px; }
+  .admin-mobile-panel, .creator-more-panel { max-height: min(70vh, calc(100dvh - 166px - env(safe-area-inset-bottom))); }
 }

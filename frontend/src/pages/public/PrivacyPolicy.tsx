@@ -38,7 +38,7 @@ const sections: LegalSection[] = [
             <strong>Foto referensi yang Anda unggah:</strong> berkas gambar, peran foto (misalnya produk, model manusia, warna), label, dan catatan persetujuan untuk foto orang.
           </li>
           <li>
-            <strong>Isian dan catatan:</strong> isian template, teks yang ditempel pada gambar, catatan/deskripsi visual (remarks), prompt yang Anda simpan, dan teks yang Anda masukkan ke Prompt Advisor beserta hasil rapiannya.
+            <strong>Isian dan catatan:</strong> isian template, teks yang ditempel pada gambar, catatan/deskripsi visual (remarks), prompt yang Anda simpan, hasil Prompt Generator yang tersimpan otomatis, dan teks yang Anda masukkan ke Prompt Advisor beserta hasil rapiannya.
           </li>
           <li>
             <strong>Hasil desain:</strong> gambar hasil dan miniaturnya, status pembuatan, lama proses, dan apakah foto referensi dipakai langsung.

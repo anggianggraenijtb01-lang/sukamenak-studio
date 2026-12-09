@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Loader2, RotateCcw, Sparkles, ImageIcon, UserCheck } from 'lucide-react';
 import { useMe } from '../../auth/AuthProvider';
@@ -33,11 +33,11 @@ import {
   slotFieldName,
   submitBlock,
   validateSubmission,
-  type BriefTranslation,
 } from '../../components/creator/studioLogic';
 import { TemplatePicker } from '../../components/creator/TemplatePicker';
 import type { TemplateSlot } from '../../api/types';
-import { DesignReferences, type DesignSelections } from '../../components/creator/DesignReferences';
+import { DesignReferences } from '../../components/creator/DesignReferences';
+import { useStudioDraftField } from '../../components/creator/StudioDraft';
 
 interface SubmitProblem {
   code: string;
@@ -46,6 +46,7 @@ interface SubmitProblem {
 export const StudioGenerator: React.FC = () => {
   const queryClient = useQueryClient();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { data: me } = useMe();
   const remaining = me?.usage.remaining_today ?? null;
@@ -59,7 +60,7 @@ export const StudioGenerator: React.FC = () => {
     staleTime: 5 * 60_000,
   });
   const templates = templatesQuery.data ?? [];
-  const [slug, setSlug] = useState<string | null>(requestedSlug);
+  const [slug, setSlug] = useStudioDraftField('slug');
   const [unknownTemplate, setUnknownTemplate] = useState(false);
 
   useEffect(() => {
@@ -82,10 +83,11 @@ export const StudioGenerator: React.FC = () => {
   const template = templateQuery.data ?? null;
 
   // ---- form state --------------------------------------------------------------------------------------
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [remarks, setRemarks] = useState(() => readStudioHandoff(location.state)?.prompt.slice(0, MAX_REMARKS_LENGTH) ?? '');
-  const [consent, setConsent] = useState(false);
-  const [designReferences, setDesignReferences] = useState<DesignSelections>({});
+  const [values, setValues] = useStudioDraftField('values');
+  const [remarks, setRemarks] = useStudioDraftField('remarks');
+  const [consent, setConsent] = useStudioDraftField('consent');
+  const [designReferences, setDesignReferences] = useStudioDraftField('designReferences');
+  const [loadedTemplateSlug, setLoadedTemplateSlug] = useStudioDraftField('loadedTemplateSlug');
   const [scanningImage, setScanningImage] = useState(false);
   const [imageToolError, setImageToolError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -93,9 +95,18 @@ export const StudioGenerator: React.FC = () => {
   const [cooldown, setCooldown] = useState(0);
 
   // A new template resets the slot form (the remarks stay: it is about the product).
+  useEffect(() => {
+    const handoff = readStudioHandoff(location.state);
+    if (handoff) {
+      setRemarks(handoff.prompt.slice(0, MAX_REMARKS_LENGTH));
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    }
+  }, [location.key]); // A new navigation handoff replaces the draft description once.
+
   const templateSlugLoaded = template?.slug ?? null;
   useEffect(() => {
-    if (!template) return;
+    if (!template || template.slug === loadedTemplateSlug) return;
+    setLoadedTemplateSlug(template.slug);
     setValues(initialSlotValues(template));
     setConsent(false);
     setDesignReferences({});
@@ -105,18 +116,18 @@ export const StudioGenerator: React.FC = () => {
     // preview, so the right-hand panel showed the previous template's output.
     setGenerationId(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [templateSlugLoaded]);
+  }, [templateSlugLoaded, loadedTemplateSlug]);
 
   // ---- generation --------------------------------------------------------------------------------------
-  const [generationId, setGenerationId] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [generationId, setGenerationId] = useStudioDraftField('generationId');
+  const [submitting, setSubmitting] = useStudioDraftField('submitting');
   const submittingRef = useRef(false);
   // The English copy of the description that the image model will actually read. `from` keeps it tied to one
   // description: editing the description makes it stale and asks again instead of sending the wrong text.
-  const [translation, setTranslation] = useState<BriefTranslation | null>(null);
+  const [translation, setTranslation] = useStudioDraftField('translation');
   const [translating, setTranslating] = useState(false);
   // No English copy means the image model reads Indonesian: say so instead of silently sending it.
-  const [translationUnavailable, setTranslationUnavailable] = useState(false);
+  const [translationUnavailable, setTranslationUnavailable] = useStudioDraftField('translationUnavailable');
   const polling = useGenerationPolling(generationId);
   const generation = generationId ? polling.generation : undefined;
   const generating = submitting || (!!generationId && !polling.isFinished && polling.isPolling);
@@ -249,7 +260,7 @@ export const StudioGenerator: React.FC = () => {
 
   return (
     <div className="studio-page">
-      <div className="rounded-2xl border border-[#dce3e9] bg-white p-6 sm:p-7">
+      <div className="feature-header">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
             Buat Gambar

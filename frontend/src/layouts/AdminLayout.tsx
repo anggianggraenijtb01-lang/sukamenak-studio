@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { LogoIcon } from '../components/common/Logo';
@@ -17,6 +17,8 @@ import {
   ChevronDown,
   User,
   ScrollText,
+  Menu,
+  X,
 } from 'lucide-react';
 
 export const AdminLayout: React.FC = () => {
@@ -26,6 +28,13 @@ export const AdminLayout: React.FC = () => {
   const displayName = user?.name ?? '';
   const initial = displayName.trim().charAt(0).toUpperCase() || 'A';
   const [showAdminMenu, setShowAdminMenu] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  useEffect(() => {
+    if (!showMobileMenu) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setShowMobileMenu(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [showMobileMenu]);
   // Standard Admin Navigation Menus (Consistent rows)
   const adminMenus = [
     { to: '/admin/dashboard', label: 'Dashboard Analitik', icon: Activity },
@@ -41,6 +50,9 @@ export const AdminLayout: React.FC = () => {
     { to: '/admin/settings', label: 'Pengaturan Global', icon: Sliders },
     { to: '/admin/profile', label: 'Profil Admin', icon: User },
   ];
+  const mobileMenus = [adminMenus[0], adminMenus[1], adminMenus[4], adminMenus[2]];
+  const moreMenus = adminMenus.filter((item) => !mobileMenus.some((mobile) => mobile.to === item.to));
+  const moreActive = moreMenus.some((item) => item.to === location.pathname);
 
   const handleAdminLogout = async () => {
     setShowAdminMenu(false);
@@ -53,7 +65,7 @@ export const AdminLayout: React.FC = () => {
   // HALAMAN OPERATOR ADMIN AKTIF (STANDARDIZED MINIMALIST HEADER)
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-[#203B5D] selection:text-white">
+    <div className="admin-shell min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-[#203B5D] selection:text-white">
       
       {/* ─────────────────────────────────────────────────────────────
           1. GLOBAL TOP NAVBAR (STANDARDIZED MINIMALIST HEADER)
@@ -61,7 +73,7 @@ export const AdminLayout: React.FC = () => {
           - Middle: Wide, clean negative space (Completely empty).
           - Right: Circular avatar (initial) with the signed-in admin's name.
       ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0] px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-2 shadow-2xs">
+      <header className="admin-header sticky top-0 z-40 bg-white border-b border-[#E2E8F0] px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-2 shadow-2xs">
         
         {/* Left: Crisp 'Sukamenak Studio' wordmark */}
         <div className="flex items-center gap-3">
@@ -73,7 +85,7 @@ export const AdminLayout: React.FC = () => {
               </span>
             </div>
           </Link>
-          <span className="ml-0 sm:ml-2 px-2.5 py-0.5 rounded-full bg-[#0F172A] text-white text-[10px] font-mono font-bold uppercase tracking-wider">
+          <span className="admin-brand-badge ml-0 sm:ml-2 px-2.5 py-0.5 rounded-full bg-[#0F172A] text-white text-[10px] font-mono font-bold uppercase tracking-wider">
             ADMIN
           </span>
         </div>
@@ -175,6 +187,31 @@ export const AdminLayout: React.FC = () => {
           <Link to="/syarat" className="hover:text-[#203B5D]">Syarat layanan</Link>
         </nav>
       </footer>
+
+      <nav className="admin-mobile-nav" aria-label="Navigasi utama admin">
+        {mobileMenus.map((item) => {
+          const Icon = item.icon;
+          const active = location.pathname === item.to;
+          return <Link key={item.to} to={item.to} onClick={() => setShowMobileMenu(false)} className={`admin-mobile-link ${active ? 'is-active' : ''}`} aria-current={active ? 'page' : undefined}>
+            <Icon size={21} strokeWidth={1.8} aria-hidden="true" /><span>{item.to === '/admin/dashboard' ? 'Home' : item.to === '/admin/users' ? 'Pengguna' : item.to === '/admin/templates' ? 'Template' : 'Model'}</span>
+          </Link>;
+        })}
+        <button type="button" className={`admin-mobile-link ${showMobileMenu || moreActive ? 'is-active' : ''}`} aria-expanded={showMobileMenu} aria-controls="admin-more-menu" onClick={() => setShowMobileMenu((open) => !open)}>
+          {showMobileMenu ? <X size={21} strokeWidth={1.8} aria-hidden="true" /> : <Menu size={21} strokeWidth={1.8} aria-hidden="true" />}<span>Lainnya</span>
+        </button>
+      </nav>
+      {showMobileMenu && <div className="admin-mobile-overlay" id="admin-more-menu">
+        <button type="button" className="admin-mobile-backdrop" onClick={() => setShowMobileMenu(false)} aria-label="Tutup menu lainnya" />
+        <div className="admin-mobile-panel">
+          <h2>Menu admin lainnya</h2>
+          {moreMenus.map((item) => {
+            const Icon = item.icon;
+            return <Link key={item.to} to={item.to} onClick={() => setShowMobileMenu(false)} className={location.pathname === item.to ? 'is-active' : ''}>
+              <Icon size={19} strokeWidth={1.8} aria-hidden="true" /><span>{item.label}</span>
+            </Link>;
+          })}
+        </div>
+      </div>}
 
     </div>
   );

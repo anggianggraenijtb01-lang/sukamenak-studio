@@ -83,7 +83,7 @@ export type ProgressStep = 'analysis' | 'compose' | 'generate' | 'composite' | '
 export type ModelProvider = 'mock' | 'openai_compat' | 'gemini' | 'fal' | 'cloudflare';
 export type ModelCapability = 'vision' | 'text' | 't2i' | 'i2i';
 export type ModerationLevel = 'lenient' | 'standard' | 'strict';
-export type PromptSource = 'manual' | 'imported';
+export type PromptSource = 'manual' | 'imported' | 'generated';
 
 // ---------------------------------------------------------------------------------------------------
 // System
@@ -413,6 +413,10 @@ export interface SavedPrompt {
   updated_at: IsoDateTime;
 }
 
+export interface PromptListQuery extends PageParams {
+  source?: PromptSource;
+}
+
 export interface CreatePromptRequest {
   title: string;
   body: string;
@@ -600,6 +604,8 @@ export interface GeneratePromptResult {
   /** `model` when the text model wrote it, `template` for the built-in fallback. */
   source: 'model' | 'template';
   model_name: string | null;
+  /** Saved automatically with this account when the generation succeeds. */
+  saved_prompt_id: Uuid;
 }
 
 // ---------------------------------------------------------------------------------------------------
