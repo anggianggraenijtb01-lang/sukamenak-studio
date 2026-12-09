@@ -150,22 +150,6 @@ export interface ForgotPasswordRequest {
   email: string;
 }
 
-/** Always `sent: true`, whether or not the address has an account (no account enumeration). */
-export interface ForgotPasswordResponse {
-  sent: true;
-}
-
-export interface ResetPasswordRequest {
-  /** The token from the emailed link (`/reset-password?token=...`). */
-  token: string;
-  /** 8 to 72 bytes. */
-  new_password: string;
-}
-
-export interface ResetPasswordResponse {
-  reset: true;
-}
-
 /** Answer of `PUT /me/avatar` and `DELETE /me/avatar`. */
 export interface AvatarResponse {
   user: User;

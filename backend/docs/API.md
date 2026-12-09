@@ -136,14 +136,11 @@ Legend for **Auth**: none = public, creator = any logged in user (admins include
 | `POST /auth/login` | `{ email, password }` | 200 same `data`. Errors: `INVALID_CREDENTIALS`, `ACCOUNT_INACTIVE`. |
 | `POST /auth/refresh` | none (cookie) | 200 new session `data`, rotated cookie. `UNAUTHORIZED` clears the cookie. |
 | `POST /auth/logout` | none (cookie) | 200 `{ logged_out: true }`. Always succeeds. |
-| `POST /auth/forgot-password` | `{ email }` | 200 `data: { sent: true }` **always**, whether or not the email has an active account (no account enumeration). For an active account it emails a one-time link `${APP_PUBLIC_URL}/reset-password?token=<token>`, valid `PASSWORD_RESET_TTL_MINUTES` (default 60) and superseding that user's earlier unused links. Auth rate limit. Errors: `VALIDATION_ERROR`, `RATE_LIMIT_EXCEEDED`. |
-| `POST /auth/reset-password` | `{ token, new_password (8-72 bytes) }` | 200 `data: { reset: true }`. Sets the password, voids the user's other open links and signs out every session (refresh tokens revoked, older access tokens answer 401). The user then logs in normally; no session is returned. Auth rate limit. Errors: `INVALID_RESET_TOKEN` (unknown, expired or already used token), `VALIDATION_ERROR`. |
 
 `user`: `{ id, email, name, role: "creator" | "admin", last_login_at, created_at }`.
 
-Reset mail goes through Resend when `RESEND_API_KEY` is set (sender `MAIL_FROM`). Without a key the full message,
-link included, is written to `backend/var/outbox/<timestamp>-<email>.txt` and the path is logged: that is how a
-tester without a mail account reads the link.
+Public email password reset is unavailable. An administrator can reset a user's password through
+`POST /admin/users/:id/reset-password` and pass the temporary password to the user through a trusted channel.
 
 ### 2.3 Profile (creator)
 

@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "description": "Build shim for the hosting panel: the repo root has no package of its own, but the deploy pipeline runs install/build here. Builds the API and the SPA, then puts the SPA bundle in dist/ (the directory the web server serves).",
   "scripts": {
-    "build": "npm --prefix backend ci --include=dev && npm --prefix backend run build && npm --prefix frontend ci --include=dev && npm --prefix frontend run build && rm -rf dist && cp -r frontend/dist dist",
+    "build": "npm --prefix backend ci --include=dev && npm --prefix backend run build && npm --prefix frontend ci --include=dev && npm --prefix frontend run build && node scripts/publish-spa.mjs",
     "start": "node backend/dist/server.js",
     "migrate": "node backend/dist/db/migrate.js up",
     "seed": "node backend/dist/seed/index.js"
