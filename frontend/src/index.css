@@ -330,7 +330,7 @@ input::-ms-clear {
 .template-picker > label { color: #526478; font-size: 12px; font-weight: 600; }
 .template-picker > select { width: min(100%, 280px); min-height: 40px; padding: 8px 12px; border: 1px solid #cbd8e6; border-radius: 8px; background: #fff; color: #17243a; }
 .template-picker-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 275px; overflow: auto; padding: 2px 4px 2px 1px; }
-.template-picker-option { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 72px; padding: 8px; border: 1px solid #dce3e9; border-radius: 10px; background: #fff; color: #2756a5; text-align: left; cursor: pointer; }
+.creator-main .template-picker-option { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 74px; padding: 8px; overflow: hidden; border: 1px solid #dce3e9; border-radius: 10px; background: #fff; color: #2756a5; text-align: left; cursor: pointer; }
 .template-picker-option:hover { border-color: #8eacd1; }
 .template-picker-option.is-active { border-color: #2756a5; background: #f0f5fb; }
 .template-picker-option:disabled { opacity: .6; cursor: not-allowed; }
